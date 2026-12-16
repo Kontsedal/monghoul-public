@@ -1,0 +1,202 @@
+=================== server
+redis_version:8.10.3
+os:Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+hz:10
+io_threads_active:0
+dbsize: 10000000
+used_memory_human:929.22M
+[Dictionary HT]
+Hash table 0 stats (main hash table):
+ table size: 16777216
+ number of elements: 10000000
+ different slots: 7533317
+ max chain length: 8
+ avg chain length (counted): 1.33
+ avg chain length (computed): 1.33
+ Chain length distribution:
+   0: 9243899 (55.10%)
+   1: 5509750 (32.84%)
+   2: 1642148 (9.79%)
+   3: 326742 (1.95%)
+   4: 48318 (0.29%)
+   5: 5755 (0.03%)
+   6: 548 (0.00%)
+   7: 55 (0.00%)
+   8: 1 (0.00%)
+[Expires HT]
+=================== idle server, PING wait
+longest PING wait: 3 ms over 1153 pings
+=================== DBSIZE
+10000000
+cmdstat_dbsize:calls=1,usec=1,usec_per_call=1.00,rejected_calls=0,failed_calls=0
+=================== KEYS *
+longest PING wait: 1634 ms over 866 pings
+keys returned: 10000000, client time: 3742 ms
+cmdstat_keys:calls=1,usec=1632835,usec_per_call=1632835.00,rejected_calls=0,failed_calls=0,slowlog_count=1,slowlog_time_ms_sum=1632.84,slowlog_time_ms_max=1632.84
+=================== KEYS order:*
+longest PING wait: 664 ms over 289 pings
+keys returned: 10000, client time: 667 ms
+cmdstat_keys:calls=1,usec=662808,usec_per_call=662808.00,rejected_calls=0,failed_calls=0,slowlog_count=1,slowlog_time_ms_sum=662.81,slowlog_time_ms_max=662.81
+=================== KEYS nothing:*
+longest PING wait: 495 ms over 290 pings
+keys returned: 0, client time: 498 ms
+cmdstat_keys:calls=1,usec=494714,usec_per_call=494714.00,rejected_calls=0,failed_calls=0,slowlog_count=1,slowlog_time_ms_sum=494.71,slowlog_time_ms_max=494.71
+=================== SCAN, every key, COUNT 10
+longest PING wait: 18 ms over 26504 pings
+keys returned: 10000000, client time: 91379 ms
+cmdstat_scan:calls=971083,usec=4682701,usec_per_call=4.82,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=5.023,p99=9.023,p100=452.607
+=================== SCAN, every key, COUNT 100
+longest PING wait: 3 ms over 3964 pings
+keys returned: 10000000, client time: 12856 ms
+cmdstat_scan:calls=99706,usec=2638775,usec_per_call=26.47,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=25.087,p99=47.103,p100=276.479
+=================== SCAN, every key, COUNT 1000
+longest PING wait: 3 ms over 1398 pings
+keys returned: 10000000, client time: 3945 ms
+cmdstat_scan:calls=9997,usec=2240092,usec_per_call=224.08,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=217.087,p99=329.727,p100=1474.559
+=================== SCAN, every key, COUNT 10000
+longest PING wait: 6 ms over 945 pings
+keys returned: 10000000, client time: 3096 ms
+cmdstat_scan:calls=1000,usec=2365291,usec_per_call=2365.29,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=2359.295,p99=2867.199,p100=3407.871
+=================== SCAN, every key, COUNT 100000
+longest PING wait: 30 ms over 492 pings
+keys returned: 10000000, client time: 3055 ms
+cmdstat_scan:calls=100,usec=2461697,usec_per_call=24616.97,rejected_calls=0,failed_calls=0,slowlog_count=100,slowlog_time_ms_sum=2461.70,slowlog_time_ms_max=28.15
+latency_percentiles_usec_scan:p50=24510.463,p99=27525.119,p100=28180.479
+=================== SCAN 0 with no COUNT
+SCAN 0 returned 10 keys
+=================== SCAN COUNT 10, the first 2000 calls
+calls=2000 keys=20590 min=10 max=14 avg=10.29 empty_calls=0
+distribution of keys in a call (keys calls):
+  10 1508
+  11 405
+  12 78
+  13 7
+  14 2
+=================== SCAN COUNT 100, the first 2000 calls
+calls=2000 keys=200604 min=100 max=104 avg=100.30 empty_calls=0
+distribution of keys in a call (keys calls):
+  100 1502
+  101 405
+  102 82
+  103 9
+  104 2
+=================== SCAN COUNT 1000, the first 2000 calls
+calls=2000 keys=2000621 min=1000 max=1004 avg=1000.31 empty_calls=0
+distribution of keys in a call (keys calls):
+  1000 1499
+  1001 407
+  1002 72
+  1003 18
+  1004 4
+=================== SCAN MATCH order:* COUNT 10, the whole database
+keys returned: 10000, client time: 85980 ms
+cmdstat_scan:calls=971083,usec=3957362,usec_per_call=4.08,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=4.015,p99=7.007,p100=227.327
+=================== SCAN MATCH order:* COUNT 1000, the whole database
+keys returned: 10000, client time: 2919 ms
+cmdstat_scan:calls=9997,usec=2012399,usec_per_call=201.30,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=196.607,p99=288.767,p100=464.895
+=================== SCAN MATCH order:* COUNT 100000, the whole database
+keys returned: 10000, client time: 1982 ms
+cmdstat_scan:calls=100,usec=1962789,usec_per_call=19627.89,rejected_calls=0,failed_calls=0,slowlog_count=100,slowlog_time_ms_sum=1962.79,slowlog_time_ms_max=24.02
+latency_percentiles_usec_scan:p50=19529.727,p99=20840.447,p100=24117.247
+=================== SCAN MATCH user:* COUNT 10, the whole database
+keys returned: 100000, client time: 87581 ms
+cmdstat_scan:calls=971083,usec=4166378,usec_per_call=4.29,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=4.015,p99=8.031,p100=276.479
+=================== SCAN MATCH user:* COUNT 1000, the whole database
+keys returned: 100000, client time: 2982 ms
+cmdstat_scan:calls=9997,usec=2043263,usec_per_call=204.39,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=198.655,p99=299.007,p100=493.567
+=================== SCAN MATCH user:* COUNT 100000, the whole database
+keys returned: 100000, client time: 1998 ms
+cmdstat_scan:calls=100,usec=1972552,usec_per_call=19725.52,rejected_calls=0,failed_calls=0,slowlog_count=100,slowlog_time_ms_sum=1972.55,slowlog_time_ms_max=24.16
+latency_percentiles_usec_scan:p50=19660.799,p99=22151.167,p100=24248.319
+=================== SCAN MATCH nothing:* COUNT 10, the whole database
+keys returned: 0, client time: 87966 ms
+cmdstat_scan:calls=971083,usec=4219899,usec_per_call=4.35,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=4.015,p99=8.031,p100=1073.151
+=================== SCAN MATCH nothing:* COUNT 1000, the whole database
+keys returned: 0, client time: 3059 ms
+cmdstat_scan:calls=9997,usec=2105934,usec_per_call=210.66,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=201.727,p99=335.871,p100=1368.063
+=================== SCAN MATCH nothing:* COUNT 100000, the whole database
+keys returned: 0, client time: 1994 ms
+cmdstat_scan:calls=100,usec=1976115,usec_per_call=19761.15,rejected_calls=0,failed_calls=0,slowlog_count=100,slowlog_time_ms_sum=1976.12,slowlog_time_ms_max=23.67
+latency_percentiles_usec_scan:p50=19791.871,p99=21626.879,p100=23724.031
+=================== SCAN MATCH order:* COUNT 10, the first 2000 calls
+calls=2000 keys=19 min=0 max=1 avg=0.01 empty_calls=1981
+=================== SCAN MATCH user:* COUNT 10, the first 2000 calls
+calls=2000 keys=200 min=0 max=2 avg=0.10 empty_calls=1803
+=================== SCAN MATCH order:* COUNT 1000, the first 2000 calls
+calls=2000 keys=1955 min=0 max=6 avg=0.98 empty_calls=760
+=================== SCAN MATCH user:* COUNT 1000, the first 2000 calls
+calls=2000 keys=19993 min=2 max=22 avg=10.00 empty_calls=0
+=================== SCAN TYPE hash COUNT 1000, the whole database
+calls=9997 keys=100000 min=1 max=22 avg=10.00 empty_calls=0
+cmdstat_scan:calls=9997,usec=2698690,usec_per_call=269.95,rejected_calls=0,failed_calls=0
+latency_percentiles_usec_scan:p50=261.119,p99=432.127,p100=876.543
+=================== SCAN TYPE hash COUNT 100000, the whole database
+calls=100 keys=100000 min=919 max=1089 avg=1000.00 empty_calls=0
+cmdstat_scan:calls=100,usec=1914505,usec_per_call=19145.05,rejected_calls=0,failed_calls=0,slowlog_count=100,slowlog_time_ms_sum=1914.51,slowlog_time_ms_max=24.89
+latency_percentiles_usec_scan:p50=19136.511,p99=22675.455,p100=24903.679
+=================== a scan with deletes in the middle (database 1)
+before: dbsize 1000000
+ table size: 1048576
+ number of elements: 1000000
+first half: calls=500 keys=500262 min=1000 max=1004 avg=1000.52 empty_calls=0, cursor 936961
+after the deletes, at once:
+Hash table 0 stats (main hash table):
+ table size: 131072
+ number of elements: 50000
+the table finished shrinking after 0 s:
+ table size: 131072
+ number of elements: 50000
+whole scan: calls=525 keys=525149 min=885 max=1004 avg=1000.28 empty_calls=0
+the 50,000 keys that stayed, by how many times the scan returned them (times keys):
+  1 49999
+  2 1
+keys that stayed and the scan returned at least once: 50000
+=================== a scan with inserts in the middle (database 2)
+before: dbsize 100000
+ table size: 131072
+ number of elements: 100000
+first half: calls=50 keys=50015 min=1000 max=1002 avg=1000.30 empty_calls=0, cursor 107774
+after the inserts, at once:
+Hash table 0 stats (main hash table):
+ table size: 1048576
+ number of elements: 1000000
+whole scan: calls=554 keys=553846 min=597 max=1003 avg=999.72 empty_calls=0
+the 100,000 keys from before the scan, by how many times the scan returned them (times keys):
+  1 100000
+keys from before the scan that it returned at least once: 100000
+of the 900,000 keys added during the scan, it returned: 453846
+=================== SCAN COUNT 10 with no filter on a table with few keys (database 4)
+ table size: 131072
+ number of elements: 17000
+calls=1757 keys=17000 min=1 max=12 avg=9.68 empty_calls=0
+calls that returned fewer than 10 keys: 287
+distribution of keys in a call (keys calls):
+  1 1
+  3 3
+  4 4
+  5 9
+  6 26
+  7 55
+  8 94
+  9 95
+  10 1391
+  11 77
+  12 2
+different keys returned: 17000
+=================== HSCAN COUNT 10 on a small hash and on a large hash (database 3)
+small: 500 fields, encoding listpack, HSCAN 0 COUNT 10 returned cursor 0 and 500 fields
+large: 10000 fields, encoding hashtable, HSCAN 0 COUNT 10 returned cursor 2560 and 10 fields
+hash-max-listpack-entries: 512
+hash-max-listpack-value: 64
+a hash with one field and a value of 65 characters: encoding hashtable
+=================== the whole run took 538 s

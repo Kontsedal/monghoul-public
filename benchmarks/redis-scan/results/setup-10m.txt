@@ -1,0 +1,12 @@
+load:     13 s
+rehash:   finished 196 s after the load
+version:  8.10.3
+dbsize:   10000000
+memory:   929.20M
+sessions: 9890000, users: 100000, orders: 10000
+--- DEBUG HTSTATS 0
+[Dictionary HT]
+Hash table 0 stats (main hash table):
+ table size: 16777216
+ number of elements: 10000000
+[Expires HT]
