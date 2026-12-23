@@ -1,0 +1,204 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.frOrders",
+          "parsedQuery": {
+            "status": {
+              "$eq": "s1"
+            }
+          },
+          "collation": {
+            "locale": "fr",
+            "caseLevel": false,
+            "caseFirst": "off",
+            "strength": 3,
+            "numericOrdering": false,
+            "alternate": "non-ignorable",
+            "maxVariable": "punct",
+            "normalization": false,
+            "backwards": false,
+            "version": "57.1"
+          },
+          "indexFilterSet": false,
+          "queryHash": "D2106F35",
+          "planCacheShapeHash": "D2106F35",
+          "planCacheKey": "9121B991",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "status": {
+                "$eq": "s1"
+              }
+            },
+            "direction": "forward"
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 40,
+          "executionTimeMillis": 0,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 400,
+          "executionStages": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "status": {
+                "$eq": "s1"
+              }
+            },
+            "nReturned": 40,
+            "executionTimeMillisEstimate": 0,
+            "works": 401,
+            "advanced": 40,
+            "needTime": 360,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 2,
+            "isEOF": 1,
+            "direction": "forward",
+            "docsExamined": 400
+          }
+        }
+      },
+      "nReturned": 40,
+      "executionTimeMillisEstimate": 0
+    },
+    {
+      "$unionWith": {
+        "coll": "customers",
+        "pipeline": [
+          {
+            "$cursor": {
+              "queryPlanner": {
+                "namespace": "shop.customers",
+                "parsedQuery": {
+                  "name": {
+                    "$eq": "c1"
+                  }
+                },
+                "collation": {
+                  "locale": "fr",
+                  "caseLevel": false,
+                  "caseFirst": "off",
+                  "strength": 3,
+                  "numericOrdering": false,
+                  "alternate": "non-ignorable",
+                  "maxVariable": "punct",
+                  "normalization": false,
+                  "backwards": false,
+                  "version": "57.1"
+                },
+                "indexFilterSet": false,
+                "queryHash": "02529263",
+                "planCacheShapeHash": "02529263",
+                "planCacheKey": "307AC826",
+                "optimizationTimeMillis": 0,
+                "maxIndexedOrSolutionsReached": false,
+                "maxIndexedAndSolutionsReached": false,
+                "maxScansToExplodeReached": false,
+                "prunedSimilarIndexes": false,
+                "winningPlan": {
+                  "isCached": true,
+                  "stage": "COLLSCAN",
+                  "filter": {
+                    "name": {
+                      "$eq": "c1"
+                    }
+                  },
+                  "direction": "forward"
+                },
+                "rejectedPlans": []
+              },
+              "executionStats": {
+                "executionSuccess": true,
+                "nReturned": 1,
+                "executionTimeMillis": 0,
+                "totalKeysExamined": 0,
+                "totalDocsExamined": 40,
+                "executionStages": {
+                  "isCached": true,
+                  "stage": "COLLSCAN",
+                  "filter": {
+                    "name": {
+                      "$eq": "c1"
+                    }
+                  },
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 41,
+                  "advanced": 1,
+                  "needTime": 39,
+                  "needYield": 0,
+                  "saveState": 1,
+                  "restoreState": 1,
+                  "isEOF": 1,
+                  "direction": "forward",
+                  "docsExamined": 40
+                }
+              }
+            },
+            "nReturned": 1,
+            "executionTimeMillisEstimate": 0
+          }
+        ]
+      },
+      "nReturned": 41,
+      "executionTimeMillisEstimate": 0
+    }
+  ],
+  "queryShapeHash": "3E1316D441A58777F3987A332571F88540EEBE98B22B279DD18C63CEC1B15DC3",
+  "serverInfo": {
+    "host": "de697298edc4",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "frOrders",
+    "pipeline": [
+      {
+        "$match": {
+          "status": "s1"
+        }
+      },
+      {
+        "$unionWith": {
+          "coll": "customers",
+          "pipeline": [
+            {
+              "$match": {
+                "name": "c1"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

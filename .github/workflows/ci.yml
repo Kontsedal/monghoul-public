@@ -1,0 +1,1318 @@
+name: CI
+
+# Trust: runs the code of untrusted pull requests. No secrets, a read-only token, and no
+# credentials left in the checkout. `bun run lint:workflows` keeps it that way.
+
+# Jobs are split by what they need, so the fast checks (typecheck, lint, unit, client) do not wait
+# behind a Docker pull, and a failure names its own tier.
+
+# Pull requests into `main`, every push to `main`, and a manual dispatch. The push run checks
+# `main` after a merge: two pull requests can each pass and still break when both are in. A long
+# feature branch pays for the gate only when it opens a pull request.
+#
+# `ci-gate` at the end is the one required status check for `main`. It fails when any job failed
+# or was cancelled, and it counts a skipped job (a path filter that found nothing) as passed, so the
+# ruleset names one check that does not change when a job is added.
+#
+# No job here reads a secret, and nothing runs on `pull_request_target`: a pull request from a
+# fork runs with a read-only token. The workflow token is read-only for every job.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      postgres_packaged:
+        description: Also run the packaged PostgreSQL harness on Windows x64, macOS arm64 and macOS x64
+        type: boolean
+        default: false
+      clickhouse_packaged:
+        description: Also run the packaged ClickHouse harness on Windows x64, macOS arm64 and macOS x64
+        type: boolean
+        default: false
+      redis_packaged:
+        description: Also run the packaged Redis harness on Windows x64, macOS arm64 and macOS x64
+        type: boolean
+        default: false
+      visual_check:
+        description: Also run the pixel check of the story catalog on Windows
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One in-flight run per PR; a new push to the branch supersedes the old one. For a
+# `pull_request` event `github.ref` is that PR's own merge ref, so this stays one run per PR.
+# A run on `main` is never cancelled, so every merge gets its own verdict.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  LOG_LEVEL: silent
+  # Pinned, and `release.yml` and `audit.yml` pin the same value, so a release is built by the Bun
+  # the tests ran under. Bump here, run the gate, then bump the other two. After a bump, run
+  # `bun test tests/integration` as one process and check that nothing panics (tests/README.md).
+  BUN_VERSION: '1.5.0'
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Static checks — no Docker, no test runner. First to fail, first to fix.
+  # ---------------------------------------------------------------------------
+  checks:
+    name: Typecheck and lint
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once, because the failure is a download. `kerberos` is a native module that
+      # installs from a prebuild. When the download fails, it compiles from source, and that needs
+      # GSSAPI headers that no runner has (`gssapi/gssapi.h: No such file or directory`).
+      # Do not install `libkrb5-dev` instead: apt on these runners can take over 15 minutes a job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      # `.` is every file git tracks, because `biome.json` sets `vcs.useIgnoreFile`, so a new file
+      # at the root is covered the day it is added. Not `bun run lint`: it writes its fixes and then
+      # reports a clean tree. `--error-on-warnings`, because a Biome warning is a finding (AGENTS.md).
+      - name: Lint
+        run: bunx biome lint --error-on-warnings .
+
+      # Keeps the tree in the pinned Biome's format, so `bun run format` never rewrites a file the
+      # caller did not touch.
+      - name: Check formatting
+        run: bunx biome format .
+
+      # Only `biome check` runs Biome's assist rules, such as `organizeImports`. It also runs lint
+      # and format, and the two steps above stay so that each kind of failure has its own name.
+      - name: Check imports are organized
+        run: bunx biome check .
+
+      # Nothing renders a story in CI. The build catches an import in the Storybook preview that no
+      # longer resolves, which leaves every story an empty root. It takes about ten seconds.
+      - name: Build Storybook
+        run: bun run storybook:build
+
+      # Source-level import cycles. The boot budget below checks cycles between chunks after
+      # bundling, and a source cycle inside one chunk is invisible to it. A runtime cycle fails,
+      # because evaluation order becomes part of correctness. Type-only cycles are held at a baseline.
+      - name: Check import cycles
+        run: bun run cycles
+
+      # The only check that reads the chunk graph: the entry chunk's static closure, the boot union,
+      # the chunks forbidden at boot and chunk cycles. A static import that pulls Monaco or ECharts
+      # into the entry chunk passes typecheck, lint and every test. The renderer build takes seconds.
+      - name: Check the boot budget
+        run: bun run build:renderer && bun run scripts/checks/boot-budget.ts
+
+      # Fails only on what a contributor can fix: front matter, a link, edge or cover that names
+      # nothing, a page in no map or two, the router and map size caps, a stamp that names no
+      # blob. Drift, decay and size only print as advice. `.wiki/AGENTS.md`, "The linter", has
+      # the two lists. The stamp check needs the history, so the checkout above fetches it all.
+      - name: Lint the wiki
+        run: bun run wiki:lint
+
+      # knip in production mode. `knip.jsonc`'s header says why the two modes differ.
+      - name: Check for production dead code
+        run: bun run deadcode:prod
+
+      # A file grows a few lines in each commit that looks fine in review, so a cap is the only
+      # thing that stops it. 800 lines over `.ts`, `.tsx` and `.rs` in `src/`, `scripts/`,
+      # `src-tauri/src/` and `.storybook/`, but not `*.stories.tsx`. Each exemption carries a
+      # written reason in the script, and a stale exemption reports itself.
+      - name: Check source file sizes
+        run: bun run lint:filesize
+
+      # No function over 300 lines of code. Biome's own rule misses most lines of JSX, so this script
+      # counts them. Tests and stories are free, and an exemption works as above.
+      - name: Check function sizes
+        run: bun run lint:functionsize
+
+      # No plan ids, reviewer names or private paths in tracked code, tests, config and workflows.
+      - name: Check for process residue
+        run: bun run lint:residue
+
+      # The release notes users read: the length and shape rules of the style guide.
+      - name: Check the release logs
+        run: bun run lint:release-log
+
+      # No workflow can hand a secret, a write token or a cache entry to pull request code.
+      - name: Check the workflow security rules
+        run: bun run lint:workflows
+
+      # The renderer takes colours, sizes and stacking from the theme's named scales. happy-dom
+      # computes no style, so no test can see a raw hex colour or a z-index of 9999.
+      - name: Check the design-token rules
+        run: bun run lint:tokens
+
+      # The graph that ships. A dev-only tool that goes unmaintained must not turn this step red for
+      # good, because a step that is always red is one everyone ignores. Triage a new advisory by
+      # reachability: build the sidecar unminified (`bun build src/sidecar/index.ts --target=bun
+      # --outdir <dir>`) and grep for the module path. See `.wiki/decisions/dependency-overrides.md`.
+      - name: Audit production dependencies
+        run: bun run audit:prod
+
+      # A dependency version this change brings in must be at least 7 days old (scripts/checks/dependency-age.ts).
+      - name: Check dependency ages
+        run: bun run lint:deps-age
+
+  # ---------------------------------------------------------------------------
+  # The Rust host, on `windows-latest`. `cargo test --lib` links the `tauri` crate, which on Linux
+  # needs `libwebkit2gtk-4.1-dev` from apt, and apt can take over 15 minutes a job on these
+  # runners. The Windows image has WebView2, so nothing is installed, and a Windows minute bills
+  # at 2x against 10x for macOS. A cold build of the `tauri` tree is nearly all the cost, so the
+  # cache keeps the bill small.
+  #
+  # This job does not build the app. It runs the helpers that `src-tauri/src/tests.rs` covers:
+  # the SERVER_READY handshake, the pino formatter and level map, the device fingerprint and the
+  # secret-key paths. `release.yml` builds and checks the app.
+  # ---------------------------------------------------------------------------
+  rust:
+    name: Rust host tests and clippy
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          components: clippy
+
+      # Keyed on the lockfile, so a dependency bump rebuilds and nothing else does.
+      - name: Cache cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      # First, because it needs no build. `rust-toolchain.toml` lists rustfmt, so rustup installs
+      # the pinned toolchain's rustfmt for this step.
+      - name: Rust format
+        run: cargo fmt --check
+        working-directory: src-tauri
+
+      # `tauri-build` checks that every `externalBin` in `tauri.conf.json` exists, and the sidecar
+      # is built by `bun run build:server`, which this job does not run. `--lib` never spawns it,
+      # so an empty file is enough.
+      - name: Stub the sidecar binary
+        run: mkdir -p binaries && touch binaries/server-x86_64-pc-windows-msvc.exe
+        shell: bash
+        working-directory: src-tauri
+
+      # `--lib` on both, and it is deliberate: `src-tauri/src/main.rs` is the binary that spawns
+      # the sidecar and opens a window, and building it here would buy a compile check of code
+      # this job cannot run.
+      - name: Rust tests
+        run: cargo test --lib
+        working-directory: src-tauri
+
+      - name: Clippy
+        run: cargo clippy --lib --all-targets -- -D warnings
+        working-directory: src-tauri
+
+      # The notices check reads `cargo metadata` for the four release targets, so it runs here,
+      # where Rust is ready. It also builds the sidecar and renderer bundles in memory.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+        shell: bash
+
+      # THIRD_PARTY_NOTICES.md is generated. This fails when a dependency change left it stale.
+      - name: Check the third-party notices
+        run: bun run notices -- --check
+        shell: bash
+
+  # Whether a pull request touches the Rust host or what builds it.
+  rust-changes:
+    name: Rust host changes
+    permissions:
+      contents: read
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      host: ${{ steps.diff.outputs.host }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA...HEAD" \
+            | grep -qE '^(src-tauri/|\.github/workflows/ci\.yml)'; then
+            echo "host=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "host=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Clippy on Linux, because the `rust` job sees only the items Windows compiles. An item that only
+  # Windows code calls is dead code on Linux and macOS, and `-D warnings` fails there. macOS builds
+  # the same items as Linux: no code is gated on macOS alone, only on macOS with the `mas` feature.
+  # It runs only when the host changes, because the apt step can take over 15 minutes.
+  rust-linux:
+    name: Rust clippy (Linux)
+    permissions:
+      contents: read
+    needs: rust-changes
+    if: ${{ !cancelled() && needs.rust-changes.outputs.host == 'true' }}
+    # The image of the `linux-x64` release leg and of `packaging/linux-build/Dockerfile`, so the
+    # apt line below is one that a release has run.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The packages the `linux-x64` leg of `release.yml` installs, less the AppImage tools.
+      - name: Install the Linux build packages
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libdbus-1-dev
+
+      # The toolchain `src-tauri/rust-toolchain.toml` pins, installed as `release.yml` does.
+      - name: Install the pinned Rust
+        run: |
+          toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' src-tauri/rust-toolchain.toml)"
+          rustup toolchain install "$toolchain" --profile minimal --component clippy --no-self-update
+          (cd src-tauri && cargo clippy --version)
+
+      - name: Cache cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      # As in the `rust` job: `tauri-build` wants the sidecar file to exist.
+      - name: Stub the sidecar binary
+        run: mkdir -p binaries && touch binaries/server-x86_64-unknown-linux-gnu
+        working-directory: src-tauri
+
+      - name: Clippy
+        run: cargo clippy --lib --all-targets -- -D warnings
+        working-directory: src-tauri
+
+  # ---------------------------------------------------------------------------
+  # Server unit tests — bun's own runner, no services required.
+  # ---------------------------------------------------------------------------
+  server-unit:
+    name: Server unit tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Run server unit tests
+        run: bun run test:unit
+
+  # ---------------------------------------------------------------------------
+  # Client tests — Vitest under happy-dom. Node is required as well as Bun: the
+  # `vitest` bin has a `#!/usr/bin/env node` shebang, so it runs under Node even when
+  # launched through `bun run`.
+  # ---------------------------------------------------------------------------
+  client:
+    name: Client tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      # One run that also holds the coverage floors of `vitest.config.ts`. Under coverage a test
+      # gets 30 s, and the two tests that time the SQL completion skip.
+      - name: Run client tests with the coverage floors
+        run: bun run test:client:coverage
+
+      # The two tests that time the SQL completion skip under coverage, so they run here alone.
+      - name: Run the SQL completion timing tests
+        run: bunx vitest run src/renderer/editor/sql/__tests__/sqlKeywords.client.test.ts src/renderer/editor/sql/__tests__/sqlSuggest.client.test.ts
+
+  # ---------------------------------------------------------------------------
+  # Server integration, core: plain, SCRAM, X.509, replica set and the SSH pair. The
+  # enterprise-auth images run in the next job, so one slow or failed container start there
+  # cannot skip this suite. The auth suites skip when their service is down
+  # (`describe.skipIf(!isServiceUp(port))`), so they skip here rather than fail.
+  # ---------------------------------------------------------------------------
+  server-integration:
+    name: Server integration tests (core)
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Start core test services
+        run: >
+          docker compose -f docker/docker-compose.test.yml up -d --build --wait
+          mongodb-plain mongodb-scram mongodb-x509 mongodb-replica mongodb-ssh-only ssh-server
+          socks-proxy
+
+      # `mongodb-ssh-only` has no port mapping by design — it is reachable only through
+      # the tunnel — so it has no entry in TEST_PORTS and nothing to probe here.
+      - name: Verify the core test services are listening
+        run: >
+          bun run scripts/fixtures/check-test-services.ts
+          MONGODB_PLAIN MONGODB_SCRAM MONGODB_X509 MONGODB_REPLICA SSH_SERVER SOCKS_PROXY
+
+      - name: Run server integration tests
+        run: bun run test:integration
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.test.yml logs --tail=200
+
+      - name: Stop test services
+        if: always()
+        run: docker compose -f docker/docker-compose.test.yml down -v
+
+  # ---------------------------------------------------------------------------
+  # Server integration, enterprise auth: Kerberos, LDAP and MONGODB-OIDC. These images (MongoDB
+  # Enterprise, a KDC, OpenLDAP) are far heavier than the core ones, so they get their own job: a
+  # slow pull here cannot decide the core suite. Started with fewer containers at once,
+  # `ldap-server` becomes healthy in time.
+  # ---------------------------------------------------------------------------
+  server-integration-enterprise:
+    name: Server integration tests (Kerberos, LDAP)
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Start enterprise auth services
+        run: >
+          docker compose -f docker/docker-compose.test.yml up -d --build --wait
+          kerberos-kdc mongodb-kerberos ldap-server mongodb-ldap
+          mongodb-oidc mongodb-oidc-idp
+
+      - name: Verify the enterprise auth services are listening
+        run: >
+          bun run scripts/fixtures/check-test-services.ts
+          KDC MONGODB_KERBEROS LDAP_SERVER MONGODB_LDAP
+          MONGODB_OIDC MONGODB_OIDC_SHORT OIDC_IDP
+
+      # Only these auth suites. Everything else skips itself: its services are down.
+      - name: Run the Kerberos, LDAP and OIDC suites
+        run: >
+          bun test
+          tests/integration/auth/kerberos.integration.test.ts
+          tests/integration/auth/ldap.integration.test.ts
+          tests/integration/auth/oidc.integration.test.ts
+          tests/integration/auth/oidcStaySignedIn.integration.test.ts
+          --timeout 60000
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.test.yml logs --tail=200
+
+      - name: Stop test services
+        if: always()
+        run: docker compose -f docker/docker-compose.test.yml down -v
+
+  # ---------------------------------------------------------------------------
+  # Client integration — drives the real `createAppRoot()` controller tree against a
+  # sidecar the harness spawns from source (`bun run src/sidecar/index.ts`), so no build
+  # step is needed. This is the ONLY suite that exercises query execution end to end,
+  # which is why it belongs in the gate rather than staying opt-in.
+  # ---------------------------------------------------------------------------
+  client-integration:
+    name: Client integration tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # No `continue-on-error`: a job that cannot fail is a job nobody watches. When it goes red,
+    # read the failure before you quarantine it. Red runs here have been product races, such as a
+    # fetch answered before a change that lands after the server push and undoes it.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      # Only the two this suite needs: the bulk of it runs against `mongodb-plain`, and the
+      # auth-mode user-management cases connect to `mongodb-scram` on 27018.
+      - name: Start test services
+        run: docker compose -f docker/docker-compose.test.yml up -d --build --wait mongodb-plain mongodb-scram
+
+      - name: Verify the test services are listening
+        run: bun run scripts/fixtures/check-test-services.ts MONGODB_PLAIN MONGODB_SCRAM
+
+      # The connection form's PostgreSQL cases save and test through the real sidecar.
+      # MONGHOUL_PG_REQUIRED=1 makes a fixture that is not up fail the file.
+      - name: Start the PostgreSQL fixture
+        run: bun run test:postgres:up
+
+      # The ClickHouse connection form and tree read the ClickHouse fixture.
+      # MONGHOUL_CH_REQUIRED=1 makes a fixture that is not up fail the file.
+      - name: Start the ClickHouse fixture
+        run: bun run test:clickhouse:up
+
+      # The script carries `NODE_OPTIONS=--experimental-eventsource`; without it the sidecar's
+      # SSE stream cannot connect. Never run this suite through a bare `vitest`.
+      - name: Run client integration tests
+        env:
+          MONGHOUL_PG_REQUIRED: '1'
+          MONGHOUL_CH_REQUIRED: '1'
+        run: bun run test:client:integration
+
+      # The compiled Linux sidecar starts, holds the PostgreSQL driver and parser, and runs Test
+      # Connection against `mongodb-plain` through the packaged MongoDB driver. Every release leg
+      # runs it again on the binary its installer packs (`scripts/release/release-build.ts`).
+      - name: Packaged sidecar smoke
+        run: bun run build:server && bun run smoke:packaged --mongo mongodb://localhost:27025
+
+      # The same suite against the compiled Linux sidecar the smoke step built, so every pull
+      # request runs the binary that ships. `scripts/lib/appSidecar.ts` boots it in place of source.
+      - name: Run client integration tests against the compiled sidecar
+        env:
+          MONGHOUL_PG_REQUIRED: '1'
+          MONGHOUL_CH_REQUIRED: '1'
+          MONGHOUL_SIDECAR_BINARY: ${{ github.workspace }}/src-tauri/binaries/server-x86_64-unknown-linux-gnu
+        run: bun run test:client:integration
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.test.yml logs --tail=200
+
+      # One step per fixture, so a failed stop of one still stops the others. Each fixture the
+      # job starts above has its stop here.
+      - name: Stop the MongoDB services
+        if: always()
+        run: docker compose -f docker/docker-compose.test.yml down -v
+
+      - name: Stop the PostgreSQL fixture
+        if: always()
+        run: bun run test:postgres:down
+
+      - name: Stop the ClickHouse fixture
+        if: always()
+        run: bun run test:clickhouse:down
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL. `postgres` runs the live suites on PostgreSQL 15 and 18 and PgBouncer, then the
+  # Linux PostgreSQL harness from outside the checkout with `node_modules` deleted, so the binary
+  # cannot fall back to the build tree. `test:postgres` sets MONGHOUL_PG_REQUIRED=1: a fixture
+  # that does not come up fails the job, it never skips.
+  # ---------------------------------------------------------------------------
+  postgres:
+    name: PostgreSQL suites and the Linux harness
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Start the PostgreSQL fixture
+        run: bun run test:postgres:up
+
+      - name: Run the PostgreSQL suites
+        run: bun run test:postgres
+
+      - name: Build the Linux PostgreSQL harness
+        run: bun run scripts/release/build-server.ts --postgresql-harness linux-x64
+
+      - name: Move the harness out of the checkout and delete node_modules
+        run: |
+          mkdir -p "$RUNNER_TEMP/postgresql-harness"
+          cp out/harness/postgresql/postgresql-harness-x86_64-unknown-linux-gnu docker/postgresql/certs/ca.crt scripts/harness/postgresql/run-harness.sh "$RUNNER_TEMP/postgresql-harness/"
+          rm -rf node_modules
+
+      # `run-harness.sh` passes only when the harness prints its completion line and nine PASS
+      # lines: an exit code alone passes a wrong binary that runs no check.
+      - name: Run the harness on 18, on 15 with verified TLS, and through PgBouncer
+        working-directory: ${{ runner.temp }}/postgresql-harness
+        shell: bash
+        env:
+          HARNESS_POSTGRESQL_REQUIRED: '1'
+          HARNESS_POSTGRESQL_USER: monghoul_writer
+          HARNESS_POSTGRESQL_PASSWORD: monghoul-fixture-writer
+        run: |
+          bash run-harness.sh ./postgresql-harness-x86_64-unknown-linux-gnu
+          HARNESS_POSTGRESQL_PORT=25432 HARNESS_POSTGRESQL_HOST=localhost HARNESS_POSTGRESQL_CA=ca.crt bash run-harness.sh ./postgresql-harness-x86_64-unknown-linux-gnu
+          HARNESS_POSTGRESQL_PORT=25434 bash run-harness.sh ./postgresql-harness-x86_64-unknown-linux-gnu
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.postgresql-test.yml logs --tail=200
+
+      # The control script uses no package, so it runs after node_modules is gone.
+      - name: Stop the PostgreSQL fixture
+        if: always()
+        run: bun run test:postgres:down
+
+  # Whether a pull request touches the PostgreSQL driver, its packaging or the harness.
+  # Every file under providers/postgresql/ counts, the contract/ files that load no package too.
+  postgres-changes:
+    name: PostgreSQL driver changes
+    permissions:
+      contents: read
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      driver: ${{ steps.diff.outputs.driver }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA...HEAD" \
+            | grep -v '/__tests__/' \
+            | grep -qE '^(package\.json|bun\.lock|bunfig\.toml|patches/|src/sidecar/providers/postgresql/|src/shared/|scripts/harness/postgresql/|scripts/release/build-server\.ts|tests/fixtures/postgresql/|docker/postgresql/|\.github/workflows/(ci|release)\.yml)'; then
+            echo "driver=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "driver=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The PostgreSQL harness on the other three packaged targets. A macOS minute costs ten
+  # Linux minutes, so it runs on a dispatch with `postgres_packaged`, or when the pull request
+  # changes the driver, its packaging, the fixture or these jobs (a BUN_VERSION bump is in this
+  # file). Each target builds on its own runner, deletes `node_modules`, starts a local
+  # PostgreSQL with the fixture's seed and SCRAM on TCP, and runs the harness from outside the
+  # checkout. `!cancelled()` and not `always()`: a superseded run starts no macOS job.
+  postgres-packaged:
+    name: PostgreSQL harness (${{ matrix.name }})
+    permissions:
+      contents: read
+    needs: postgres-changes
+    if: ${{ !cancelled() && (inputs.postgres_packaged || needs.postgres-changes.outputs.driver == 'true') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            target: win-x64
+            binary: postgresql-harness-x86_64-pc-windows-msvc.exe
+          - name: macos-arm64
+            os: macos-latest
+            target: mac-arm64
+            binary: postgresql-harness-aarch64-apple-darwin
+          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
+          - name: macos-x64
+            os: macos-15-intel
+            target: mac-x64
+            binary: postgresql-harness-x86_64-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGED_TARGET: ${{ matrix.target }}
+      PACKAGED_BINARY: ${{ matrix.binary }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Build the PostgreSQL harness
+        run: bun run scripts/release/build-server.ts --postgresql-harness "$PACKAGED_TARGET"
+
+      - name: Move the harness out of the checkout and delete node_modules
+        run: |
+          mkdir -p "$RUNNER_TEMP/postgresql-harness"
+          cp "out/harness/postgresql/$PACKAGED_BINARY" tests/fixtures/postgresql/seed.sql scripts/harness/postgresql/run-harness.sh "$RUNNER_TEMP/postgresql-harness/"
+          rm -rf node_modules
+
+      - name: Start PostgreSQL (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install postgresql@18
+          PGBIN="$(brew --prefix postgresql@18)/bin"
+          brew services start postgresql@18
+          for i in $(seq 1 60); do "$PGBIN/pg_isready" -h 127.0.0.1 && break; sleep 1; done
+          "$PGBIN/psql" -h 127.0.0.1 -d postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE monghoul_provider_test'
+          "$PGBIN/psql" -h 127.0.0.1 -d monghoul_provider_test -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/postgresql-harness/seed.sql"
+          # Homebrew's initdb trusts TCP; the harness must log in with SCRAM, as Windows and the
+          # fixture do. The socket keeps trust for the setup above.
+          PGDATA="$(brew --prefix)/var/postgresql@18"
+          test -f "$PGDATA/pg_hba.conf"
+          sed -i '' -E 's/^(host[[:space:]].*)trust$/\1scram-sha-256/' "$PGDATA/pg_hba.conf"
+          "$PGBIN/psql" -d postgres -v ON_ERROR_STOP=1 -c 'SELECT pg_reload_conf()'
+          if grep -E '^host[[:space:]].*trust$' "$PGDATA/pg_hba.conf"; then exit 1; fi
+
+      # The Windows image has PostgreSQL installed and stopped (superuser postgres, password
+      # root; PGBIN names its bin folder).
+      - name: Start PostgreSQL (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-Service -Name 'postgresql*' | Set-Service -StartupType Manual -PassThru | Start-Service
+          $env:PGPASSWORD = 'root'
+          & "$env:PGBIN\psql.exe" -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE monghoul_provider_test'
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:PGBIN\psql.exe" -h 127.0.0.1 -U postgres -d monghoul_provider_test -v ON_ERROR_STOP=1 -f "$env:RUNNER_TEMP\postgresql-harness\seed.sql"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Run the harness
+        working-directory: ${{ runner.temp }}/postgresql-harness
+        env:
+          HARNESS_POSTGRESQL_REQUIRED: '1'
+          HARNESS_POSTGRESQL_PORT: '5432'
+          HARNESS_POSTGRESQL_USER: monghoul_writer
+          HARNESS_POSTGRESQL_PASSWORD: monghoul-fixture-writer
+        run: bash run-harness.sh "./$PACKAGED_BINARY"
+
+  # ---------------------------------------------------------------------------
+  # ClickHouse. `clickhouse` runs the live suites on ClickHouse 26.3 and 26.8, then the Linux
+  # ClickHouse harness from outside the checkout with `node_modules` deleted, plain and with
+  # verified TLS on each server. `test:clickhouse` sets MONGHOUL_CH_REQUIRED=1: a fixture that does not come up fails
+  # the job, it never skips.
+  # ---------------------------------------------------------------------------
+  clickhouse:
+    name: ClickHouse suites and the Linux harness
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Start the ClickHouse fixture
+        run: bun run test:clickhouse:up
+
+      - name: Run the ClickHouse suites
+        run: bun run test:clickhouse
+
+      - name: Build the Linux ClickHouse harness
+        run: bun run scripts/release/build-server.ts --clickhouse-harness linux-x64
+
+      - name: Move the harness out of the checkout and delete node_modules
+        run: |
+          mkdir -p "$RUNNER_TEMP/clickhouse-harness"
+          cp out/harness/clickhouse/clickhouse-harness-x86_64-unknown-linux-gnu docker/clickhouse/certs/ca.crt docker/clickhouse/certs/other-ca.crt scripts/harness/clickhouse/run-harness.sh scripts/lib/fixture-credential-markers.txt "$RUNNER_TEMP/clickhouse-harness/"
+          cp docker/clickhouse/certs/server.key "$RUNNER_TEMP/clickhouse-harness/clickhouse-server.key"
+          cp docker/postgresql/certs/server.key "$RUNNER_TEMP/clickhouse-harness/postgresql-server.key"
+          rm -rf node_modules
+
+      # `run-harness.sh` passes only when the harness prints its completion line and fifteen PASS
+      # lines, and the binary holds no fixture credential (the markers and the key lines it reads
+      # next to it).
+      - name: Run the harness on 26.8 and 26.3, plain and with verified TLS
+        working-directory: ${{ runner.temp }}/clickhouse-harness
+        shell: bash
+        env:
+          HARNESS_CLICKHOUSE_REQUIRED: '1'
+          HARNESS_CLICKHOUSE_USER: monghoul_writer
+          HARNESS_CLICKHOUSE_PASSWORD: monghoul-fixture-writer
+          HARNESS_CLICKHOUSE_READONLY_USER: monghoul_readonly
+          HARNESS_CLICKHOUSE_READONLY_PASSWORD: monghoul-fixture-readonly
+        run: |
+          HARNESS_CLICKHOUSE_PORT=28268 bash run-harness.sh ./clickhouse-harness-x86_64-unknown-linux-gnu
+          HARNESS_CLICKHOUSE_PORT=28263 bash run-harness.sh ./clickhouse-harness-x86_64-unknown-linux-gnu
+          HARNESS_CLICKHOUSE_HOST=localhost HARNESS_CLICKHOUSE_PORT=28269 HARNESS_CLICKHOUSE_CA=ca.crt HARNESS_CLICKHOUSE_OTHER_CA=other-ca.crt bash run-harness.sh ./clickhouse-harness-x86_64-unknown-linux-gnu
+          HARNESS_CLICKHOUSE_HOST=localhost HARNESS_CLICKHOUSE_PORT=28264 HARNESS_CLICKHOUSE_CA=ca.crt HARNESS_CLICKHOUSE_OTHER_CA=other-ca.crt bash run-harness.sh ./clickhouse-harness-x86_64-unknown-linux-gnu
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.clickhouse-test.yml logs --tail=200
+
+      # The control script uses no package, so it runs after node_modules is gone.
+      - name: Stop the ClickHouse fixture
+        if: always()
+        run: bun run test:clickhouse:down
+
+  # Whether a pull request touches the ClickHouse transport, its packaging or the harness.
+  clickhouse-changes:
+    name: ClickHouse transport changes
+    permissions:
+      contents: read
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      transport: ${{ steps.diff.outputs.transport }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA...HEAD" \
+            | grep -v '/__tests__/' \
+            | grep -qE '^(package\.json|bun\.lock|bunfig\.toml|patches/|src/sidecar/providers/clickhouse/|scripts/harness/clickhouse/|scripts/harness/clickhouse/reply-server\.ts|scripts/fixtures/clickhouse-native-server\.sh|scripts/fixtures/clickhouse-fixture\.ts|scripts/lib/fixtures/(fixtureControl|clickhouseFixtureControl)\.ts|scripts/lib/fixture-credential-markers\.txt|scripts/release/build-server\.ts|docker/docker-compose\.clickhouse-test\.yml|tests/fixtures/clickhouse/|docker/clickhouse/|\.github/workflows/(ci|release)\.yml)'; then
+            echo "transport=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "transport=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The ClickHouse harness on the other three packaged targets. It runs on a dispatch with
+  # `clickhouse_packaged`, or when the pull request changes the transport, its packaging, the
+  # fixture or these jobs. macOS: the pinned 26.8 binary from the ClickHouse release, plain HTTP,
+  # with the fixture's seed (`scripts/fixtures/clickhouse-native-server.sh`). Windows has no ClickHouse
+  # server, so the harness runs against the reply server over HTTP and HTTPS
+  # (`scripts/harness/clickhouse/reply-server.ts`).
+  clickhouse-packaged:
+    name: ClickHouse harness (${{ matrix.name }})
+    permissions:
+      contents: read
+    needs: clickhouse-changes
+    if: ${{ !cancelled() && (inputs.clickhouse_packaged || needs.clickhouse-changes.outputs.transport == 'true') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            target: win-x64
+            binary: clickhouse-harness-x86_64-pc-windows-msvc.exe
+          - name: macos-arm64
+            os: macos-latest
+            target: mac-arm64
+            binary: clickhouse-harness-aarch64-apple-darwin
+          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
+          - name: macos-x64
+            os: macos-15-intel
+            target: mac-x64
+            binary: clickhouse-harness-x86_64-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGED_TARGET: ${{ matrix.target }}
+      PACKAGED_BINARY: ${{ matrix.binary }}
+      HARNESS_CLICKHOUSE_REQUIRED: '1'
+      HARNESS_CLICKHOUSE_USER: monghoul_writer
+      HARNESS_CLICKHOUSE_PASSWORD: monghoul-fixture-writer
+      HARNESS_CLICKHOUSE_READONLY_USER: monghoul_readonly
+      HARNESS_CLICKHOUSE_READONLY_PASSWORD: monghoul-fixture-readonly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Build the ClickHouse harness
+        run: bun run scripts/release/build-server.ts --clickhouse-harness "$PACKAGED_TARGET"
+
+      - name: Move the harness out of the checkout and delete node_modules
+        run: |
+          mkdir -p "$RUNNER_TEMP/clickhouse-harness"
+          cp "out/harness/clickhouse/$PACKAGED_BINARY" tests/fixtures/clickhouse/seed.sql docker/clickhouse/certs/ca.crt docker/clickhouse/certs/other-ca.crt scripts/harness/clickhouse/run-harness.sh scripts/lib/fixture-credential-markers.txt "$RUNNER_TEMP/clickhouse-harness/"
+          cp docker/clickhouse/certs/server.key "$RUNNER_TEMP/clickhouse-harness/clickhouse-server.key"
+          cp docker/postgresql/certs/server.key "$RUNNER_TEMP/clickhouse-harness/postgresql-server.key"
+          rm -rf node_modules
+
+      - name: Start ClickHouse and run the harness (macOS)
+        if: runner.os == 'macOS'
+        working-directory: ${{ runner.temp }}/clickhouse-harness
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/fixtures/clickhouse-native-server.sh" "$RUNNER_TEMP/clickhouse" seed.sql
+          HARNESS_CLICKHOUSE_PORT=8123 bash run-harness.sh "./$PACKAGED_BINARY"
+
+      # The reply server uses only Bun's built-ins, so it runs from the checkout after
+      # node_modules is gone. It starts and stops inside this step.
+      - name: Run the harness against the reply server (Windows)
+        if: runner.os == 'Windows'
+        working-directory: ${{ runner.temp }}/clickhouse-harness
+        run: |
+          bun run "$GITHUB_WORKSPACE/scripts/harness/clickhouse/reply-server.ts" --port 28368 > reply.log 2>&1 &
+          reply=$!
+          for _ in $(seq 1 30); do grep -q 'reply server' reply.log && break; sleep 1; done
+          cat reply.log
+          code=0
+          HARNESS_CLICKHOUSE_NEED_BLOCK=1 HARNESS_CLICKHOUSE_PORT=28368 bash run-harness.sh "./$PACKAGED_BINARY" || code=1
+          HARNESS_CLICKHOUSE_NEED_BLOCK=1 HARNESS_CLICKHOUSE_HOST=localhost HARNESS_CLICKHOUSE_PORT=28369 HARNESS_CLICKHOUSE_CA=ca.crt HARNESS_CLICKHOUSE_OTHER_CA=other-ca.crt bash run-harness.sh "./$PACKAGED_BINARY" || code=1
+          kill "$reply" || true
+          exit "$code"
+
+  redis:
+    name: Redis suites and the Linux harness
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Start the Redis fixture
+        run: bun run test:redis:up
+
+      - name: Run the Redis suites
+        run: bun run test:redis
+
+      - name: Build the Linux Redis harness
+        run: bun run scripts/release/build-server.ts --redis-harness linux-x64
+
+      - name: Move the harness out of the checkout and delete node_modules
+        run: |
+          mkdir -p "$RUNNER_TEMP/redis-harness"
+          cp out/harness/redis/redis-harness-x86_64-unknown-linux-gnu docker/redis/certs/ca.crt docker/redis/certs/other-ca.crt docker/redis/certs/client.crt docker/redis/certs/client.key scripts/harness/redis/run-harness.sh scripts/lib/fixture-credential-markers.txt "$RUNNER_TEMP/redis-harness/"
+          cp docker/redis/certs/server.key "$RUNNER_TEMP/redis-harness/redis-server.key"
+          cp docker/clickhouse/certs/server.key "$RUNNER_TEMP/redis-harness/clickhouse-server.key"
+          cp docker/postgresql/certs/server.key "$RUNNER_TEMP/redis-harness/postgresql-server.key"
+          rm -rf node_modules
+
+      # `run-harness.sh` passes only when the harness prints its completion line and fifteen PASS
+      # lines (TLS and the refused CA included), and the binary holds no fixture credential. Redis 8
+      # asks for a client certificate on its TLS port; the other two take it if it comes. Redis 8
+      # and Valkey 8 have the JSON module, so their module check may not skip (HARNESS_REDIS_NEED_MODULE).
+      - name: Run the harness on Redis 7.4, Redis 8 and Valkey 8, with verified TLS
+        working-directory: ${{ runner.temp }}/redis-harness
+        shell: bash
+        env:
+          HARNESS_REDIS_REQUIRED: '1'
+          HARNESS_REDIS_USER: monghoul_admin
+          HARNESS_REDIS_PASSWORD: monghoul-fixture-admin
+          HARNESS_REDIS_READER_USER: monghoul_reader
+          HARNESS_REDIS_READER_PASSWORD: monghoul-fixture-reader
+          HARNESS_REDIS_CA: ca.crt
+          HARNESS_REDIS_OTHER_CA: other-ca.crt
+          HARNESS_REDIS_CLIENT_CERT: client.crt
+          HARNESS_REDIS_CLIENT_KEY: client.key
+        run: |
+          HARNESS_REDIS_PORT=26374 HARNESS_REDIS_TLS_PORT=26375 bash run-harness.sh ./redis-harness-x86_64-unknown-linux-gnu
+          HARNESS_REDIS_NEED_MODULE=1 HARNESS_REDIS_PORT=26380 HARNESS_REDIS_TLS_PORT=26381 bash run-harness.sh ./redis-harness-x86_64-unknown-linux-gnu
+          HARNESS_REDIS_NEED_MODULE=1 HARNESS_REDIS_PORT=26390 HARNESS_REDIS_TLS_PORT=26391 bash run-harness.sh ./redis-harness-x86_64-unknown-linux-gnu
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.redis-test.yml logs --tail=200
+
+      # The control script uses no package, so it runs after node_modules is gone.
+      - name: Stop the Redis fixture
+        if: always()
+        run: bun run test:redis:down
+
+  # Whether a pull request touches our Redis client, its packaging or the harness. The client
+  # imports `profile/secretText.ts` (hideSecrets), so that file is in the list too.
+  redis-changes:
+    name: Redis transport changes
+    permissions:
+      contents: read
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      transport: ${{ steps.diff.outputs.transport }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA...HEAD" \
+            | grep -v '/__tests__/' \
+            | grep -qE '^(package\.json|bun\.lock|bunfig\.toml|patches/|src/sidecar/providers/(redis/|profile/secretText\.ts)|src/shared/query/queryRedaction\.ts|tsconfig\.json|scripts/harness/redis/|scripts/harness/redis/reply-server\.ts|scripts/harness/redis/record-replies\.ts|scripts/fixtures/redis-native-server\.sh|scripts/fixtures/redis-fixture\.ts|scripts/lib/fixtures/(fixtureControl|redisFixtureControl)\.ts|scripts/lib/fixture-credential-markers\.txt|scripts/release/build-server\.ts|docker/docker-compose\.redis-test\.yml|tests/fixtures/redis/|docker/redis/|\.github/workflows/(ci|release)\.yml)'; then
+            echo "transport=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "transport=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The Redis harness on the other three packaged targets. It runs on a dispatch with
+  # `redis_packaged`, or when the pull request changes the client, its packaging, the fixture or
+  # these jobs. macOS: Homebrew's Redis with the fixture's users and seed, TLS when the build has
+  # it (`scripts/fixtures/redis-native-server.sh`). Windows has no Redis server, so the harness runs
+  # against the reply server over plain TCP and TLS (`scripts/harness/redis/reply-server.ts`).
+  redis-packaged:
+    name: Redis harness (${{ matrix.name }})
+    permissions:
+      contents: read
+    needs: redis-changes
+    if: ${{ !cancelled() && (inputs.redis_packaged || needs.redis-changes.outputs.transport == 'true') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            target: win-x64
+            binary: redis-harness-x86_64-pc-windows-msvc.exe
+          - name: macos-arm64
+            os: macos-latest
+            target: mac-arm64
+            binary: redis-harness-aarch64-apple-darwin
+          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
+          - name: macos-x64
+            os: macos-15-intel
+            target: mac-x64
+            binary: redis-harness-x86_64-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGED_TARGET: ${{ matrix.target }}
+      PACKAGED_BINARY: ${{ matrix.binary }}
+      HARNESS_REDIS_REQUIRED: '1'
+      HARNESS_REDIS_USER: monghoul_admin
+      HARNESS_REDIS_PASSWORD: monghoul-fixture-admin
+      HARNESS_REDIS_READER_USER: monghoul_reader
+      HARNESS_REDIS_READER_PASSWORD: monghoul-fixture-reader
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Build the Redis harness
+        run: bun run scripts/release/build-server.ts --redis-harness "$PACKAGED_TARGET"
+
+      - name: Move the harness out of the checkout and delete node_modules
+        run: |
+          mkdir -p "$RUNNER_TEMP/redis-harness"
+          cp "out/harness/redis/$PACKAGED_BINARY" docker/redis/certs/ca.crt docker/redis/certs/other-ca.crt scripts/harness/redis/run-harness.sh scripts/lib/fixture-credential-markers.txt "$RUNNER_TEMP/redis-harness/"
+          cp docker/redis/certs/server.key "$RUNNER_TEMP/redis-harness/redis-server.key"
+          cp docker/redis/certs/client.key "$RUNNER_TEMP/redis-harness/redis-client.key"
+          cp docker/clickhouse/certs/server.key "$RUNNER_TEMP/redis-harness/clickhouse-server.key"
+          cp docker/postgresql/certs/server.key "$RUNNER_TEMP/redis-harness/postgresql-server.key"
+          rm -rf node_modules
+
+      # TLS when Homebrew's build has it: 15 checks, else 13 (run-harness.sh counts by the variables).
+      - name: Start Redis and run the harness (macOS)
+        if: runner.os == 'macOS'
+        working-directory: ${{ runner.temp }}/redis-harness
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/fixtures/redis-native-server.sh" "$RUNNER_TEMP/redis" "$GITHUB_WORKSPACE"
+          if [ "$(cat "$RUNNER_TEMP/redis/tls")" = yes ]; then
+            HARNESS_REDIS_PORT=6379 HARNESS_REDIS_TLS_PORT=6380 HARNESS_REDIS_CA=ca.crt HARNESS_REDIS_OTHER_CA=other-ca.crt bash run-harness.sh "./$PACKAGED_BINARY"
+          else
+            HARNESS_REDIS_PORT=6379 bash run-harness.sh "./$PACKAGED_BINARY"
+          fi
+
+      # The reply server imports only the RESP reader, which imports nothing, so it runs from the
+      # checkout after node_modules is gone. It starts and stops inside this step, and a server that
+      # did not start fails the step.
+      - name: Run the harness against the reply server (Windows)
+        if: runner.os == 'Windows'
+        working-directory: ${{ runner.temp }}/redis-harness
+        run: |
+          bun run "$GITHUB_WORKSPACE/scripts/harness/redis/reply-server.ts" --port 28468 > reply.log 2>&1 &
+          reply=$!
+          for _ in $(seq 1 30); do grep -q 'reply server' reply.log && break; sleep 1; done
+          grep -q 'reply server' reply.log || { cat reply.log; exit 1; }
+          cat reply.log
+          code=0
+          HARNESS_REDIS_PORT=28468 HARNESS_REDIS_TLS_PORT=28469 HARNESS_REDIS_CA=ca.crt HARNESS_REDIS_OTHER_CA=other-ca.crt bash run-harness.sh "./$PACKAGED_BINARY" || code=1
+          kill "$reply" || true
+          exit "$code"
+
+  # ---------------------------------------------------------------------------
+  # A browser journey: the built renderer under the app's Content Security Policy, in headless
+  # Chrome, against a sidecar from source on a SQLite demo file (`scripts/checks/csp-check.ts`). It boots,
+  # opens a table, runs SQL, draws a chart, opens a context menu, the command palette, the settings
+  # drawer and the theme editor. A failure uploads the screenshots of the failed steps. The CI gate
+  # lists it as INFORMATIONAL until it has passed on these runners: move it to REQUIRED then.
+  # ---------------------------------------------------------------------------
+  browser-journey:
+    name: Browser journey under the CSP
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Build the renderer
+        run: bun run build:renderer
+
+      # The image's own Chrome, so nothing is downloaded and its libraries are present. Playwright's
+      # pinned Chromium would need `playwright install --with-deps`, which runs apt.
+      - name: Run the journey
+        env:
+          CSP_CHECK_SHOTS: ${{ runner.temp }}/csp-shots
+        run: bun run csp:check -- --channel chrome
+
+      - name: Upload the screenshots of failed steps
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: csp-shots
+          path: ${{ runner.temp }}/csp-shots/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # The pixel check (`bun run visual:check`) on Windows, where the committed baselines were
+  # recorded: fonts and text rendering differ on Linux. It runs after a merge into `main` and on a
+  # dispatch with `visual_check`, because a Windows minute bills at twice a Linux one. It uploads
+  # the captures and diffs. The CI gate lists it as INFORMATIONAL until its diffs on these runners
+  # are empty: move it to OPTIONAL then, since it skips on a pull request.
+  # ---------------------------------------------------------------------------
+  visual:
+    name: Pixel check on Windows
+    if: github.event_name == 'push' || inputs.visual_check
+    permissions:
+      contents: read
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Retried once — see the note on the `checks` job.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      # It starts its own Storybook on port 6006 and stops it at the end.
+      - name: Compare the story catalog with the baselines
+        run: bun run visual:check
+
+      - name: Upload the captures and diffs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-diffs
+          path: out/visual/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # The one required check for `main`. It needs every job above, so add a new job to `needs`.
+  # `always()` makes it run when a job fails or the run is cancelled, and then it fails too. Only
+  # the eight path-filtered jobs may be skipped: `rust-linux` and the packaged-harness jobs skip
+  # when their path filter finds no change, and the `*-changes` jobs skip on a push. Every other
+  # job must succeed, so name a new job in `REQUIRED` or `OPTIONAL` below as well.
+  # ---------------------------------------------------------------------------
+  ci-gate:
+    name: CI gate
+    permissions: {}
+    if: always()
+    needs:
+      - checks
+      - rust
+      - rust-changes
+      - rust-linux
+      - server-unit
+      - client
+      - server-integration
+      - server-integration-enterprise
+      - client-integration
+      - postgres
+      - postgres-changes
+      - postgres-packaged
+      - clickhouse
+      - clickhouse-changes
+      - clickhouse-packaged
+      - redis
+      - redis-changes
+      - redis-packaged
+      - browser-journey
+      - visual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a job failed, was cancelled, or a required job was skipped
+        env:
+          REQUIRED: ${{ needs.checks.result }} ${{ needs.rust.result }} ${{ needs.server-unit.result }} ${{ needs.client.result }} ${{ needs.server-integration.result }} ${{ needs.server-integration-enterprise.result }} ${{ needs.client-integration.result }} ${{ needs.postgres.result }} ${{ needs.clickhouse.result }} ${{ needs.redis.result }}
+          OPTIONAL: ${{ needs.rust-changes.result }} ${{ needs.rust-linux.result }} ${{ needs.postgres-changes.result }} ${{ needs.postgres-packaged.result }} ${{ needs.clickhouse-changes.result }} ${{ needs.clickhouse-packaged.result }} ${{ needs.redis-changes.result }} ${{ needs.redis-packaged.result }}
+          # Reported, never failing the gate: jobs not yet proven on these runners.
+          INFORMATIONAL: ${{ needs.browser-journey.result }} ${{ needs.visual.result }}
+        run: |
+          echo "Required: $REQUIRED"
+          echo "Optional: $OPTIONAL"
+          echo "Informational: $INFORMATIONAL"
+          for result in $INFORMATIONAL; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::warning::An informational job ended with: $result" ;;
+            esac
+          done
+          for result in $REQUIRED; do
+            [ "$result" = success ] || { echo "::error::A required job ended with: $result"; exit 1; }
+          done
+          for result in $OPTIONAL; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::An optional job ended with: $result"; exit 1 ;;
+            esac
+          done

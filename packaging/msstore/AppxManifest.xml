@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Microsoft Store package. `scripts/release/msstore-pack.ts` fills the {{…}} values and packs it.
+
+  - Identity: Partner Center owns the name and the publisher (Product identity page). They come
+    from identity.json beside this file.
+  - Version: four numbers and the last one 0, which the Store requires.
+  - No unvirtualizedResources: the Store refuses it. Windows virtualizes the
+    package's AppData writes, so the app keeps its data, its WebView2 profile and its logs in the
+    package's own LocalState folder (src-tauri/src/msix.rs). A Store install starts with no
+    connections, and an uninstall deletes its data.
+  - windows.protocol: the monghoul: scheme. The app's own run-time registration writes HKCU,
+    which is virtualized inside a package, so the manifest is what makes the links work.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="{{IDENTITY_NAME}}"
+    Publisher="{{PUBLISHER}}"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Monghoul</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Monghoul" Executable="monghoul.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Monghoul"
+        Description="Desktop client for MongoDB, PostgreSQL, ClickHouse, SQLite, and Redis or Valkey"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="monghoul">
+            <uap:DisplayName>Monghoul</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

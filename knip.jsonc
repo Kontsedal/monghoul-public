@@ -1,0 +1,64 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+
+  // Two scripts run knip in two modes, and its "Configuration hints" are computed for the mode
+  // you ran. `bun run deadcode` reports some entries here as redundant; each one is needed under
+  // `bun run deadcode:prod`, which drops the test and story entries and so cannot reach the
+  // renderer without them. Both scripts must exit 0, and `deadcode:prod` is a CI step, so check
+  // both before editing.
+  //
+  // knip is an exact devDependency, and both scripts run that local copy through
+  // `bunx --bun knip` with no version. A versioned `bunx knip@x` installs its own copy into a
+  // temporary folder, and such a copy can be incomplete. The lockfile gives every machine and CI
+  // the same complete copy.
+  //
+  // `deadcode` reports unused exports and types, and `deadcode:prod` does not. In production mode
+  // the tests are not entries, so every export that only a test imports reads as unused: about
+  // 1,500 of them, and most are the seams the unit tests call. `deadcode` counts the tests, so it
+  // reports an export that nothing imports at all, and that is the one to delete.
+  //
+  // A type that exists only as a compile-time check is exported so that `noUnusedLocals` keeps it,
+  // and carries `@public` so that knip does not report it.
+  "entry": [
+    "src/sidecar/index.ts!",
+    "src/sidecar/workerEntry.ts!",
+    // The packaged-build harnesses, one for each engine. `build-server.ts` compiles the
+    // PostgreSQL, ClickHouse and Redis harnesses for the packaged targets. The SQLite harness
+    // starts the compiled sidecar as a SQLite host.
+    "scripts/harness/postgresql/harness.ts!",
+    "scripts/harness/clickhouse/harness.ts!",
+    "scripts/harness/sqlite/harness.ts!",
+    "scripts/harness/redis/harness.ts!",
+    "src/renderer/main.tsx!", // hinted redundant; prod mode has no other renderer root
+    // `scripts/harness/` is left out of the next pattern: in production mode knip turns a plain
+    // entry pattern into an ignore pattern, which would hide the harness entries above. The reply
+    // servers and the reply recorders are test tools, so they are plain entries.
+    "scripts/*.{ts,js,cjs,mjs}",
+    "scripts/!(harness)/**/*.{ts,js,cjs,mjs}",
+    "scripts/harness/*/{reply-server,record-replies}.ts",
+    "tests/**/*.{ts,tsx}",
+    // The tests beside their subjects, and the helpers in their `__tests__` folders.
+    "src/**/__tests__/**/*.{ts,tsx}",
+    "scripts/**/__tests__/**/*.ts",
+    ".storybook/**/__tests__/**/*.{ts,tsx}",
+    "src/**/*.stories.{ts,tsx}",
+    "src/**/*.d.ts",
+    "src/renderer/testSetup.ts", // hinted redundant; unreachable in prod mode without it
+    "src/renderer/testRootDisposal.ts" // the client Vitest setup file; unreachable in prod mode
+  ],
+
+  // `.css` belongs here: without it knip does not follow the stylesheet imports, and then it
+  // cannot see that `tailwindcss` is used and asks for it in `ignoreDependencies`.
+  "project": [
+    "src/**/*.{ts,tsx,css}!",
+    "scripts/harness/{postgresql,clickhouse,redis}/**/*.ts!",
+    "scripts/**/*.{ts,js}",
+    // The Storybook config, mocks and fixtures. They import from `src/`, so an export that only a
+    // story fixture reads is used, and an unused fixture is reported like any other file.
+    ".storybook/**/*.{ts,tsx}"
+  ],
+
+  // `pino-roll` is named as a STRING in `pino.transport({ target: 'pino-roll' })`
+  // (`src/sidecar/platform/logger.ts:37`), which no static analysis can see. Real dependency.
+  "ignoreDependencies": ["pino-roll"]
+}

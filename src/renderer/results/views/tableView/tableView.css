@@ -1,0 +1,454 @@
+/* ── TableView styles ─────────────────────────────────────────────── */
+
+.tv-row {
+  display: flex;
+  align-items: stretch;
+  min-width: 100%;
+  height: 100%;
+  box-shadow: inset 0 -1px 0 var(--color-border);
+  transition: background-color 0.1s;
+}
+.tv-row:hover {
+  background-color: var(--color-section-resultViewer-rowHoverBackground);
+}
+.tv-row--alt {
+  background-color: var(--color-section-resultViewer-rowAlternateBackground);
+}
+.tv-row--dimmed {
+  opacity: 0.3;
+  transition: opacity 0.15s;
+}
+.tv-row--dimmed:hover {
+  opacity: 0.6;
+}
+.tv-row--selected {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+.tv-row--selected:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.tv-row--selected .tv-cell--sticky,
+.tv-row--selected .tv-cell--sticky-idx {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-background));
+}
+
+/* Cells.
+
+   The size lives here, not inline in `virtualRow.tsx`, so it follows the theme's base size like
+   the typed runs inside a cell (ObjectIds, dates, previews; `extendedJSONDisplay.tsx`).
+   `columnAutoFit.ts` reads the mounted cell's computed size (`resolveAutoFitFonts`, via
+   `getComputedStyle`), so measurement follows this rule without a second edit. Its
+   `FALLBACK_CELL_FONT_PX` constants mirror the default values below. */
+.tv-cell {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: var(--text-12px);
+  border-right: 1px solid var(--color-border);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.tv-cell--small {
+  padding: 0 6px;
+  font-size: var(--text-11px);
+}
+.tv-cell__content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+}
+
+/*
+ * A REFERENCE LINK (`components/references/referenceLinks.css` draws it): shown on the row under the pointer,
+ * the row holding the focus and a selected row, and nowhere else, so a column of ids stays a
+ * column of ids.
+ */
+.tv-row--selected .tv-ref-link {
+  display: inline-flex;
+}
+.tv-row:hover .tv-ref-link,
+.tv-row:focus-within .tv-ref-link,
+.tv-row:has(.tv-cell--focused) .tv-ref-link {
+  display: inline-flex;
+}
+
+/*
+ * A NUMERIC COLUMN: right-aligned, with tabular figures.
+ *
+ * Right alignment puts the units under the units; `tabular-nums` makes every digit one advance,
+ * so the digits line up and not merely the right edge. Numbers elsewhere in the app do the same.
+ *
+ * `justify-content` rather than `text-align`, because `.tv-cell` is a flex row and the content
+ * is a full-width child; `text-align` on the cell does not move it.
+ *
+ * Whether a column qualifies is decided ONCE for the whole column (`isNumericColumn`), never per
+ * cell — a mixed column stays left-aligned, which is the honest rendering of mixed data.
+ */
+.tv-cell--numeric {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.tv-cell--numeric .tv-cell__content {
+  text-align: right;
+}
+.tv-cell--editable:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+.tv-cell--focused {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 50%, transparent);
+}
+/*
+ * THE CELL UNDER EDIT: the edit bar covers the header row and does not name the field, so the
+ * cell it writes to carries a clear 2px outline in the bar's own focus colour, and a light fill
+ * of it. An outline, not a box-shadow: the focus and the conflict marks use box-shadow and would
+ * hide it.
+ */
+/* The node of a SQL JSON tree under edit gets the cell's outline. */
+.tv-nested-row--editing,
+.tv-cell--editing {
+  outline: 2px solid var(--color-section-resultViewer-editingInputFocus);
+  outline-offset: -2px;
+  background-color: color-mix(
+    in srgb,
+    var(--color-section-resultViewer-editingInputFocus) 12%,
+    transparent
+  );
+}
+/*
+ * THE FIELD OF THE EDITOR IN THE CELL (`inCellEditor.tsx`): the cell's 2px
+ * outline above is its only frame, so the field has no border, no fill and no outline of its
+ * own, and the text sits where the cell's text sat. NULL and DEFAULT show as the placeholder, in
+ * the look of a NULL cell.
+ */
+.tv-cell--editing .tv-cell__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--color-foreground);
+  outline: none;
+}
+.tv-cell--editing .tv-cell__input::placeholder {
+  font-style: italic;
+  color: var(--color-section-resultViewer-jsonNullColor);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: intentional specificity override */
+.tv-cell--sticky {
+  position: sticky;
+  z-index: 1;
+  background-color: inherit;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: intentional specificity override */
+.tv-cell--sticky-idx {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background-color: inherit;
+}
+.tv-cell--idx-select {
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+.tv-cell--idx-select:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+.tv-row--selected .tv-cell--idx-select {
+  background-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-background));
+}
+.tv-row:hover .tv-cell--sticky,
+.tv-row:hover .tv-cell--sticky-idx {
+  background-color: var(--color-section-resultViewer-rowHoverBackground);
+}
+
+/* Header */
+.tv-header {
+  display: flex;
+  align-items: stretch;
+  user-select: none;
+  min-width: 100%;
+  background-color: var(--color-section-resultViewer-tableHeaderBackground);
+  border-bottom: 1px solid var(--color-section-resultViewer-tableHeaderBorder);
+}
+.tv-header-cell {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-right: 1px solid var(--color-section-resultViewer-tableHeaderBorder);
+  overflow: hidden;
+  flex-shrink: 0;
+  user-select: none;
+  position: relative;
+}
+.tv-header-cell--small {
+  padding: 4px 6px;
+}
+.tv-header-cell--sortable {
+  cursor: grab;
+}
+.tv-header-cell--sortable:hover {
+  background-color: var(--color-hover);
+}
+.tv-header-cell--sticky {
+  position: sticky;
+  z-index: 2;
+  background-color: var(--color-section-resultViewer-tableHeaderBackground);
+}
+.tv-header-cell--sticky-idx {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background-color: var(--color-section-resultViewer-tableHeaderBackground);
+}
+.tv-header-cell--dragging {
+  opacity: 0.4;
+  cursor: grabbing;
+}
+.tv-header-cell--drag-left {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+.tv-header-cell--drag-right {
+  box-shadow: inset -3px 0 0 var(--color-primary);
+}
+
+/* Frozen column shadow — visible when columns are scrolled behind pinned ones */
+.tv-frozen-shadow {
+  box-shadow: 4px 0 8px -3px rgba(0, 0, 0, 0.15);
+  clip-path: inset(0 -10px 0 0);
+}
+
+/* Header shadow — visible when content is scrolled down */
+.tv-header--scrolled::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 6px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.12), transparent);
+  pointer-events: none;
+}
+
+/* Index column shadow — visible when scrolled horizontally */
+/* biome-ignore lint/style/noDescendingSpecificity: the pair it cites, .tv-row:hover .tv-cell--sticky-idx, sets background-color only; these set box-shadow and clip-path, so neither can override the other. */
+.tv-idx-shadow .tv-cell--sticky-idx,
+.tv-idx-shadow .tv-header-cell--sticky-idx {
+  box-shadow: 4px 0 8px -3px rgba(0, 0, 0, 0.15);
+  clip-path: inset(0 -10px 0 0);
+}
+
+/* Resize handle */
+.tv-resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: col-resize;
+  z-index: 1;
+}
+.tv-resize-handle:hover,
+.tv-resize-handle--active {
+  background-color: var(--color-primary);
+}
+.tv-resize-handle::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 30%;
+  bottom: 30%;
+  width: 1px;
+  background-color: var(--color-border);
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+.tv-resize-handle:hover::after,
+.tv-resize-handle--active::after {
+  opacity: 0;
+}
+
+/* Scroll shadows */
+.tv-scroll-shadow--left {
+  box-shadow: inset 6px 0 6px -6px rgba(0, 0, 0, 0.15);
+}
+.tv-scroll-shadow--right {
+  box-shadow: inset -6px 0 6px -6px rgba(0, 0, 0, 0.15);
+}
+.tv-scroll-shadow--both {
+  box-shadow:
+    inset 6px 0 6px -6px rgba(0, 0, 0, 0.15),
+    inset -6px 0 6px -6px rgba(0, 0, 0, 0.15);
+}
+
+/* Index cell: number / checkbox toggle */
+.tv-idx-number {
+  font-size: var(--text-10px);
+}
+.tv-idx-checkbox {
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.tv--selection-mode .tv-idx-number {
+  display: none;
+}
+.tv--selection-mode .tv-idx-checkbox {
+  display: flex;
+}
+.tv-cell--idx-select:hover .tv-idx-number {
+  display: none;
+}
+.tv-cell--idx-select:hover .tv-idx-checkbox {
+  display: flex;
+}
+
+/* Lightweight table checkbox */
+.tv-checkbox {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1.5px solid var(--color-border-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+  background-color: var(--color-background-secondary);
+  flex-shrink: 0;
+}
+.tv-checkbox:hover {
+  border-color: var(--color-primary);
+}
+.tv-checkbox--checked {
+  background-color: color-mix(in srgb, var(--color-primary) 15%, var(--color-background-secondary));
+  border-color: var(--color-primary);
+}
+
+/* Selection bar */
+.tv-selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  height: 28px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-background));
+  gap: 8px;
+}
+
+/* Search match highlight.
+
+   `--color-highlight`, not `--color-primary`. Primary is also what a SELECTED row is drawn in, so
+   a match inside a selected row would be nearly invisible. The sidebar, command palette and logs
+   modal use the same token. */
+.tv-match-mark {
+  background-color: color-mix(in srgb, var(--color-highlight) 30%, transparent);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Cell containing a search match */
+.tv-cell--match {
+  background-color: color-mix(in srgb, var(--color-highlight) 8%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-highlight) 40%, transparent);
+}
+
+/* THE MATCH THE FIND BAR IS ON, which is the focused cell when it also holds a match.
+
+   It must stand out from the other matches, or pressing Next moves a marker nobody can see. The
+   tree view does the same with `--current-match`.
+
+   The compound selector outranks both single classes, so it wins whatever the source order is.
+   `--color-highlight`, like the mark itself: primary is what a SELECTED row is drawn in. */
+.tv-cell--match.tv-cell--focused {
+  background-color: color-mix(in srgb, var(--color-highlight) 22%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-highlight);
+}
+
+/* The marked run inside it steps up too, so the cell says WHICH word it is on. It stays a tint
+   rather than a solid fill: no theme guarantees a readable on-highlight text colour, and the
+   run keeps the cell's own type colour. */
+.tv-cell--match.tv-cell--focused .tv-match-mark {
+  background-color: color-mix(in srgb, var(--color-highlight) 60%, transparent);
+}
+
+/* Expanded panel resize handle */
+.tv-expand-resize-handle {
+  height: 8px;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-section-resultViewer-rowAlternateBackground);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  flex-shrink: 0;
+  transition: background-color 0.15s;
+}
+.tv-expand-resize-handle:hover {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 10%,
+    var(--color-section-resultViewer-rowAlternateBackground)
+  );
+}
+.tv-expand-resize-handle::after {
+  content: "";
+  width: 32px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--color-foreground-tertiary);
+  opacity: 0.3;
+  transition:
+    opacity 0.15s,
+    background-color 0.15s;
+}
+.tv-expand-resize-handle:hover::after {
+  opacity: 0.7;
+  background: var(--color-primary);
+}
+
+/* Hover popover for object/array preview */
+.tv-hover-popover {
+  position: fixed;
+  z-index: var(--z-popover);
+  max-width: 520px;
+  max-height: 360px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.tv-hover-popover__header {
+  padding: 5px 10px;
+  font-size: var(--text-10px);
+  font-weight: 600;
+  font-family: monospace;
+  color: var(--color-section-resultViewer-jsonKeyColor);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-section-resultViewer-rowAlternateBackground);
+  flex-shrink: 0;
+}
+.tv-hover-popover__content {
+  padding: 6px 10px;
+  margin: 0;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+.tv-hover-popover__content .font-mono {
+  font-size: var(--text-10px);
+  line-height: 1.45;
+}

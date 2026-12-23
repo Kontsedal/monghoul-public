@@ -1,0 +1,97 @@
+# The Redis test fixture. It is separate from the other engines' fixtures, so their suites keep
+# their start-up cost. Every port listens on loopback only. Each server's data directory is a
+# tmpfs, so each start begins from the seed. The credentials are test-only and exist nowhere
+# else.
+#
+# Redis has no init folder: `docker/redis/start.sh` starts each server, runs the seed through the
+# CLI and writes the seed hash to database 15, which the health check reads.
+#
+# One fixture runs per machine (fixed names and ports). Start and stop it with the scripts below,
+# not with `docker compose` directly: `up` passes the seed files' hash, which the fixture case
+# checks, and it refuses a fixture that another checkout started.
+#
+#   bun run test:redis:up     start it and wait for the health checks
+#   bun run test:redis        the live suites (tests/integration/providers/redis)
+#   bun run test:redis:down   remove this project's containers and volumes only
+#
+# The images are pinned by digest: Redis 7.4.12, Redis 8.10.3 (the newest
+# line, with its JSON module) and Valkey 8.1.11 (the bundle, with valkey-json).
+name: monghoul-rdtest
+
+x-redis: &redis
+  environment:
+    MONGHOUL_RD_SEED_SHA: ${MONGHOUL_RD_SEED_SHA:-unset}
+  volumes:
+    - ./redis/start.sh:/fixture/start.sh:ro
+    - ./redis/users.acl:/fixture/users.acl:ro
+    - ./redis/certs:/fixture-certs:ro
+    - ../tests/fixtures/redis:/fixture/seeds:ro
+  tmpfs:
+    - /data
+  healthcheck:
+    test: ["CMD-SHELL", "redis-cli --user monghoul_admin --pass monghoul-fixture-admin --no-auth-warning -n 15 GET monghoul:fixture:seed | grep -q ."]
+    interval: 2s
+    timeout: 5s
+    retries: 60
+  networks:
+    - monghoul-rdtest
+
+services:
+  redis74:
+    <<: *redis
+    image: redis:7.4.12@sha256:b6b6e3dc0c0952737748e55d5d885272840c7e42ba41ab1d5489f693419882f5
+    container_name: monghoul-rdtest-7-4
+    entrypoint: ["sh", "/fixture/start.sh", "redis-server", "seeds/seed-redis74.redis", "24"]
+    ports:
+      - "127.0.0.1:26374:6379"
+      - "127.0.0.1:26375:6380"
+
+  redis8:
+    <<: *redis
+    image: redis:8.10.3@sha256:4764ce37931aac77c0d033680b339b19b4a4a81772204d268947cb851212d0ac
+    container_name: monghoul-rdtest-8
+    # The mutual TLS case: this server's TLS port asks every client for a certificate.
+    entrypoint:
+      - sh
+      - /fixture/start.sh
+      - redis-server
+      - seeds/seed-redis8.redis
+      - "26"
+      - --tls-auth-clients
+      - "yes"
+      - --loadmodule
+      - /usr/local/lib/redis/modules/rejson.so
+    ports:
+      - "127.0.0.1:26380:6379"
+      - "127.0.0.1:26381:6380"
+
+  valkey8:
+    <<: *redis
+    image: valkey/valkey-bundle:8.1.11@sha256:3f57cc71a102e0e66991ae203b069038d8c3f6214ca887ff32f9a381091af8de
+    container_name: monghoul-rdtest-valkey-8
+    entrypoint:
+      - sh
+      - /fixture/start.sh
+      - valkey-server
+      - seeds/seed-valkey8.redis
+      - "24"
+      - --loadmodule
+      - /usr/lib/valkey/libjson.so
+    ports:
+      - "127.0.0.1:26390:6379"
+      - "127.0.0.1:26391:6380"
+
+  # An SSH server that reaches the servers by their service names. Password
+  # login, the image of docker/docker-compose.test.yml's ssh-server.
+  ssh:
+    build:
+      context: ./ssh-server
+    container_name: monghoul-rdtest-ssh
+    ports:
+      - "127.0.0.1:26322:22"
+    networks:
+      - monghoul-rdtest
+
+networks:
+  monghoul-rdtest:
+    driver: bridge

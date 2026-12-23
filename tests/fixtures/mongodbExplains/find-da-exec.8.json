@@ -1,0 +1,164 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.plain",
+    "parsedQuery": {
+      "status": {
+        "$eq": "s1"
+      }
+    },
+    "collation": {
+      "locale": "da",
+      "caseLevel": false,
+      "caseFirst": "upper",
+      "strength": 3,
+      "numericOrdering": false,
+      "alternate": "non-ignorable",
+      "maxVariable": "punct",
+      "normalization": false,
+      "backwards": false,
+      "version": "57.1"
+    },
+    "indexFilterSet": false,
+    "queryHash": "5B024140",
+    "planCacheShapeHash": "5B024140",
+    "planCacheKey": "95DD6FA8",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "FETCH",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+          "status": 1
+        },
+        "indexName": "status_da",
+        "collation": {
+          "locale": "da",
+          "caseLevel": false,
+          "caseFirst": "upper",
+          "strength": 3,
+          "numericOrdering": false,
+          "alternate": "non-ignorable",
+          "maxVariable": "punct",
+          "normalization": false,
+          "backwards": false,
+          "version": "57.1"
+        },
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "status": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "status": ["[CollationKey(0x4d1401060186), CollationKey(0x4d1401060186)]"]
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 25,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 25,
+    "totalDocsExamined": 25,
+    "executionStages": {
+      "isCached": false,
+      "stage": "FETCH",
+      "nReturned": 25,
+      "executionTimeMillisEstimate": 0,
+      "works": 26,
+      "advanced": 25,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "docsExamined": 25,
+      "alreadyHasObj": 0,
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 25,
+        "executionTimeMillisEstimate": 0,
+        "works": 26,
+        "advanced": 25,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "keyPattern": {
+          "status": 1
+        },
+        "indexName": "status_da",
+        "collation": {
+          "locale": "da",
+          "caseLevel": false,
+          "caseFirst": "upper",
+          "strength": 3,
+          "numericOrdering": false,
+          "alternate": "non-ignorable",
+          "maxVariable": "punct",
+          "normalization": false,
+          "backwards": false,
+          "version": "57.1"
+        },
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "status": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "status": ["[CollationKey(0x4d1401060186), CollationKey(0x4d1401060186)]"]
+        },
+        "keysExamined": 25,
+        "seeks": 1,
+        "dupsTested": 0,
+        "dupsDropped": 0
+      }
+    }
+  },
+  "queryShapeHash": "6EE4DBF5CCA4F969547174369C7A659E2513B23EEDD7A0D710728CE9DFAE885B",
+  "command": {
+    "find": "plain",
+    "filter": {
+      "status": "s1"
+    },
+    "collation": {
+      "locale": "da"
+    },
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "3d2c00d68809",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

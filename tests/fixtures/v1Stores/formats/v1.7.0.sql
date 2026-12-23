@@ -1,0 +1,255 @@
+CREATE TABLE collections (
+        id TEXT PRIMARY KEY,
+        database_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL DEFAULT 'collection',
+        stats TEXT,
+        schema TEXT,
+        validation TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        FOREIGN KEY (database_id) REFERENCES databases(id) ON DELETE CASCADE,
+        UNIQUE(database_id, name)
+      );
+CREATE TABLE connections (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL UNIQUE,
+        uri TEXT NOT NULL,
+        color TEXT,
+        timeout INTEGER,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        connection_mode TEXT CHECK(connection_mode IN ('uri', 'form')),
+        host TEXT,
+        port INTEGER,
+        default_database TEXT,
+        connection_type TEXT CHECK(connection_type IN ('direct', 'replica-set')),
+        replica_set_name TEXT,
+        read_preference TEXT CHECK(read_preference IN ('primary', 'primaryPreferred', 'secondary', 'secondaryPreferred', 'nearest')),
+        execution_mode TEXT CHECK(execution_mode IN ('standard', 'fast')),
+        result_cap INTEGER,
+        auto_explain INTEGER,
+        auto_run_on_open INTEGER,
+        auth_config TEXT,
+        ssh_config TEXT,
+        ssl_config TEXT,
+        filter_config TEXT,
+        write_protection TEXT,
+        server_version TEXT,
+        folder_id TEXT REFERENCES sidebar_folders(id) ON DELETE SET NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      , auto_schema_analysis TEXT, schema_sample_size TEXT);
+CREATE TABLE databases (
+        id TEXT PRIMARY KEY,
+        connection_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        stats TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        FOREIGN KEY (connection_id) REFERENCES connections(id) ON DELETE CASCADE,
+        UNIQUE(connection_id, name)
+      );
+CREATE TABLE detached_windows (
+        id TEXT PRIMARY KEY,
+        tab_id TEXT NOT NULL UNIQUE,
+        bounds TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        FOREIGN KEY (tab_id) REFERENCES tabs(id) ON DELETE CASCADE
+      );
+CREATE TABLE favorite_queries (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL DEFAULT 'query',
+        name TEXT NOT NULL,
+        connection_id TEXT,
+        db_name TEXT,
+        code TEXT NOT NULL,
+        description TEXT,
+        last_used_at INTEGER,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        folder_id TEXT REFERENCES sidebar_folders(id) ON DELETE SET NULL,
+        view_type TEXT,
+        pinned_columns TEXT,
+        read_preference TEXT,
+        chart_config TEXT,
+        table_config TEXT,
+        page_size INTEGER,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL, tree_config TEXT,
+        FOREIGN KEY (connection_id) REFERENCES connections(id) ON DELETE CASCADE
+      );
+CREATE TABLE indexes (
+        id TEXT PRIMARY KEY,
+        collection_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        keys TEXT NOT NULL,
+        properties TEXT,
+        stats TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE,
+        UNIQUE(collection_id, name)
+      );
+CREATE TABLE kv (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+CREATE TABLE license (
+        id INTEGER PRIMARY KEY DEFAULT 1,
+        tier TEXT NOT NULL DEFAULT 'free',
+        license_key TEXT,
+        subscription_id TEXT,
+        account_id TEXT,
+        customer_email TEXT,
+        plan_type TEXT,
+        activated_at INTEGER,
+        expires_at INTEGER,
+        signature TEXT,
+        downgrade_reason TEXT,
+        updated_at INTEGER NOT NULL DEFAULT 0
+      );
+CREATE TABLE mcp_settings (
+        id INTEGER PRIMARY KEY DEFAULT 1,
+        enabled INTEGER NOT NULL DEFAULT 0,
+        token TEXT NOT NULL DEFAULT '',
+        review_mode_enabled INTEGER NOT NULL DEFAULT 0,
+        port INTEGER NOT NULL DEFAULT 27320,
+        updated_at INTEGER NOT NULL DEFAULT 0
+      );
+CREATE TABLE operation_logs (
+        id TEXT PRIMARY KEY,
+        operation_type TEXT NOT NULL CHECK(operation_type IN ('query', 'export', 'import', 'rename', 'copy', 'delete', 'create', 'other')),
+        connection_id TEXT,
+        connection_name TEXT,
+        db_name TEXT,
+        collection_name TEXT,
+        query_code TEXT,
+        query_response TEXT,
+        duration_ms INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('success', 'error', 'cancelled')),
+        error TEXT,
+        result_metadata TEXT,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY (connection_id) REFERENCES connections(id) ON DELETE SET NULL
+      );
+CREATE TABLE panels (
+        id TEXT PRIMARY KEY,
+        name TEXT,
+        active_tab_id TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+CREATE TABLE pinned_collections (
+        id TEXT PRIMARY KEY,
+        connection_id TEXT NOT NULL,
+        db_name TEXT NOT NULL,
+        collection_name TEXT NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        folder_id TEXT REFERENCES sidebar_folders(id) ON DELETE SET NULL,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY (connection_id) REFERENCES connections(id) ON DELETE CASCADE,
+        UNIQUE(connection_id, db_name, collection_name)
+      );
+CREATE TABLE sidebar_folders (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        section TEXT NOT NULL CHECK(section IN ('favorites', 'pinned', 'connections')),
+        parent_id TEXT REFERENCES sidebar_folders(id) ON DELETE CASCADE,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        is_collapsed INTEGER DEFAULT 0,
+        created_at INTEGER NOT NULL
+      );
+CREATE TABLE sidebar_tree_nodes (
+        id TEXT PRIMARY KEY,
+        section TEXT NOT NULL CHECK(section IN ('favorites', 'pinned', 'connections')),
+        node_type TEXT NOT NULL CHECK(node_type IN ('folder', 'connection', 'favorite_query', 'pinned_collection')),
+        parent_id TEXT REFERENCES sidebar_tree_nodes(id) ON DELETE CASCADE,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        name TEXT,
+        is_collapsed INTEGER DEFAULT 0,
+        item_id TEXT,
+        created_at INTEGER NOT NULL
+      );
+CREATE TABLE snippets (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL,
+        code TEXT NOT NULL,
+        "order" INTEGER NOT NULL DEFAULT 0,
+        is_default_query INTEGER DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+CREATE TABLE tab_results (
+        tab_id TEXT PRIMARY KEY,
+        result TEXT,
+        updated_at INTEGER NOT NULL,
+        FOREIGN KEY (tab_id) REFERENCES tabs(id) ON DELETE CASCADE
+      );
+CREATE TABLE tabs (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL CHECK(type IN ('query', 'markdown', 'json-viewer', 'cluster-monitor')),
+        title TEXT NOT NULL,
+        "order" INTEGER NOT NULL DEFAULT 0,
+        panel_id TEXT REFERENCES panels(id) ON DELETE SET NULL,
+        favorite_id TEXT,
+        data TEXT,
+        closed_at INTEGER,
+        page_size INTEGER,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+CREATE TABLE themes (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        config TEXT NOT NULL,
+        is_built_in INTEGER DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+CREATE TABLE ui_state (
+        id INTEGER PRIMARY KEY DEFAULT 1,
+        sidebar_width INTEGER DEFAULT 20,
+        sidebar_visible INTEGER DEFAULT 1,
+        expanded_tree_items TEXT,
+        collapsed_sections TEXT,
+        main_window_bounds TEXT,
+        active_theme_id TEXT,
+        log_retention_limit INTEGER DEFAULT 500,
+        log_response_mode TEXT DEFAULT 'stripped',
+        log_response_max_size_kb INTEGER DEFAULT 10,
+        telemetry_enabled INTEGER DEFAULT 1,
+        tips_enabled INTEGER DEFAULT 1,
+        auto_update_enabled INTEGER DEFAULT 1,
+        dismissed_tips TEXT,
+        device_id TEXT,
+        date_display_format TEXT DEFAULT 'iso',
+        keybinding_overrides TEXT,
+        updated_at INTEGER NOT NULL
+      , default_result_view TEXT, auto_schema_analysis INTEGER DEFAULT 1, schema_sample_size INTEGER DEFAULT 50, feature_visibility TEXT);
+CREATE TABLE workspace (
+        id INTEGER PRIMARY KEY DEFAULT 1,
+        layout TEXT NOT NULL,
+        active_panel_id TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+CREATE INDEX idx_collections_database ON collections(database_id);
+CREATE INDEX idx_databases_connection ON databases(connection_id);
+CREATE INDEX idx_favorite_queries_connection ON favorite_queries(connection_id);
+CREATE INDEX idx_favorite_queries_last_used ON favorite_queries(last_used_at DESC);
+CREATE INDEX idx_indexes_collection ON indexes(collection_id);
+CREATE INDEX idx_operation_logs_connection_id ON operation_logs(connection_id);
+CREATE INDEX idx_operation_logs_created_at ON operation_logs(created_at);
+CREATE INDEX idx_operation_logs_operation_type ON operation_logs(operation_type);
+CREATE INDEX idx_operation_logs_status ON operation_logs(status);
+CREATE INDEX idx_pinned_collections_connection ON pinned_collections(connection_id);
+CREATE INDEX idx_sidebar_folders_section ON sidebar_folders(section);
+CREATE INDEX idx_sidebar_tree_nodes_item ON sidebar_tree_nodes(item_id);
+CREATE INDEX idx_sidebar_tree_nodes_parent ON sidebar_tree_nodes(parent_id);
+CREATE INDEX idx_sidebar_tree_nodes_section ON sidebar_tree_nodes(section);
+CREATE INDEX idx_tabs_closed_at ON tabs(closed_at);
+CREATE INDEX idx_tabs_panel ON tabs(panel_id);
+CREATE INDEX idx_tabs_type ON tabs(type);
+INSERT INTO "panels" ("id", "name", "active_tab_id", "created_at", "updated_at") VALUES ('7c311c75-53f6-410b-8ea5-77c8f6f92724', 'Panel 1', NULL, 1791353676, 1791353676);
+INSERT INTO "workspace" ("id", "layout", "active_panel_id", "created_at", "updated_at") VALUES (1, '{"type":"panel","panelId":"7c311c75-53f6-410b-8ea5-77c8f6f92724"}', '7c311c75-53f6-410b-8ea5-77c8f6f92724', 1791353676, 1791353676);

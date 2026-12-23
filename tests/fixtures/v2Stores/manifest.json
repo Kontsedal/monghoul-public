@@ -1,0 +1,297 @@
+{
+  "generatedOn": "2026-10-20",
+  "generatorRevision": "607424b93",
+  "generatorSha256": "6c0340eb336c6035343c86efe4c83798bd6318811f4bb300a529a0911a3aa8dc",
+  "generatorFiles": [
+    "scripts/v2-store-fixture.ts",
+    "scripts/lib/v2StoreChild.ts",
+    "scripts/lib/sqliteSqlDump.ts"
+  ],
+  "packages": {
+    "@aws-sdk/credential-providers": {
+      "ref": "^3.1129.0",
+      "installed": "3.1129.0"
+    },
+    "@dnd-kit/core": {
+      "ref": "^6.3.1",
+      "installed": "6.3.1"
+    },
+    "@dnd-kit/sortable": {
+      "ref": "^10.0.0",
+      "installed": "10.0.0"
+    },
+    "@faker-js/faker": {
+      "ref": "^10.6.0",
+      "installed": "10.6.0"
+    },
+    "@fontsource-variable/ibm-plex-sans": {
+      "ref": "^5.3.0",
+      "installed": "5.3.0"
+    },
+    "@fontsource-variable/jetbrains-mono": {
+      "ref": "^5.3.0",
+      "installed": "5.3.0"
+    },
+    "@kontsedal/olas-core": {
+      "ref": "^1.1.0",
+      "installed": "1.1.0"
+    },
+    "@kontsedal/olas-react": {
+      "ref": "^1.0.1",
+      "installed": "1.0.1"
+    },
+    "@modelcontextprotocol/sdk": {
+      "ref": "^1.30.0",
+      "installed": "1.31.0"
+    },
+    "@monaco-editor/react": {
+      "ref": "^4.7.0",
+      "installed": "4.7.0"
+    },
+    "@preact/signals-core": {
+      "ref": "^1.14.4",
+      "installed": "1.14.4"
+    },
+    "@tailwindcss/vite": {
+      "ref": "^4.3.3",
+      "installed": "4.3.3"
+    },
+    "@tanstack/react-virtual": {
+      "ref": "^3.14.10",
+      "installed": "3.14.10"
+    },
+    "@tauri-apps/api": {
+      "ref": "^2.11.1",
+      "installed": "2.11.1"
+    },
+    "@tauri-apps/plugin-deep-link": {
+      "ref": "^2.4.10",
+      "installed": "2.4.10"
+    },
+    "@tauri-apps/plugin-dialog": {
+      "ref": "^2.7.3",
+      "installed": "2.7.3"
+    },
+    "@tauri-apps/plugin-opener": {
+      "ref": "^2.5.5",
+      "installed": "2.5.5"
+    },
+    "@tauri-apps/plugin-process": {
+      "ref": "^2.3.1",
+      "installed": "2.3.1"
+    },
+    "@tauri-apps/plugin-updater": {
+      "ref": "^2.11.0",
+      "installed": "2.11.0"
+    },
+    "@trpc/client": {
+      "ref": "^11.18.0",
+      "installed": "11.18.0"
+    },
+    "@trpc/server": {
+      "ref": "^11.18.0",
+      "installed": "11.18.0"
+    },
+    "@types/ssh2": {
+      "ref": "^1.15.6",
+      "installed": "1.15.6"
+    },
+    "@xyflow/react": {
+      "ref": "^12.12.0",
+      "installed": "12.12.0"
+    },
+    "acorn-loose": {
+      "ref": "^8.5.2",
+      "installed": "8.5.2"
+    },
+    "class-variance-authority": {
+      "ref": "^0.7.1",
+      "installed": "0.7.1"
+    },
+    "cmdk": {
+      "ref": "^1.1.1",
+      "installed": "1.1.1"
+    },
+    "csv-parse": {
+      "ref": "^7.0.2",
+      "installed": "7.0.2"
+    },
+    "csv-stringify": {
+      "ref": "^6.8.3",
+      "installed": "6.8.3"
+    },
+    "dayjs": {
+      "ref": "^1.11.23",
+      "installed": "1.11.23"
+    },
+    "drizzle-orm": {
+      "ref": "^0.45.2",
+      "installed": "0.45.2"
+    },
+    "echarts": {
+      "ref": "^6.1.0",
+      "installed": "6.1.0"
+    },
+    "echarts-for-react": {
+      "ref": "^3.0.6",
+      "installed": "3.0.6"
+    },
+    "exceljs": {
+      "ref": "^4.4.0",
+      "installed": "4.4.0"
+    },
+    "kerberos": {
+      "ref": "^7.0.0",
+      "installed": "7.0.0"
+    },
+    "libpg-query": {
+      "ref": "18.1.5",
+      "installed": "18.1.5"
+    },
+    "lodash": {
+      "ref": "^4.18.1",
+      "installed": "4.18.1"
+    },
+    "luxon": {
+      "ref": "^3.7.2",
+      "installed": "3.7.2"
+    },
+    "mixpanel": {
+      "ref": "^0.24.0",
+      "installed": "0.24.0"
+    },
+    "monaco-editor": {
+      "ref": "^0.56.0",
+      "installed": "0.56.0"
+    },
+    "mongodb": {
+      "ref": "^7.6.0",
+      "installed": "7.6.0"
+    },
+    "nanoid": {
+      "ref": "6.0.1",
+      "installed": "6.0.1"
+    },
+    "pg": {
+      "ref": "8.23.1",
+      "installed": "8.23.1"
+    },
+    "pg-cursor": {
+      "ref": "2.22.1",
+      "installed": "2.22.1"
+    },
+    "pgsql-parser": {
+      "ref": "18.2.9",
+      "installed": "18.2.9"
+    },
+    "pino": {
+      "ref": "^10.3.1",
+      "installed": "10.3.1"
+    },
+    "pino-roll": {
+      "ref": "^4.0.0",
+      "installed": "4.0.0"
+    },
+    "prettier": {
+      "ref": "^3.9.6",
+      "installed": "3.9.6"
+    },
+    "react-colorful": {
+      "ref": "^5.8.1",
+      "installed": "5.8.1"
+    },
+    "react-day-picker": {
+      "ref": "^10.0.1",
+      "installed": "10.0.1"
+    },
+    "react-icons": {
+      "ref": "^5.7.0",
+      "installed": "5.7.0"
+    },
+    "react-markdown": {
+      "ref": "^10.1.0",
+      "installed": "10.1.0"
+    },
+    "react-resizable-panels": {
+      "ref": "^4.12.3",
+      "installed": "4.12.3"
+    },
+    "rehype-highlight": {
+      "ref": "^7.0.2",
+      "installed": "7.0.2"
+    },
+    "rehype-sanitize": {
+      "ref": "^6.0.0",
+      "installed": "6.0.0"
+    },
+    "remark-breaks": {
+      "ref": "^4.0.0",
+      "installed": "4.0.0"
+    },
+    "remark-gfm": {
+      "ref": "^4.0.1",
+      "installed": "4.0.1"
+    },
+    "simplebar-react": {
+      "ref": "^3.3.2",
+      "installed": "3.3.2"
+    },
+    "socks": {
+      "ref": "^2.8.10",
+      "installed": "2.8.10"
+    },
+    "ssh2": {
+      "ref": "^1.17.0",
+      "installed": "1.17.0"
+    },
+    "tailwind-merge": {
+      "ref": "^3.6.0",
+      "installed": "3.6.0"
+    },
+    "tailwindcss": {
+      "ref": "^4.3.3",
+      "installed": "4.3.3"
+    },
+    "zod": {
+      "ref": "^4.5.4",
+      "installed": "4.5.4"
+    }
+  },
+  "fixtures": [
+    {
+      "file": "v2.0-mg01.sql",
+      "ref": "8b1b7da67",
+      "lastStage": "m07-tabs-drop-page-size",
+      "secrets": "legacy",
+      "input": {
+        "file": "tests/fixtures/v1Stores/seeded/v1.14.1-legacy.sql",
+        "sha256": "7c9a3f9ba36936597711d3c82f249a2d091c47e51a1765e7856d3c034eaa282f"
+      },
+      "sha256": "5a859470c5aaf35afe9adeba2b7857d51cee5878e624085049c42fd74494a454",
+      "written": [
+        "catalog listings: databases, collections of two databases, indexes",
+        "pin with its sidebar node",
+        "favorite kept by a profile delete, with the former name",
+        "query tab with a stored v2 result",
+        "operation logs of 2.0 writers",
+        "MCP activity with the operation and the digests",
+        "profile of an unknown provider, by SQL"
+      ],
+      "counts": {
+        "connections": 7,
+        "databases": 2,
+        "collections": 5,
+        "indexes": 4,
+        "mongodb_catalog_listings": 5,
+        "pinned_collections": 2,
+        "sidebar_tree_nodes": 14,
+        "favorite_queries": 3,
+        "tabs": 10,
+        "tab_results": 2,
+        "operation_logs": 7,
+        "mcp_activity": 2,
+        "migration_ledger": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.events",
+          "parsedQuery": {
+            "k": {
+              "$lt": 140000
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "473765BE",
+          "planCacheShapeHash": "473765BE",
+          "planCacheKey": "5DCED00F",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "grp": 1,
+              "v": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "k": 1
+                },
+                "indexName": "k_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "k": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "k": ["[-inf.0, 140000)"]
+                }
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 140000,
+          "executionTimeMillis": 183,
+          "totalKeysExamined": 140000,
+          "totalDocsExamined": 140000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_SIMPLE",
+            "nReturned": 140000,
+            "executionTimeMillisEstimate": 94,
+            "works": 140001,
+            "advanced": 140000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 20,
+            "restoreState": 20,
+            "isEOF": 1,
+            "transformBy": {
+              "grp": 1,
+              "v": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "nReturned": 140000,
+              "executionTimeMillisEstimate": 87,
+              "works": 140001,
+              "advanced": 140000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 20,
+              "restoreState": 20,
+              "isEOF": 1,
+              "docsExamined": 140000,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 140000,
+                "executionTimeMillisEstimate": 55,
+                "works": 140001,
+                "advanced": 140000,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 20,
+                "restoreState": 20,
+                "isEOF": 1,
+                "keyPattern": {
+                  "k": 1
+                },
+                "indexName": "k_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "k": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "k": ["[-inf.0, 140000)"]
+                },
+                "keysExamined": 140000,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          }
+        }
+      },
+      "nReturned": 140000,
+      "executionTimeMillisEstimate": 126
+    },
+    {
+      "$facet": {
+        "g": [
+          {
+            "$internalFacetTeeConsumer": {},
+            "nReturned": 140000,
+            "executionTimeMillisEstimate": 136
+          },
+          {
+            "$group": {
+              "_id": "$grp",
+              "s": {
+                "$sum": "$v"
+              },
+              "a": {
+                "$addToSet": "$v"
+              }
+            },
+            "maxAccumulatorMemoryUsageBytes": {
+              "s": 640000,
+              "a": 2720000
+            },
+            "totalOutputDataSizeBytes": 3825000,
+            "usedDisk": false,
+            "spills": 0,
+            "spilledDataStorageSize": 0,
+            "numBytesSpilledEstimate": 0,
+            "spilledRecords": 0,
+            "nReturned": 5000,
+            "executionTimeMillisEstimate": 176
+          }
+        ]
+      },
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 176
+    }
+  ],
+  "queryShapeHash": "43398D48D3B2BAEE30FAC633EA7704D11C63A2E76CEBEECD1B39DA5F4BF2A195",
+  "serverInfo": {
+    "host": "40ddfcab0ab6",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "events",
+    "pipeline": [
+      {
+        "$match": {
+          "k": {
+            "$lt": 140000
+          }
+        }
+      },
+      {
+        "$facet": {
+          "g": [
+            {
+              "$group": {
+                "_id": "$grp",
+                "s": {
+                  "$sum": "$v"
+                },
+                "a": {
+                  "$addToSet": "$v"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

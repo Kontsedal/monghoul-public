@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Monghoul
+Comment=Desktop client for SQL, document and key-value databases
+GenericName=Database Client
+Exec=monghoul %u
+Icon=com.monghoul.app
+Terminal=false
+Type=Application
+Categories=Development;Database;
+Keywords=database;mongodb;postgresql;clickhouse;sqlite;redis;valkey;sql;nosql;query;
+StartupWMClass=Monghoul
+MimeType=x-scheme-handler/monghoul;
+StartupNotify=true

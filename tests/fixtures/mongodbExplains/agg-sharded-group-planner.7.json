@@ -1,0 +1,268 @@
+{
+  "serverInfo": {
+    "host": "c12c73d2740c",
+    "port": 27017,
+    "version": "7.0.30",
+    "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "mergeType": "mongos",
+  "splitPipeline": {
+    "shardsPart": [
+      {
+        "$match": {
+          "amount": {
+            "$gte": 100
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$region",
+          "n": {
+            "$sum": {
+              "$const": 1
+            }
+          }
+        }
+      }
+    ],
+    "mergerPart": [
+      {
+        "$mergeCursors": {
+          "lsid": {
+            "id": {
+              "$binary": {
+                "base64": "iH/QWUFHR2G9iMOotdpsFw==",
+                "subType": "04"
+              }
+            },
+            "uid": {
+              "$binary": {
+                "base64": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+                "subType": "00"
+              }
+            }
+          },
+          "compareWholeSortKey": false,
+          "tailableMode": "normal",
+          "nss": "shop.sales",
+          "allowPartialResults": false,
+          "recordRemoteOpWaitTime": false
+        }
+      },
+      {
+        "$group": {
+          "_id": "$$ROOT._id",
+          "n": {
+            "$sum": "$$ROOT.n"
+          },
+          "$doingMerge": true
+        }
+      },
+      {
+        "$sort": {
+          "sortKey": {
+            "n": -1
+          }
+        }
+      }
+    ]
+  },
+  "shards": {
+    "sh7a": {
+      "host": "xp-fix3-sh7a:27018",
+      "stages": [
+        {
+          "$cursor": {
+            "queryPlanner": {
+              "namespace": "shop.sales",
+              "indexFilterSet": false,
+              "parsedQuery": {
+                "amount": {
+                  "$gte": 100
+                }
+              },
+              "queryHash": "BA073AED",
+              "planCacheKey": "77266156",
+              "optimizationTimeMillis": 0,
+              "maxIndexedOrSolutionsReached": false,
+              "maxIndexedAndSolutionsReached": false,
+              "maxScansToExplodeReached": false,
+              "winningPlan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "region": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "SHARDING_FILTER",
+                  "inputStage": {
+                    "stage": "FETCH",
+                    "inputStage": {
+                      "stage": "IXSCAN",
+                      "keyPattern": {
+                        "amount": 1
+                      },
+                      "indexName": "amount_1",
+                      "isMultiKey": false,
+                      "multiKeyPaths": {
+                        "amount": []
+                      },
+                      "isUnique": false,
+                      "isSparse": false,
+                      "isPartial": false,
+                      "indexVersion": 2,
+                      "direction": "forward",
+                      "indexBounds": {
+                        "amount": ["[100, inf.0]"]
+                      }
+                    }
+                  }
+                }
+              },
+              "rejectedPlans": []
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": "$region",
+            "n": {
+              "$sum": {
+                "$const": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "sh7b": {
+      "host": "xp-fix3-sh7b:27018",
+      "stages": [
+        {
+          "$cursor": {
+            "queryPlanner": {
+              "namespace": "shop.sales",
+              "indexFilterSet": false,
+              "parsedQuery": {
+                "amount": {
+                  "$gte": 100
+                }
+              },
+              "queryHash": "BA073AED",
+              "planCacheKey": "77266156",
+              "optimizationTimeMillis": 0,
+              "maxIndexedOrSolutionsReached": false,
+              "maxIndexedAndSolutionsReached": false,
+              "maxScansToExplodeReached": false,
+              "winningPlan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "region": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "SHARDING_FILTER",
+                  "inputStage": {
+                    "stage": "FETCH",
+                    "inputStage": {
+                      "stage": "IXSCAN",
+                      "keyPattern": {
+                        "amount": 1
+                      },
+                      "indexName": "amount_1",
+                      "isMultiKey": false,
+                      "multiKeyPaths": {
+                        "amount": []
+                      },
+                      "isUnique": false,
+                      "isSparse": false,
+                      "isPartial": false,
+                      "indexVersion": 2,
+                      "direction": "forward",
+                      "indexBounds": {
+                        "amount": ["[100, inf.0]"]
+                      }
+                    }
+                  }
+                }
+              },
+              "rejectedPlans": []
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": "$region",
+            "n": {
+              "$sum": {
+                "$const": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "amount": {
+            "$gte": 100
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$region",
+          "n": {
+            "$sum": 1
+          }
+        }
+      },
+      {
+        "$sort": {
+          "n": -1
+        }
+      }
+    ],
+    "cursor": {}
+  },
+  "ok": 1,
+  "$clusterTime": {
+    "clusterTime": {
+      "$timestamp": {
+        "t": 1796085482,
+        "i": 13
+      }
+    },
+    "signature": {
+      "hash": {
+        "$binary": {
+          "base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "subType": "00"
+        }
+      },
+      "keyId": 0
+    }
+  },
+  "operationTime": {
+    "$timestamp": {
+      "t": 1796085482,
+      "i": 13
+    }
+  }
+}

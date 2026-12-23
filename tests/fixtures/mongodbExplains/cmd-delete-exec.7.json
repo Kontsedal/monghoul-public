@@ -1,0 +1,162 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "indexFilterSet": false,
+    "parsedQuery": {
+      "$and": [
+        {
+          "note": {
+            "$eq": "x"
+          }
+        },
+        {
+          "amount": {
+            "$lt": 100
+          }
+        }
+      ]
+    },
+    "queryHash": "92E86943",
+    "planCacheKey": "38BF322A",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+      "stage": "BATCHED_DELETE",
+      "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+          "note": {
+            "$eq": "x"
+          }
+        },
+        "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+            "amount": 1
+          },
+          "indexName": "amount_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "amount": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "amount": ["[-inf.0, 100)"]
+          }
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 100,
+    "totalDocsExamined": 100,
+    "executionStages": {
+      "stage": "BATCHED_DELETE",
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 101,
+      "advanced": 0,
+      "needTime": 100,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nWouldDelete": 15,
+      "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+          "note": {
+            "$eq": "x"
+          }
+        },
+        "nReturned": 15,
+        "executionTimeMillisEstimate": 0,
+        "works": 101,
+        "advanced": 15,
+        "needTime": 85,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "docsExamined": 100,
+        "alreadyHasObj": 0,
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 100,
+          "executionTimeMillisEstimate": 0,
+          "works": 101,
+          "advanced": 100,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+            "amount": 1
+          },
+          "indexName": "amount_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "amount": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "amount": ["[-inf.0, 100)"]
+          },
+          "keysExamined": 100,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+        }
+      }
+    }
+  },
+  "command": {
+    "delete": "sales",
+    "deletes": [
+      {
+        "q": {
+          "note": "x",
+          "amount": {
+            "$lt": 100
+          }
+        },
+        "limit": 0
+      }
+    ],
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "cdf212407b5c",
+    "port": 27017,
+    "version": "7.0.30",
+    "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "ok": 1
+}

@@ -1,0 +1,48 @@
+{
+  "interactiveLogin": true,
+  "httpServer": "NettyWrapper",
+  "tokenCallbacks": [
+    {
+      "issuerId": "monghoul",
+      "tokenExpiry": 3600,
+      "requestMappings": [
+        {
+          "requestParam": "subject",
+          "match": "alice",
+          "claims": { "sub": "alice", "aud": "${clientId}", "groups": ["readwrite"] }
+        },
+        {
+          "requestParam": "subject",
+          "match": "bob",
+          "claims": { "sub": "bob", "aud": "${clientId}", "groups": ["no-role"] }
+        },
+        {
+          "requestParam": "subject",
+          "match": "*",
+          "claims": { "sub": "${subject}", "aud": "${clientId}", "groups": [] }
+        }
+      ]
+    },
+    {
+      "issuerId": "monghoul-short",
+      "tokenExpiry": 15,
+      "requestMappings": [
+        {
+          "requestParam": "subject",
+          "match": "alice",
+          "claims": { "sub": "alice", "aud": "${clientId}", "groups": ["readwrite"] }
+        },
+        {
+          "requestParam": "subject",
+          "match": "bob",
+          "claims": { "sub": "bob", "aud": "${clientId}", "groups": ["no-role"] }
+        },
+        {
+          "requestParam": "subject",
+          "match": "*",
+          "claims": { "sub": "${subject}", "aud": "${clientId}", "groups": [] }
+        }
+      ]
+    }
+  ]
+}

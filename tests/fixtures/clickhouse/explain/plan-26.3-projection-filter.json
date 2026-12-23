@@ -1,0 +1,46 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_6",
+      "Description": "(Project names + Projection)",
+      "Plans": [
+        {
+          "Node Type": "Expression",
+          "Node Id": "Expression_7",
+          "Description": "(WHERE + Change column names to column identifiers)",
+          "Plans": [
+            {
+              "Node Type": "ReadFromMergeTree",
+              "Node Id": "ReadFromMergeTree_0",
+              "Description": "fixture.t",
+              "Indexes": [
+                {
+                  "Type": "PrimaryKey",
+                  "Condition": "true",
+                  "Initial Parts": 4,
+                  "Selected Parts": 4,
+                  "Initial Granules": 392,
+                  "Selected Granules": 392
+                }
+              ],
+              "Projections": [
+                {
+                  "Name": "p_by_v",
+                  "Description": "Projection has been analyzed and is used for part-level filtering",
+                  "Condition": "(v in [1004242, 1004242])",
+                  "Search Algorithm": "binary search",
+                  "Selected Parts": 1,
+                  "Selected Marks": 1,
+                  "Selected Ranges": 1,
+                  "Selected Rows": 1024,
+                  "Filtered Parts": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

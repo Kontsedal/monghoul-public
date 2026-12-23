@@ -1,5 +1,48 @@
-# JetBrains IDEs
-.idea/
-
-# macOS
+node_modules
+dist
+out
 .DS_Store
+# Log files only. A wider `*.log*` would also hide source files such as `serverPush.logs.ts`.
+*.log
+.idea
+build
+artifacts
+
+# Tauri
+src-tauri/target
+src-tauri/binaries/server-*
+src-tauri/gen
+coverage
+test-results
+.vitest
+storybook-static
+debug-storybook.log
+tsconfig.node.tsbuildinfo
+tsconfig.web.tsbuildinfo
+# Env files hold local secrets, such as the Mixpanel token and the signing keys, and are never
+# committed. `bun run env:dev` or `bun run env:prod` writes `.env` from `.env.dev` or `.env.prod`,
+# and `.env.example` lists the keys a build can use.
+.env
+.env.*
+demo.env
+!.env.example
+*.provisionprofile
+
+.gitnexus
+.aider*
+.claude/*.local.json
+CLAUDE.local.md
+
+# A stray home-dir capture from a tool run with an unexpanded ~
+~/
+
+# winget publishing artifacts (downloaded tool + generated manifests)
+wingetcreate.exe
+manifests/
+tmp_img
+
+# Artifacts from packaging/linux-build/build.sh. They are release binaries, not source.
+packaging/linux-build/out/
+
+# The SQLite demo file that `bun run demo:sqlite` writes.
+/demo-data/

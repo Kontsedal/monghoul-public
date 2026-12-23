@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "composite": false
+  },
+  "include": [
+    ".storybook/**/*",
+    "src/renderer/**/*",
+    "src/shared/types.ts",
+    "src/sidecar/api.ts",
+    "src/sidecar/declarations.d.ts"
+  ],
+  // `tsconfig.web.json` checks the client tests beside the renderer. The tests beside the
+  // Storybook files are checked here.
+  "exclude": ["src/**/__tests__/**"]
+}

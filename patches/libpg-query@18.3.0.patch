@@ -1,0 +1,28 @@
+diff --git a/wasm/index.cjs b/wasm/index.cjs
+index 6b3c1cb..2459a97 100644
+--- a/wasm/index.cjs
++++ b/wasm/index.cjs
+@@ -136,7 +136,8 @@ function instantiate() {
+     promise.catch(() => { });
+     return promise;
+ }
+-instantiate();
++// Patched: no load at import. The first loadModule() or parse starts it, so a caller that
++// passes { wasm } never reads the file next to this glue.
+ function invalidateModule(error) {
+     if (wasmModule.HEAPU8.length > LARGE_HEAP_BYTES) {
+         // Async callers can give V8 a task to release the dropped heap before allocating again.
+diff --git a/wasm/index.js b/wasm/index.js
+index 5ba6abd..6d46eb2 100644
+--- a/wasm/index.js
++++ b/wasm/index.js
+@@ -107,7 +107,8 @@ function instantiate() {
+     promise.catch(() => { });
+     return promise;
+ }
+-instantiate();
++// Patched: no load at import. The first loadModule() or parse starts it, so a caller that
++// passes { wasm } never reads the file next to this glue.
+ function invalidateModule(error) {
+     if (wasmModule.HEAPU8.length > LARGE_HEAP_BYTES) {
+         // Async callers can give V8 a task to release the dropped heap before allocating again.

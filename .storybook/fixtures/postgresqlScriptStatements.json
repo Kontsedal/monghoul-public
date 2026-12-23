@@ -1,0 +1,15 @@
+{
+  "script": [
+    "SELECT id, status, total FROM sales.orders WHERE status = 'paid' ORDER BY id LIMIT 5;",
+    "UPDATE scratch.accounts SET balance = balance + 10 WHERE owner = 'Northwind';",
+    "SELECT owner, balance FROM scratch.accounts ORDER BY balance DESC LIMIT 3;",
+    "INSERT INTO scratch.transfers (account_id, amount, note) VALUES (1, 10, 'October credit');"
+  ],
+  "review": [
+    "SELECT id, status, total FROM sales.orders WHERE status = 'paid' ORDER BY id LIMIT 5;",
+    "UPDATE scratch.accounts SET balance = balance + 10 WHERE owner = 'Northwind';",
+    "SELECT owner, balance FROM scratch.accounts ORDER BY balance DESC LIMIT 3;",
+    "DELETE FROM scratch.transfers;"
+  ],
+  "reviewReasons": ["no-where"]
+}

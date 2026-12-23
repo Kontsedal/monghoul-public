@@ -1,0 +1,2 @@
+SELECT 0
+JSON.SET json:doc $ "{\"name\":\"Ada\",\"big\":12345678901234567890,\"tags\":[\"a\",\"b\"]}"

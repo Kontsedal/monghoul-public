@@ -1,0 +1,71 @@
+/**
+ * The commands the console refuses, with the reason: the card's list of refused commands. A subcommand of `CLIENT`, `CLUSTER`,
+ * `FUNCTION`, `MODULE` or `SCRIPT` that no row holds takes its container's reason
+ * (`REDIS_REFUSED_CONTAINERS`).
+ */
+import type { RedisRefusalCode } from './redisCommandTypes';
+
+export const REDIS_REFUSED_ROWS: readonly (readonly [name: string, code: RedisRefusalCode])[] = [
+  ['ACL DELUSER', 'admin'],
+  ['ACL LOAD', 'admin'],
+  ['ACL SAVE', 'admin'],
+  ['ACL SETUSER', 'admin'],
+  ['AUTH', 'session'],
+  ['BGREWRITEAOF', 'admin'],
+  ['BGSAVE', 'admin'],
+  ['CONFIG RESETSTAT', 'admin'],
+  ['CONFIG REWRITE', 'admin'],
+  ['CONFIG SET', 'admin'],
+  ['DEBUG', 'admin'],
+  ['DISCARD', 'watch'],
+  ['EVAL', 'script'],
+  ['EVALSHA', 'script'],
+  ['EVALSHA_RO', 'script'],
+  ['EVAL_RO', 'script'],
+  ['EXEC', 'multi-shape'],
+  ['FAILOVER', 'admin'],
+  ['FCALL', 'script'],
+  ['FCALL_RO', 'script'],
+  ['FLUSHALL', 'database'],
+  ['FLUSHDB', 'flush'],
+  ['HELLO', 'session'],
+  ['KEYS', 'keys-blocks'],
+  ['LATENCY RESET', 'admin'],
+  ['MEMORY PURGE', 'admin'],
+  ['MIGRATE', 'database'],
+  ['MONITOR', 'pubsub'],
+  ['MOVE', 'database'],
+  ['MULTI', 'multi-shape'],
+  ['PSUBSCRIBE', 'pubsub'],
+  ['PSYNC', 'admin'],
+  ['PUBLISH', 'pubsub'],
+  ['PUNSUBSCRIBE', 'pubsub'],
+  ['QUIT', 'session'],
+  ['REPLCONF', 'admin'],
+  ['REPLICAOF', 'admin'],
+  ['RESET', 'session'],
+  ['SAVE', 'admin'],
+  ['SELECT', 'database'],
+  ['SHUTDOWN', 'admin'],
+  ['SLAVEOF', 'admin'],
+  ['SLOWLOG RESET', 'admin'],
+  ['SPUBLISH', 'pubsub'],
+  ['SSUBSCRIBE', 'pubsub'],
+  ['SUBSCRIBE', 'pubsub'],
+  ['SUNSUBSCRIBE', 'pubsub'],
+  ['SWAPDB', 'database'],
+  ['SYNC', 'admin'],
+  ['UNSUBSCRIBE', 'pubsub'],
+  ['UNWATCH', 'watch'],
+  ['WAIT', 'blocking-wait'],
+  ['WAITAOF', 'blocking-wait'],
+  ['WATCH', 'watch']
+];
+
+export const REDIS_REFUSED_CONTAINERS: Readonly<Record<string, RedisRefusalCode>> = {
+  CLIENT: 'client',
+  CLUSTER: 'cluster',
+  FUNCTION: 'script',
+  MODULE: 'admin',
+  SCRIPT: 'script'
+};

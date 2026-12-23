@@ -1,0 +1,13 @@
+# The Rust the gates run on, pinned so every machine gives the same verdict.
+#
+# Clippy versions disagree: clippy 0.1.88 (Ubuntu 24.04's rustup default) reports
+# `uninlined_format_args` errors in `lib.rs` that clippy 0.1.92 does not. rustup takes this file
+# for every `cargo` run under `src-tauri/`, so `bun run lint:rust` and `bun run test:rust` use it,
+# and `.github/workflows/release.yml` installs the `channel` it names for the artifacts.
+#
+# Run `bun run lint:rust` on a new value before a release rather than after. 1.94 is the floor:
+# `tauri-plugin-dialog` 2.9 and `tauri-plugin-fs` 2.8 set it as their MSRV, and Tauri 2.13 needs 1.92.
+# `packaging/linux-build/Dockerfile` installs the same version.
+[toolchain]
+channel = "1.94.1"
+components = ["clippy", "rustfmt"]

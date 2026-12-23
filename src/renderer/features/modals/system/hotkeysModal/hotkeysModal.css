@@ -1,0 +1,131 @@
+.kb-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* The keys are the CONTENT of this modal, so they are the largest element in the row, not the
+  smallest. Density belongs to the row's padding, not to the payload. */
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  font-size: var(--text-12px);
+  font-weight: 500;
+  line-height: 1;
+  /* Flat: a raised shadow and a large radius make a key look like a button you can press. The
+  size stays so the text is readable, but the surface does not pretend to be a physical key. */
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-background);
+  color: var(--color-foreground-secondary);
+}
+
+/* The binding is the edit affordance: click it to record a new chord. At REST it draws
+nothing, so the list reads as a reference you scan and not as forty little buttons. The
+treatment arrives on hover and on keyboard focus. */
+/* The padding is carried at REST as well as on hover, so nothing shifts when the box appears.
+It is generous because the hover box is the target: a box tight around the keycaps reads as a
+highlight on the keys, not as a control you can press. */
+
+/* The ROW is the control, so the row is what lights up. There is no inner box: a rectangle
+that stops short of both edges is not how anything else in this app hovers. */
+.kb-binding--empty {
+  font-size: var(--text-12px);
+  font-style: italic;
+  color: var(--color-foreground-tertiary);
+}
+
+.kb-row-main {
+  cursor: pointer;
+  text-align: left;
+}
+.kb-row-main:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.kb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 24px, the `xs` rung, the height of the keys beside it. */
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--color-foreground-tertiary);
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    opacity 120ms ease;
+}
+.kb-icon-btn:disabled {
+  opacity: 0.4;
+}
+.kb-icon-btn:hover:not(:disabled) {
+  color: var(--color-foreground);
+  background-color: var(--color-hover);
+}
+.kb-icon-btn--primary {
+  color: var(--color-primary);
+}
+.kb-icon-btn--primary:hover:not(:disabled) {
+  color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+/* Recording field. A STATIC primary ring, not a pulse: an animation with no end asks for
+attention for ever. The field is already the only primary-bordered thing on screen and says
+"Press keys…", which is the whole message. The one remaining animation is guarded below. */
+.kb-capture {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  transition: border-color 150ms ease;
+}
+
+@keyframes kb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.kb-conflict {
+  animation: kb-fade-in 140ms ease;
+}
+
+/* The conflict note is the one thing here that still moves, and it is a single 140ms entrance.
+   Honoured anyway, because the setting means "no motion", not "not much". */
+@media (prefers-reduced-motion: reduce) {
+  .kb-conflict {
+    animation: none;
+  }
+  .kb-binding-pencil {
+    transition: none;
+  }
+  .kb-row {
+    transition: none;
+  }
+}
+
+/* A row is a SURFACE, and every row gets the same one: `snippetsModal`, the nearest list in the
+app, fills every row with `--color-background-tertiary` and separates them with a hairline, so
+the two surfaces match. Square, not rounded: the hairline runs the row's full width, and a
+rounded band against a square rule reads as two ideas about where the row ends. */
+.kb-row {
+  background-color: var(--color-background-tertiary);
+  transition: background-color 120ms ease;
+}
+/* Only a row you can DO something with lights up. `Go to tab 1-9` and the other fixed bindings
+   are not editable, and a hover band on a row that answers no click is a promise the row cannot
+   keep. */
+.kb-row--editable:hover {
+  /* biome-ignore lint/complexity/noImportantStyles: the stripe is an inline style, and an inline background wins every selector — only `!important` can. The alternative is threading the hover state through React to compute the colour, which puts a pointer concern into the render for no gain. */
+  background-color: var(--color-hover) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-row {
+    transition: none;
+  }
+}

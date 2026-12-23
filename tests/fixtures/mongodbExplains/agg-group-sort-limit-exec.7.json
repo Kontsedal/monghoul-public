@@ -1,0 +1,171 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {},
+          "queryHash": "11F32160",
+          "planCacheKey": "11F32160",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "_id": true,
+              "region": true,
+              "amount": true,
+              "k": {
+                "$mod": [
+                  "$amount",
+                  {
+                    "$const": 1500
+                  }
+                ]
+              }
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 2000,
+          "executionTimeMillis": 1,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 2000,
+          "executionStages": {
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 2000,
+            "executionTimeMillisEstimate": 0,
+            "works": 2001,
+            "advanced": 2000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 3,
+            "restoreState": 3,
+            "isEOF": 1,
+            "transformBy": {
+              "_id": true,
+              "region": true,
+              "amount": true,
+              "k": {
+                "$mod": [
+                  "$amount",
+                  {
+                    "$const": 1500
+                  }
+                ]
+              }
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 2000,
+              "executionTimeMillisEstimate": 0,
+              "works": 2001,
+              "advanced": 2000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 3,
+              "restoreState": 3,
+              "isEOF": 1,
+              "direction": "forward",
+              "docsExamined": 2000
+            }
+          }
+        }
+      },
+      "nReturned": 2000,
+      "executionTimeMillisEstimate": 1
+    },
+    {
+      "$group": {
+        "_id": "$k",
+        "total": {
+          "$sum": "$amount"
+        }
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "total": 144000
+      },
+      "totalOutputDataSizeBytes": 367500,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "numBytesSpilledEstimate": 0,
+      "spilledRecords": 0,
+      "nReturned": 1500,
+      "executionTimeMillisEstimate": 1
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "total": -1
+        },
+        "limit": 5
+      },
+      "totalDataSizeSortedBytesEstimate": 1265,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "nReturned": 5,
+      "executionTimeMillisEstimate": 1
+    }
+  ],
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$project": {
+          "region": 1,
+          "amount": 1,
+          "k": {
+            "$mod": ["$amount", 1500]
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$k",
+          "total": {
+            "$sum": "$amount"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "total": -1
+        }
+      },
+      {
+        "$limit": 5
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

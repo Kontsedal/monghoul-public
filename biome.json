@@ -1,0 +1,332 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/out",
+      "!**/build",
+      "!benchmarks",
+      "!**/*.svg",
+      "!**/*.md",
+      "!**/*.yml",
+      "!**/*.yaml"
+    ]
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "bracketSpacing": true
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "quoteProperties": "asNeeded",
+      "trailingCommas": "none",
+      "semicolons": "always",
+      "arrowParentheses": "always"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "json": {
+    "formatter": {
+      "indentWidth": 2
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "preset": "none",
+        "noLabelWithoutControl": "error",
+        "noNoninteractiveElementInteractions": "error",
+        "noNoninteractiveElementToInteractiveRole": "error",
+        "noNoninteractiveTabindex": "error",
+        "noRedundantRoles": "error",
+        "noStaticElementInteractions": "error",
+        "noSvgWithoutTitle": "error",
+        "useAriaPropsForRole": "error",
+        "useAriaPropsSupportedByRole": "error",
+        "useButtonType": "error",
+        "useFocusableInteractive": "error",
+        "useKeyWithClickEvents": "error",
+        "useKeyWithMouseEvents": "error",
+        "useSemanticElements": "error"
+      },
+      "complexity": {
+        "noForEach": "off",
+        "useLiteralKeys": "off"
+      },
+      "correctness": {
+        "useExhaustiveDependencies": "error"
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "off"
+      },
+      "style": {
+        "noNonNullAssertion": "off",
+        "noParameterAssign": "off",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@renderer/components": "The components/ barrel was removed. Import from the specific module instead (e.g. '@renderer/components/menu') or a primitive (e.g. '@renderer/primitives/form/button')."
+            }
+          }
+        }
+      },
+      "suspicious": {
+        "noArrayIndexKey": "off",
+        "noExplicitAny": "error",
+        "noShadowRestrictedNames": "error",
+        "noTemplateCurlyInString": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["scripts/lib/v1StoreChild.ts", "scripts/lib/v2StoreChild.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/**", "!**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@renderer/components": "The components/ barrel was removed. Import from the specific module instead (e.g. '@renderer/components/menu') or a primitive (e.g. '@renderer/primitives/form/button')."
+                },
+                "patterns": [
+                  {
+                    "group": ["@tests", "@tests/**", "**/__tests__", "**/__tests__/**"],
+                    "message": "Code under src/ ships, and a test or a test helper does not. Production code imports nothing from tests/ or a __tests__ folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**", "**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noComponentHookFactories": "off"
+          },
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/renderer/**/*.ts",
+        "!src/renderer/**/*.d.ts",
+        "!src/renderer/**/*.bridge.ts",
+        "!src/renderer/**/useA*.ts",
+        "!src/renderer/**/useB*.ts",
+        "!src/renderer/**/useC*.ts",
+        "!src/renderer/**/useD*.ts",
+        "!src/renderer/**/useE*.ts",
+        "!src/renderer/**/useF*.ts",
+        "!src/renderer/**/useG*.ts",
+        "!src/renderer/**/useH*.ts",
+        "!src/renderer/**/useI*.ts",
+        "!src/renderer/**/useJ*.ts",
+        "!src/renderer/**/useK*.ts",
+        "!src/renderer/**/useL*.ts",
+        "!src/renderer/**/useM*.ts",
+        "!src/renderer/**/useN*.ts",
+        "!src/renderer/**/useO*.ts",
+        "!src/renderer/**/useP*.ts",
+        "!src/renderer/**/useQ*.ts",
+        "!src/renderer/**/useR*.ts",
+        "!src/renderer/**/useS*.ts",
+        "!src/renderer/**/useT*.ts",
+        "!src/renderer/**/useU*.ts",
+        "!src/renderer/**/useV*.ts",
+        "!src/renderer/**/useW*.ts",
+        "!src/renderer/**/useX*.ts",
+        "!src/renderer/**/useY*.ts",
+        "!src/renderer/**/useZ*.ts",
+        "!src/renderer/**/*.view.*",
+        "!src/renderer/components/**",
+        "!src/renderer/primitives/**",
+        "!src/renderer/hooks/**",
+        "!src/renderer/contexts/**",
+        "!src/renderer/stories/**",
+        "!src/renderer/editor/monacoSetup.ts",
+        "!src/renderer/**/__tests__/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@renderer/components": "The components/ barrel was removed. Import from the specific module instead (e.g. '@renderer/components/menu') or a primitive (e.g. '@renderer/primitives/form/button')."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "react-*",
+                      "react-*/**",
+                      "@kontsedal/olas-react",
+                      "@kontsedal/olas-react/**",
+                      "@dnd-kit/**",
+                      "cmdk",
+                      "cmdk/**",
+                      "@monaco-editor/react",
+                      "@monaco-editor/react/**",
+                      "@renderer/components/**",
+                      "@renderer/primitives",
+                      "@renderer/primitives/**",
+                      "@renderer/hooks",
+                      "@renderer/hooks/**",
+                      "@renderer/contexts",
+                      "@renderer/contexts/**",
+                      "@renderer/stories/**",
+                      "**/*.bridge",
+                      "**/*.view",
+                      "**/*.view.*",
+                      "**/useA*",
+                      "**/useB*",
+                      "**/useC*",
+                      "**/useD*",
+                      "**/useE*",
+                      "**/useF*",
+                      "**/useG*",
+                      "**/useH*",
+                      "**/useI*",
+                      "**/useJ*",
+                      "**/useK*",
+                      "**/useL*",
+                      "**/useM*",
+                      "**/useN*",
+                      "**/useO*",
+                      "**/useP*",
+                      "**/useQ*",
+                      "**/useR*",
+                      "**/useS*",
+                      "**/useT*",
+                      "**/useU*",
+                      "**/useV*",
+                      "**/useW*",
+                      "**/useX*",
+                      "**/useY*",
+                      "**/useZ*"
+                    ],
+                    "message": "A logic file (a .ts file that is not *.bridge.ts, use[A-Z]*.ts or *.view.*, outside components/, primitives/, hooks/, contexts/ and stories/) runs outside React: it imports no React package and no view-layer module. Move the thing it needs into a logic file (a type, a pure helper), hand it in through the controller's props or ctx.deps, or, if the file is presentation, name it as one. tests/rules/renderer/clientBoundaries.client.test.ts holds the whole rule."
+                  },
+                  {
+                    "group": ["@tests", "@tests/**", "**/__tests__", "**/__tests__/**"],
+                    "message": "Code under src/ ships, and a test or a test helper does not. Production code imports nothing from tests/ or a __tests__ folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/renderer/components/**",
+        "src/renderer/primitives/**",
+        "!src/renderer/**/__tests__/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@renderer/features",
+                      "@renderer/features/**",
+                      "@renderer/workspace",
+                      "@renderer/workspace/**",
+                      "@renderer/results",
+                      "@renderer/results/**",
+                      "**/features",
+                      "**/features/**",
+                      "**/workspace",
+                      "**/workspace/**",
+                      "**/results",
+                      "**/results/**"
+                    ],
+                    "message": "components/ and primitives/ must not import features/, workspace/ or results/: a shared component is used by the app's own code, not the reverse. Hand the app-side thing in through props."
+                  },
+                  {
+                    "group": ["@tests", "@tests/**", "**/__tests__", "**/__tests__/**"],
+                    "message": "Code under src/ ships, and a test or a test helper does not. Production code imports nothing from tests/ or a __tests__ folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**", "**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useButtonType": "off",
+            "noNoninteractiveElementInteractions": "off",
+            "noStaticElementInteractions": "off",
+            "useKeyWithClickEvents": "off"
+          }
+        }
+      }
+    }
+  ]
+}

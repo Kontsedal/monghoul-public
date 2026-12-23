@@ -1,0 +1,48 @@
+/*
+ * A reference link (`referenceLinks.tsx`), the same in the table, the tree, the table's expanded
+ * object and a peek. Each view says where it shows: `tableView.css` on a hovered, focused or
+ * selected row, the tree and the expanded object below on a hovered or focused row, and a peek
+ * always, because a peek is small and its links are how it goes deeper. `display: none` rather
+ * than `opacity: 0`, so a hidden link takes no width from the value beside it.
+ *
+ * The rules run from the least specific to the most, which Biome's noDescendingSpecificity asks.
+ */
+.tv-ref-link {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  border-radius: 4px;
+  color: var(--color-foreground);
+}
+.tv-ref-link:hover {
+  background: var(--color-hover);
+}
+/* A sole Likely reference that no person confirmed: a dashed box and a quieter arrow, so a guess
+   does not look like the solid link of a Verified or Confirmed one. */
+.tv-ref-link--unconfirmed {
+  border: 1px dashed var(--color-foreground-tertiary);
+  color: var(--color-foreground-secondary);
+}
+.tv-ref-link:focus-visible {
+  outline: 1px solid var(--color-primary);
+  outline-offset: -1px;
+}
+.tree-row--focused .tv-ref-link,
+.reference-peek .tv-ref-link {
+  display: inline-flex;
+}
+.reference-peek .tv-ref-link {
+  width: 16px;
+  height: 16px;
+  margin-left: 0;
+}
+.tree-row:hover .tv-ref-link,
+.tree-row:focus-within .tv-ref-link,
+.tv-nested-row:hover > .tv-ref-link,
+.tv-nested-row:focus-within > .tv-ref-link {
+  display: inline-flex;
+}

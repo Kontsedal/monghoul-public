@@ -1,0 +1,134 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "parsedQuery": {
+      "$or": [
+        {
+          "flag": {
+            "$eq": true
+          }
+        },
+        {
+          "note": {
+            "$eq": "x"
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "1D725C0E",
+    "planCacheShapeHash": "1D725C0E",
+    "planCacheKey": "29A8998E",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "SUBPLAN",
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "$or": [
+            {
+              "flag": {
+                "$eq": true
+              }
+            },
+            {
+              "note": {
+                "$eq": "x"
+              }
+            }
+          ]
+        },
+        "direction": "forward"
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 640,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+      "isCached": false,
+      "stage": "SUBPLAN",
+      "nReturned": 640,
+      "executionTimeMillisEstimate": 0,
+      "works": 4001,
+      "advanced": 640,
+      "needTime": 3360,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "$or": [
+            {
+              "flag": {
+                "$eq": true
+              }
+            },
+            {
+              "note": {
+                "$eq": "x"
+              }
+            }
+          ]
+        },
+        "nReturned": 640,
+        "executionTimeMillisEstimate": 0,
+        "works": 4001,
+        "advanced": 640,
+        "needTime": 3360,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "direction": "forward",
+        "docsExamined": 4000
+      }
+    }
+  },
+  "queryShapeHash": "9B56BDD0463B57A169884B980C1BA2EAEE779A3F3AFD68B9105AACF25A0805AE",
+  "command": {
+    "find": "sales",
+    "filter": {
+      "$or": [
+        {
+          "note": "x"
+        },
+        {
+          "flag": true
+        }
+      ]
+    },
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "e190df205c74",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

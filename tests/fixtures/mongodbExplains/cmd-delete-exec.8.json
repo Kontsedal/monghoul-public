@@ -1,0 +1,167 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "parsedQuery": {
+      "$and": [
+        {
+          "note": {
+            "$eq": "x"
+          }
+        },
+        {
+          "amount": {
+            "$lt": 100
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "55611EEE",
+    "planCacheShapeHash": "55611EEE",
+    "planCacheKey": "D1E9E1BE",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "BATCHED_DELETE",
+      "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+          "note": {
+            "$eq": "x"
+          }
+        },
+        "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+            "amount": 1
+          },
+          "indexName": "amount_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "amount": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "amount": ["[-inf.0, 100)"]
+          }
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 100,
+    "totalDocsExamined": 100,
+    "executionStages": {
+      "isCached": false,
+      "stage": "BATCHED_DELETE",
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 101,
+      "advanced": 0,
+      "needTime": 100,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nWouldDelete": 15,
+      "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+          "note": {
+            "$eq": "x"
+          }
+        },
+        "nReturned": 15,
+        "executionTimeMillisEstimate": 0,
+        "works": 101,
+        "advanced": 15,
+        "needTime": 85,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "docsExamined": 100,
+        "alreadyHasObj": 0,
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 100,
+          "executionTimeMillisEstimate": 0,
+          "works": 101,
+          "advanced": 100,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+            "amount": 1
+          },
+          "indexName": "amount_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "amount": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "amount": ["[-inf.0, 100)"]
+          },
+          "keysExamined": 100,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+        }
+      }
+    }
+  },
+  "command": {
+    "delete": "sales",
+    "deletes": [
+      {
+        "q": {
+          "note": "x",
+          "amount": {
+            "$lt": 100
+          }
+        },
+        "limit": 0
+      }
+    ],
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "e190df205c74",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

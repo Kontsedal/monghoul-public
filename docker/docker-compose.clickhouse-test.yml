@@ -1,0 +1,72 @@
+# The ClickHouse test fixture. It is separate from the MongoDB and PostgreSQL fixtures, so their
+# suites keep their start-up cost. Every port listens on loopback only. Each server's data
+# directory is a tmpfs at the path the image declares as its volume, so Docker mounts no volume
+# and each start begins from the seed. The credentials are test-only and exist nowhere else.
+#
+# One fixture runs per machine (fixed names and ports). Start and stop it with the scripts below,
+# not with `docker compose` directly: `up` passes the seed files' hash, which the fixture case
+# checks, and it refuses a fixture that another checkout started.
+#
+#   bun run test:clickhouse:up     start it and wait for the health checks
+#   bun run test:clickhouse        the live suites (tests/integration/providers/clickhouse)
+#   bun run test:clickhouse:down   remove this project's containers and volumes only
+#
+# The images are pinned by digest: ClickHouse 26.3.60.2 and 26.8.34.13, the two newest LTS
+# lines.
+name: monghoul-chtest
+
+x-clickhouse: &clickhouse
+  environment:
+    CLICKHOUSE_USER: monghoul_admin
+    CLICKHOUSE_PASSWORD: monghoul-fixture-admin
+    CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    MONGHOUL_CH_SEED_SHA: ${MONGHOUL_CH_SEED_SHA:-unset}
+  volumes:
+    - ./clickhouse/config.d/monghoul.xml:/etc/clickhouse-server/config.d/monghoul.xml:ro
+    - ./clickhouse/certs:/fixture-certs:ro
+    - ../tests/fixtures/clickhouse/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+  tmpfs:
+    - /var/lib/clickhouse
+  ulimits:
+    nofile:
+      soft: 262144
+      hard: 262144
+  healthcheck:
+    test: ["CMD", "clickhouse-client", "--user", "monghoul_admin", "--password", "monghoul-fixture-admin", "-q", "SELECT count() FROM monghoul_ch_test.fixture_info"]
+    interval: 2s
+    timeout: 5s
+    retries: 60
+  networks:
+    - monghoul-chtest
+
+services:
+  clickhouse263:
+    <<: *clickhouse
+    image: clickhouse/clickhouse-server:26.3.60.2@sha256:3cbe484d8571988bae07dfe98bb0f62778a5ad8225745be9366acf5f1debd9e8
+    container_name: monghoul-chtest-26-3
+    ports:
+      - "127.0.0.1:28263:8123"
+      - "127.0.0.1:28264:8443"
+
+  clickhouse268:
+    <<: *clickhouse
+    image: clickhouse/clickhouse-server:26.8.34.13@sha256:8b28eb09479c36c4533eec7a6268917d04ba3a6fd90e3f4205f70e761b6d7779
+    container_name: monghoul-chtest-26-8
+    ports:
+      - "127.0.0.1:28268:8123"
+      - "127.0.0.1:28269:8443"
+
+  # An SSH server that reaches the servers by their service names. Password login,
+  # the image of docker/docker-compose.test.yml's ssh-server.
+  ssh:
+    build:
+      context: ./ssh-server
+    container_name: monghoul-chtest-ssh
+    ports:
+      - "127.0.0.1:28222:22"
+    networks:
+      - monghoul-chtest
+
+networks:
+  monghoul-chtest:
+    driver: bridge

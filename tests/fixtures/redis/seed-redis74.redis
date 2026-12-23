@@ -1,0 +1,3 @@
+SELECT 0
+HSET hash:fieldttl a 1 b 2
+HEXPIRE hash:fieldttl 31536000 FIELDS 1 a

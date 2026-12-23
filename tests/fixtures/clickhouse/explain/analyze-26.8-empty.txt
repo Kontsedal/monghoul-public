@@ -1,0 +1,39 @@
+Query summary:
+  Time:        684.90 us (planning 549.37 us · execution 135.53 us)
+  Read:        0.00 rows, 0.00 B (0.00 rows/s., 0.00 B/s.)
+  Peak memory: 96.00 B
+
+Output: k
+
+Expression ((Project names + Projection))
+│  I/O: rows 0 → 0
+└──Filter ((WHERE + Change column names to column identifiers))
+   │  Filter column: k > 999999999
+   │  I/O: rows 0 → 0
+   └──ReadFromMergeTree (fixture.t)
+         Read type: Default
+         Parts: 0 | Granules: 0
+         Output: k
+         Indexes:
+           Min-Max
+             Condition: true
+             Parts: 12/12
+             Granules: 1952/1952
+           Partition
+             Condition: true
+             Parts: 12/12
+             Granules: 1952/1952
+           Statistics
+             Keys:
+               k
+             Parts: 0/12
+             Granules: 0/1952
+           PrimaryKey
+             Keys:
+               k
+             Condition: (k in [1000000000, +Inf))
+             Parts: 0/0
+             Granules: 0/0
+           Ranges: 0
+         I/O: rows 0 → 0
+           time 310.00 ns (0.2%) · parallelism 0.77/1

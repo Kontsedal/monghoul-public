@@ -1,0 +1,85 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_9",
+      "Description": "Project names",
+      "Plans": [
+        {
+          "Node Type": "Limit",
+          "Node Id": "Limit_8",
+          "Description": "preliminary LIMIT",
+          "Limit": 5,
+          "Offset": 0,
+          "With Ties": false,
+          "Reads All Data": false,
+          "Plans": [
+            {
+              "Node Type": "Sorting",
+              "Node Id": "Sorting_7",
+              "Description": "Sorting for ORDER BY",
+              "Sort Description": [
+                {
+                  "Column": "__table1.v",
+                  "Ascending": true,
+                  "With Fill": false
+                }
+              ],
+              "Limit": 5,
+              "Plans": [
+                {
+                  "Node Type": "Expression",
+                  "Node Id": "Expression_11",
+                  "Description": "(Before ORDER BY + Projection)",
+                  "Plans": [
+                    {
+                      "Node Type": "Aggregating",
+                      "Node Id": "Aggregating_4",
+                      "Keys": ["__table1.v"],
+                      "Skip merging": false,
+                      "Plans": [
+                        {
+                          "Node Type": "Expression",
+                          "Node Id": "Expression_13",
+                          "Plans": [
+                            {
+                              "Node Type": "ReadFromMergeTree",
+                              "Node Id": "ReadFromMergeTree_12",
+                              "Description": "p_by_v",
+                              "Read Type": "Default",
+                              "Parts": 3,
+                              "Granules": 3,
+                              "Prewhere info": {
+                                "Need filter": true,
+                                "Prewhere filter": {
+                                  "Prewhere filter column": "_projection_filter",
+                                  "Prewhere filter remove filter column": true
+                                }
+                              },
+                              "Indexes": [
+                                {
+                                  "Type": "PrimaryKey",
+                                  "Keys": ["v"],
+                                  "Condition": "and((v in (-Inf, 2000]), (v in [10, +Inf)))",
+                                  "Search Algorithm": "binary search",
+                                  "Initial Parts": 3,
+                                  "Selected Parts": 3,
+                                  "Initial Granules": 293,
+                                  "Selected Granules": 3
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

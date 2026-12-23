@@ -1,0 +1,128 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "indexFilterSet": false,
+    "parsedQuery": {
+      "region": {
+        "$eq": "eu"
+      }
+    },
+    "queryHash": "AFEA8F48",
+    "planCacheKey": "CD84EC0C",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+      "stage": "PROJECTION_COVERED",
+      "transformBy": {
+        "region": 1,
+        "_id": 0
+      },
+      "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+          "region": 1
+        },
+        "indexName": "region_1",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "region": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "region": ["[\"eu\", \"eu\"]"]
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 999,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 999,
+    "totalDocsExamined": 0,
+    "executionStages": {
+      "stage": "PROJECTION_COVERED",
+      "nReturned": 999,
+      "executionTimeMillisEstimate": 0,
+      "works": 1000,
+      "advanced": 999,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 1,
+      "restoreState": 1,
+      "isEOF": 1,
+      "transformBy": {
+        "region": 1,
+        "_id": 0
+      },
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 999,
+        "executionTimeMillisEstimate": 0,
+        "works": 1000,
+        "advanced": 999,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "keyPattern": {
+          "region": 1
+        },
+        "indexName": "region_1",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "region": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "region": ["[\"eu\", \"eu\"]"]
+        },
+        "keysExamined": 999,
+        "seeks": 1,
+        "dupsTested": 0,
+        "dupsDropped": 0
+      }
+    }
+  },
+  "command": {
+    "find": "sales",
+    "filter": {
+      "region": "eu"
+    },
+    "projection": {
+      "region": 1,
+      "_id": 0
+    },
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "ok": 1
+}

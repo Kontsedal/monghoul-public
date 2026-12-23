@@ -1,0 +1,15 @@
+dn: ou=People,dc=test,dc=local
+objectClass: organizationalUnit
+ou: People
+
+dn: uid=testuser,ou=People,dc=test,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: Test User
+sn: User
+uid: testuser
+uidNumber: 10000
+gidNumber: 10000
+homeDirectory: /home/testuser
+userPassword: testpass

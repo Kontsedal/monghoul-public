@@ -1,0 +1,233 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "amount": {
+              "$gte": 100
+            }
+          },
+          "queryHash": "68C582E8",
+          "planCacheKey": "03C55C24",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "FETCH",
+            "inputStage": {
+              "stage": "IXSCAN",
+              "keyPattern": {
+                "amount": 1
+              },
+              "indexName": "amount_1",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "amount": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "amount": ["[100, inf.0]"]
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 1900,
+          "executionTimeMillis": 2,
+          "totalKeysExamined": 1900,
+          "totalDocsExamined": 1900,
+          "executionStages": {
+            "stage": "FETCH",
+            "nReturned": 1900,
+            "executionTimeMillisEstimate": 0,
+            "works": 1901,
+            "advanced": 1900,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 2,
+            "isEOF": 1,
+            "docsExamined": 1900,
+            "alreadyHasObj": 0,
+            "inputStage": {
+              "stage": "IXSCAN",
+              "nReturned": 1900,
+              "executionTimeMillisEstimate": 0,
+              "works": 1901,
+              "advanced": 1900,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 2,
+              "restoreState": 2,
+              "isEOF": 1,
+              "keyPattern": {
+                "amount": 1
+              },
+              "indexName": "amount_1",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "amount": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "amount": ["[100, inf.0]"]
+              },
+              "keysExamined": 1900,
+              "seeks": 1,
+              "dupsTested": 0,
+              "dupsDropped": 0
+            }
+          }
+        }
+      },
+      "nReturned": 1900,
+      "executionTimeMillisEstimate": 1
+    },
+    {
+      "$addFields": {
+        "r": {
+          "$rand": {}
+        }
+      },
+      "nReturned": 1900,
+      "executionTimeMillisEstimate": 1
+    },
+    {
+      "$facet": {
+        "top": [
+          {
+            "$internalFacetTeeConsumer": {},
+            "nReturned": 1900,
+            "executionTimeMillisEstimate": 1
+          },
+          {
+            "$sort": {
+              "sortKey": {
+                "amount": -1
+              },
+              "limit": 3
+            },
+            "totalDataSizeSortedBytesEstimate": 1092,
+            "usedDisk": false,
+            "spills": 0,
+            "spilledDataStorageSize": 0,
+            "nReturned": 3,
+            "executionTimeMillisEstimate": 1
+          }
+        ],
+        "n": [
+          {
+            "$internalFacetTeeConsumer": {},
+            "nReturned": 1900,
+            "executionTimeMillisEstimate": 0
+          },
+          {
+            "$group": {
+              "_id": {
+                "$const": null
+              },
+              "n": {
+                "$sum": {
+                  "$const": 1
+                }
+              }
+            },
+            "maxAccumulatorMemoryUsageBytes": {
+              "n": 96
+            },
+            "totalOutputDataSizeBytes": 245,
+            "usedDisk": false,
+            "spills": 0,
+            "spilledDataStorageSize": 0,
+            "numBytesSpilledEstimate": 0,
+            "spilledRecords": 0,
+            "nReturned": 1,
+            "executionTimeMillisEstimate": 0
+          },
+          {
+            "$project": {
+              "n": true,
+              "_id": false
+            },
+            "nReturned": 1,
+            "executionTimeMillisEstimate": 0
+          }
+        ]
+      },
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 1
+    }
+  ],
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "amount": {
+            "$gte": 100
+          }
+        }
+      },
+      {
+        "$addFields": {
+          "r": {
+            "$rand": {}
+          }
+        }
+      },
+      {
+        "$facet": {
+          "top": [
+            {
+              "$sort": {
+                "amount": -1
+              }
+            },
+            {
+              "$limit": 3
+            }
+          ],
+          "n": [
+            {
+              "$count": "n"
+            }
+          ]
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

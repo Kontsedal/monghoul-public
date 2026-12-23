@@ -1,0 +1,5 @@
+SELECT 0
+HSET hash:fieldttl a 1 b 2
+HEXPIRE hash:fieldttl 31536000 FIELDS 1 a
+JSON.SET json:doc $ "{\"name\":\"Ada\",\"big\":12345678901234567890,\"tags\":[\"a\",\"b\"]}"
+VADD vset:items VALUES 3 0.1 0.2 0.3 item1

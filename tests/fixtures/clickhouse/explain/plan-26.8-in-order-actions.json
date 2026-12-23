@@ -1,0 +1,127 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_7",
+      "Description": "Project names",
+      "Plans": [
+        {
+          "Node Type": "Expression",
+          "Node Id": "Expression_18",
+          "Plans": [
+            {
+              "Node Type": "JoinLazyColumnsStep",
+              "Node Id": "JoinLazyColumnsStep_15",
+              "Plans": [
+                {
+                  "Node Type": "Limit",
+                  "Node Id": "Limit_6",
+                  "Description": "preliminary LIMIT",
+                  "Limit": 10,
+                  "Offset": 0,
+                  "With Ties": false,
+                  "Reads All Data": false,
+                  "Plans": [
+                    {
+                      "Node Type": "Sorting",
+                      "Node Id": "Sorting_5",
+                      "Description": "Sorting for ORDER BY",
+                      "Prefix Sort Description": [
+                        {
+                          "Column": "__table1.k",
+                          "Ascending": true,
+                          "With Fill": false
+                        }
+                      ],
+                      "Result Sort Description": [
+                        {
+                          "Column": "__table1.k",
+                          "Ascending": true,
+                          "With Fill": false
+                        }
+                      ],
+                      "Limit": 10,
+                      "Plans": [
+                        {
+                          "Node Type": "Expression",
+                          "Node Id": "Expression_19",
+                          "Plans": [
+                            {
+                              "Node Type": "Expression",
+                              "Node Id": "Expression_12",
+                              "Plans": [
+                                {
+                                  "Node Type": "ReadFromMergeTree",
+                                  "Node Id": "ReadFromMergeTree_0",
+                                  "Description": "fixture.t",
+                                  "Read Type": "InOrder",
+                                  "Parts": 12,
+                                  "Granules": 156,
+                                  "Prewhere info": {
+                                    "Need filter": true,
+                                    "Prewhere filter": {
+                                      "Prewhere filter column": "and(equals(__table1.s, '7'_String), greaterOrEquals(__table1.d, '2026-02-01'_String), greater(__table1.k, 1000_UInt16))",
+                                      "Prewhere filter remove filter column": true
+                                    }
+                                  },
+                                  "Indexes": [
+                                    {
+                                      "Type": "Min-Max",
+                                      "Keys": ["d"],
+                                      "Condition": "(d in [20485, +Inf))",
+                                      "Initial Parts": 18,
+                                      "Selected Parts": 12,
+                                      "Initial Granules": 1170,
+                                      "Selected Granules": 768
+                                    },
+                                    {
+                                      "Type": "Partition",
+                                      "Keys": ["toYYYYMM(d)"],
+                                      "Condition": "(toYYYYMM(d) in [202602, +Inf))",
+                                      "Initial Parts": 12,
+                                      "Selected Parts": 12,
+                                      "Initial Granules": 768,
+                                      "Selected Granules": 768
+                                    },
+                                    {
+                                      "Type": "PrimaryKey",
+                                      "Keys": ["k"],
+                                      "Condition": "(k in [1001, +Inf))",
+                                      "Search Algorithm": "binary search",
+                                      "Initial Parts": 12,
+                                      "Selected Parts": 12,
+                                      "Initial Granules": 768,
+                                      "Selected Granules": 768
+                                    },
+                                    {
+                                      "Type": "Skip",
+                                      "Name": "s_idx",
+                                      "Description": "bloom_filter GRANULARITY 1",
+                                      "Initial Parts": 12,
+                                      "Selected Parts": 12,
+                                      "Initial Granules": 768,
+                                      "Selected Granules": 156
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "LazilyReadFromMergeTree",
+                  "Node Id": "LazilyReadFromMergeTree_11",
+                  "Lazily read columns": ["v"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,81 @@
+# Flathub manifest for Monghoul.
+#
+# This uses `extra-data`: Flathub ships no binary of its own and the user's machine fetches the
+# official .deb from the GitHub release at install time, checking it against the sha256 below.
+# Monghoul is Apache-2.0, so a build from source is also possible. This manifest does not do one.
+#
+# `runtime-version: '49'` is deliberate, and is NOT what Tauri's own Flatpak page says. That page
+# still recommends 47, which went end-of-life on 2025-10-15 — flatpak says so out loud when you
+# build against it, and Flathub does not accept an EOL runtime. 49 is current and, checked inside
+# the runtime rather than assumed, still ships libwebkit2gtk-4.1.so.0 alongside webkitgtk-6.0, so
+# Tauri v2's GTK3 webview still resolves. Re-check that the day this moves to 50.
+
+app-id: com.monghoul.app
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: monghoul
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # The database servers and the SSH tunnel hosts are remote.
+  - --share=network
+  # The secrets root key lives in the Secret Service. Without this the app falls back to its
+  # weaker self-derived key, and the settings panel reports it.
+  - --talk-name=org.freedesktop.secrets
+  # A database client reads TLS CA files, X.509 client certs, Kerberos credential caches and SSH
+  # private keys from paths the user types, and writes JSON/CSV/Excel exports back. The file
+  # picker goes through the portal, but a typed path does not, so the portal alone is not enough.
+  - --filesystem=home
+
+modules:
+  - name: monghoul
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra /app/bin/apply_extra
+      - install -Dm755 monghoul.sh /app/bin/monghoul
+      - install -Dm644 com.monghoul.app.desktop /app/share/applications/com.monghoul.app.desktop
+      - install -Dm644 com.monghoul.app.metainfo.xml /app/share/metainfo/com.monghoul.app.metainfo.xml
+      - install -Dm644 com.monghoul.app.png /app/share/icons/hicolor/256x256/apps/com.monghoul.app.png
+    sources:
+      # The last version this manifest was checked against. Bring the url, sha256 and size up to
+      # the release before a submission: packaging/README.md, "On every release".
+      - type: extra-data
+        filename: monghoul.deb
+        url: https://github.com/Kontsedal/monghoul-public/releases/download/v1.12.1/Monghoul_1.12.1_amd64.deb
+        sha256: bca9798b202f03c511302e7c51a0d938c2aa4eae640cbb48a591889a51789c48
+        size: 50449142
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/Kontsedal/monghoul-public/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: >-
+            .assets[] | select(.name == "Monghoul_" + $version + "_amd64.deb")
+            | .browser_download_url
+
+      # Runs once, on the user's machine, in /app/extra. The .deb is an ar archive holding
+      # data.tar.gz; bsdtar reads both, so no dpkg is needed. The .deb itself is removed after,
+      # because extra-data counts what is left against the install size.
+      - type: script
+        dest-filename: apply_extra
+        commands:
+          - bsdtar -O -xf monghoul.deb data.tar.gz | bsdtar -xzf -
+          - rm -f monghoul.deb
+
+      # The payload keeps the .deb's own layout under /app/extra, so the launcher points there
+      # rather than at /app/bin. The sidecar sits beside the binary and is found relative to it.
+      - type: script
+        dest-filename: monghoul.sh
+        commands:
+          - exec /app/extra/usr/bin/monghoul "$@"
+
+      - type: file
+        path: com.monghoul.app.desktop
+      - type: file
+        path: com.monghoul.app.metainfo.xml
+      - type: file
+        path: com.monghoul.app.png
