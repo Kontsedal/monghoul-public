@@ -8,7 +8,7 @@ covers:
   - scripts/checks/dependency-age.ts @ba3d20691516
   - scripts/release/third-party-notices.ts @bccd0cd60d91
   - src/sidecar/providers/postgresql/statements/__tests__/postgresqlParser.unit.test.ts @21dd8a8ad0b4
-  - docker/docker-compose.test.yml @9bea2ec4937b
+  - docker/docker-compose.test.yml @e98dcb7749d3
   - docker/docker-compose.postgresql-test.yml @214755ab5a0e
   - docker/docker-compose.clickhouse-test.yml @c34a5468586b
   - docker/docker-compose.redis-test.yml @a37d59512990
@@ -22,7 +22,7 @@ edges:
   - {type: related, target: how-to-engine.md}
   - {type: uses, target: ../decisions/dependency-overrides.md}
   - {type: uses, target: testing.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 # How to add or change a thing

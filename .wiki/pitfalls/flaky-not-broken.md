@@ -3,12 +3,12 @@ title: A transient failure costs more to "fix" than to re-run
 type: pitfall
 covers:
   - .github/workflows/ci.yml @d175b16c2101
-  - docker/docker-compose.test.yml @9bea2ec4937b
+  - docker/docker-compose.test.yml @e98dcb7749d3
   - src/renderer/editor/mongodb/completion/completionTelemetry.ts @3920b3e23b0d
 edges:
   - {type: related, target: vitest-reporter-hides-console.md}
   - {type: related, target: bun-rejects-matcher.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 

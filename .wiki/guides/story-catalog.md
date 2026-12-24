@@ -6,13 +6,13 @@ covers:
   - src/renderer/stories/
   - scripts/storybook/storybook-shot.ts @ea100613541f
   - scripts/lib/browser/cdp.ts @dd33d661cbf9
-  - tests/rules/renderer/storiesRender.client.test.tsx @4877e59ced06
+  - tests/rules/renderer/storiesRender.client.test.tsx @8766bd4fa89f
 edges:
   - {type: uses, target: client-architecture.md}
   - {type: related, target: testing.md}
   - {type: related, target: ../pitfalls/monaco-editor-worker-not-bundled.md}
   - {type: related, target: ui-guide.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 # The story catalog

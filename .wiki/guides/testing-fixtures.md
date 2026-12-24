@@ -2,7 +2,7 @@
 title: Test servers: PostgreSQL, OIDC and the MongoDB connection matrix
 type: guide
 covers:
-  - docker/docker-compose.test.yml @9bea2ec4937b
+  - docker/docker-compose.test.yml @e98dcb7749d3
   - docker/docker-compose.postgresql-test.yml @214755ab5a0e
   - docker/postgresql/start.sh @28184a4b2926
   - docker/postgresql/certs/make-certs.sh @d11d28dfd6fa
@@ -27,7 +27,7 @@ covers:
 edges:
   - {type: part-of, target: testing.md}
   - {type: related, target: ../modules/postgresql-driver.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 
@@ -56,10 +56,11 @@ that cannot pass.
 | SSH tunnel | `ssh-server` + `mongodb-ssh-only` | a real connection through the tunnel |
 | replica set | `mongodb-replica` | a real connection to a three-node set |
 
-**One of those targets has no mapped port on purpose.** `mongodb-ssh-only` is reachable only from
-inside the Docker network, so a tunnel test and a proxy test cannot pass by accident. Take the
-tunnel or the proxy away and the same connection cannot reach the server. Both suites assert that
-too.
+**One of those targets has no mapped port on purpose.** Docker Desktop keeps the address of
+`mongodb-ssh-only` out of the host's reach, but a Linux host, such as a CI runner, reaches it
+directly. The proxy suite names the service instead, a name that only the Docker network resolves,
+so its cases cannot pass without the proxy on any system. The tunnel suite uses the address, and
+it skips its unreachable case where the host has a route.
 
 A row whose container is down SKIPS rather than fails, through `isServiceUp`. The note under
 `tests/helpers/servers/docker.ts` says why. Start everything with `bun run test:docker:up`.
