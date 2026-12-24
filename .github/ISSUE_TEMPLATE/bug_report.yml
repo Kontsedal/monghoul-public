@@ -1,18 +1,19 @@
-name: Bug Report
-description: Report a bug or unexpected behavior in Monghoul
+name: Bug report
+description: Something in Monghoul does not work as it should
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug! Please fill out the sections below so we can reproduce and fix the issue.
+        Remove passwords, connection strings and private data from everything you paste.
+        To report a vulnerability, do not open an issue. Follow SECURITY.md instead.
 
   - type: input
     id: version
     attributes:
       label: Monghoul version
-      description: The status bar shows it at the bottom left of the window
-      placeholder: e.g. 1.11.0
+      description: The status bar at the bottom of the window shows it.
+      placeholder: e.g. 3.0.0
     validations:
       required: true
 
@@ -23,8 +24,7 @@ body:
       options:
         - Windows
         - macOS
-        - Linux (.deb)
-        - Linux (.rpm)
+        - Linux
     validations:
       required: true
 
@@ -32,51 +32,41 @@ body:
     id: os-version
     attributes:
       label: OS version
-      placeholder: e.g. Windows 11 23H2, macOS 15.3, Ubuntu 24.04
+      placeholder: e.g. Windows 11 24H2, macOS 15.3, Ubuntu 24.04
 
   - type: dropdown
-    id: area
+    id: install
     attributes:
-      label: Feature area
-      description: Which part of the app is affected?
+      label: How you installed it
       options:
-        - Connections and security
-        - Sidebar and navigation
-        - Command palette
-        - Query editor and environment
-        - Schema-aware autocomplete
-        - Aggregation builder
-        - Result views
-        - Document actions and result export
-        - Charts and visualization
-        - Tabs and workspace
-        - Import and export
-        - Schema analysis
-        - Data generation
-        - Index management
-        - Validation rules
-        - Cluster monitoring
-        - Users and roles
-        - Operation logs
-        - Current operations
-        - AI access
-        - Themes and appearance
-        - Interface and display
-        - Keyboard shortcuts
-        - Extended JSON and BSON
-        - Database and collection operations
-        - Licensing and trial
-        - Updates, privacy and support
-        - Write protection
-        - Other
+        - Installer from GitHub Releases (.exe, .msi, .dmg)
+        - Linux package (.AppImage, .deb, .rpm)
+        - winget
+        - Microsoft Store
+        - Mac App Store
+        - Built from source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Database engine
+      options:
+        - MongoDB
+        - PostgreSQL
+        - ClickHouse
+        - SQLite
+        - Redis or Valkey
+        - Not specific to one engine
     validations:
       required: true
 
   - type: textarea
     id: description
     attributes:
-      label: Bug description
-      description: A clear and concise description of what the bug is
+      label: What happened
+      description: What you saw, and the server version if it matters.
     validations:
       required: true
 
@@ -84,33 +74,24 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Minimal steps to reproduce the behavior
       placeholder: |
         1. Open a connection to ...
-        2. Navigate to ...
-        3. Click on ...
-        4. See error
+        2. Run ...
+        3. See ...
     validations:
       required: true
 
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
-      description: What you expected to happen
+      label: What you expected
     validations:
       required: true
 
   - type: textarea
-    id: screenshots
+    id: evidence
     attributes:
-      label: Screenshots / screen recordings
-      description: If applicable, add screenshots or recordings to help explain the problem
-
-  - type: textarea
-    id: context
-    attributes:
-      label: Additional context
+      label: Logs and screenshots
       description: |
-        Any other context — e.g. MongoDB version, connection type (direct / replica set),
-        execution mode (standard / fast), error messages from Operation Logs, etc.
+        The Logs button in the status bar opens the operation logs, which often hold the server's
+        own error message. Screenshots and recordings help too.

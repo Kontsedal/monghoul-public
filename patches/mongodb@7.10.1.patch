@@ -1,0 +1,30 @@
+diff --git a/lib/cmap/connection.js b/lib/cmap/connection.js
+index ec324c6199fc20d72b5358a5b062970ceca2d09a..10e3153ca96a18ab41967d084abf49342d5132ab 100644
+--- a/lib/cmap/connection.js
++++ b/lib/cmap/connection.js
+@@ -420,7 +420,16 @@ class Connection extends mongo_types_1.TypedEventEmitter {
+         }
+         const drainEvent = (0, utils_1.once)(this.socket, 'drain', options);
+         const timeout = options?.timeoutContext?.timeoutForSocketWrite;
+-        const drained = timeout ? Promise.race([drainEvent, timeout]) : drainEvent;
++        // Monghoul: under Bun a lost connection closes the socket with no error, so 'drain' never comes.
++        let onClosed;
++        const closed = new Promise((_, reject) => {
++            onClosed = () => reject(this.error ?? new error_1.MongoNetworkError('connection closed'));
++            if (this.closed)
++                onClosed();
++            else
++                this.once(Connection.CLOSE, onClosed);
++        });
++        const drained = Promise.race(timeout ? [drainEvent, closed, timeout] : [drainEvent, closed]);
+         try {
+             return await drained;
+         }
+@@ -436,6 +445,7 @@ class Connection extends mongo_types_1.TypedEventEmitter {
+             throw writeError;
+         }
+         finally {
++            this.removeListener(Connection.CLOSE, onClosed);
+             timeout?.clear();
+         }
+     }

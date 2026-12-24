@@ -1,0 +1,329 @@
+{
+  "serverInfo": {
+    "host": "1be042c8b5be",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "mergeType": "mongos",
+  "splitPipeline": {
+    "shardsPart": [
+      {
+        "$match": {
+          "region": {
+            "$eq": "r1"
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": true,
+          "note": true
+        }
+      }
+    ],
+    "mergerPart": [
+      {
+        "$mergeCursors": {
+          "lsid": {
+            "id": {
+              "$binary": {
+                "base64": "2+MKu4p7RC6nAfALoBldoQ==",
+                "subType": "04"
+              }
+            },
+            "uid": {
+              "$binary": {
+                "base64": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+                "subType": "00"
+              }
+            }
+          },
+          "compareWholeSortKey": false,
+          "tailableMode": "normal",
+          "nss": "shop.sales",
+          "allowPartialResults": false,
+          "recordRemoteOpWaitTime": false,
+          "requestQueryStatsFromRemotes": false
+        }
+      }
+    ]
+  },
+  "shards": {
+    "sh8a": {
+      "host": "xp-fix6-sh8a:27018",
+      "explainVersion": "1",
+      "queryPlanner": {
+        "namespace": "shop.sales",
+        "parsedQuery": {
+          "region": {
+            "$eq": "r1"
+          }
+        },
+        "collation": {
+          "locale": "en",
+          "caseLevel": false,
+          "caseFirst": "off",
+          "strength": 2,
+          "numericOrdering": false,
+          "alternate": "non-ignorable",
+          "maxVariable": "punct",
+          "normalization": false,
+          "backwards": false,
+          "version": "57.1"
+        },
+        "indexFilterSet": false,
+        "queryHash": "E02A28D1",
+        "planCacheShapeHash": "E02A28D1",
+        "planCacheKey": "99F90805",
+        "optimizationTimeMillis": 0,
+        "optimizedPipeline": true,
+        "maxIndexedOrSolutionsReached": false,
+        "maxIndexedAndSolutionsReached": false,
+        "maxScansToExplodeReached": false,
+        "prunedSimilarIndexes": false,
+        "winningPlan": {
+          "isCached": false,
+          "stage": "PROJECTION_SIMPLE",
+          "transformBy": {
+            "_id": true,
+            "note": true
+          },
+          "inputStage": {
+            "stage": "SHARDING_FILTER",
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "region": {
+                  "$eq": "r1"
+                }
+              },
+              "direction": "forward"
+            }
+          }
+        },
+        "rejectedPlans": []
+      },
+      "executionStats": {
+        "executionSuccess": true,
+        "nReturned": 254,
+        "executionTimeMillis": 0,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 2019,
+        "executionStages": {
+          "isCached": false,
+          "stage": "PROJECTION_SIMPLE",
+          "nReturned": 254,
+          "executionTimeMillisEstimate": 0,
+          "works": 2020,
+          "advanced": 254,
+          "needTime": 1765,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "transformBy": {
+            "_id": true,
+            "note": true
+          },
+          "inputStage": {
+            "stage": "SHARDING_FILTER",
+            "nReturned": 254,
+            "executionTimeMillisEstimate": 0,
+            "works": 2020,
+            "advanced": 254,
+            "needTime": 1765,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "chunkSkips": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "region": {
+                  "$eq": "r1"
+                }
+              },
+              "nReturned": 254,
+              "executionTimeMillisEstimate": 0,
+              "works": 2020,
+              "advanced": 254,
+              "needTime": 1765,
+              "needYield": 0,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "direction": "forward",
+              "docsExamined": 2019
+            }
+          }
+        }
+      }
+    },
+    "sh8b": {
+      "host": "xp-fix6-sh8b:27018",
+      "explainVersion": "1",
+      "queryPlanner": {
+        "namespace": "shop.sales",
+        "parsedQuery": {
+          "region": {
+            "$eq": "r1"
+          }
+        },
+        "collation": {
+          "locale": "en",
+          "caseLevel": false,
+          "caseFirst": "off",
+          "strength": 2,
+          "numericOrdering": false,
+          "alternate": "non-ignorable",
+          "maxVariable": "punct",
+          "normalization": false,
+          "backwards": false,
+          "version": "57.1"
+        },
+        "indexFilterSet": false,
+        "queryHash": "E02A28D1",
+        "planCacheShapeHash": "E02A28D1",
+        "planCacheKey": "99F90805",
+        "optimizationTimeMillis": 0,
+        "optimizedPipeline": true,
+        "maxIndexedOrSolutionsReached": false,
+        "maxIndexedAndSolutionsReached": false,
+        "maxScansToExplodeReached": false,
+        "prunedSimilarIndexes": false,
+        "winningPlan": {
+          "isCached": false,
+          "stage": "PROJECTION_SIMPLE",
+          "transformBy": {
+            "_id": true,
+            "note": true
+          },
+          "inputStage": {
+            "stage": "SHARDING_FILTER",
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "region": {
+                  "$eq": "r1"
+                }
+              },
+              "direction": "forward"
+            }
+          }
+        },
+        "rejectedPlans": []
+      },
+      "executionStats": {
+        "executionSuccess": true,
+        "nReturned": 246,
+        "executionTimeMillis": 0,
+        "totalKeysExamined": 0,
+        "totalDocsExamined": 1981,
+        "executionStages": {
+          "isCached": false,
+          "stage": "PROJECTION_SIMPLE",
+          "nReturned": 246,
+          "executionTimeMillisEstimate": 0,
+          "works": 1982,
+          "advanced": 246,
+          "needTime": 1735,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "transformBy": {
+            "_id": true,
+            "note": true
+          },
+          "inputStage": {
+            "stage": "SHARDING_FILTER",
+            "nReturned": 246,
+            "executionTimeMillisEstimate": 0,
+            "works": 1982,
+            "advanced": 246,
+            "needTime": 1735,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "chunkSkips": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "region": {
+                  "$eq": "r1"
+                }
+              },
+              "nReturned": 246,
+              "executionTimeMillisEstimate": 0,
+              "works": 1982,
+              "advanced": 246,
+              "needTime": 1735,
+              "needYield": 0,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "direction": "forward",
+              "docsExamined": 1981
+            }
+          }
+        }
+      }
+    }
+  },
+  "queryShapeHash": "4200F7815DA18BBB4A7F6DA2E52E998AEFA43200B962A13C299D188E89EEBB3D",
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "region": "r1"
+        }
+      },
+      {
+        "$project": {
+          "note": 1
+        }
+      }
+    ],
+    "cursor": {}
+  },
+  "ok": 1,
+  "$clusterTime": {
+    "clusterTime": {
+      "$timestamp": {
+        "t": 1796117476,
+        "i": 235
+      }
+    },
+    "signature": {
+      "hash": {
+        "$binary": {
+          "base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "subType": "00"
+        }
+      },
+      "keyId": 0
+    }
+  },
+  "operationTime": {
+    "$timestamp": {
+      "t": 1796117476,
+      "i": 235
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "esnext",
+    "lib": ["esnext"],
+    "skipLibCheck": true,
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "types": ["bun-types"],
+    "paths": {
+      "@shared/*": ["./src/shared/*"],
+      "@sidecar/*": ["./src/sidecar/*"],
+      "@tests/*": ["./tests/*"]
+    }
+  },
+  "include": [
+    "vite.config.ts",
+    "src/sidecar/**/*",
+    "src/shared/**/*",
+    "tests/integration/**/*",
+    "tests/helpers/**/*",
+    "tests/rules/**/*"
+  ],
+  // The client tests and helpers run under Vitest with a DOM, so `tsconfig.web.json` and
+  // `tsconfig.storybook.json` check them, wherever they sit.
+  "exclude": [
+    "tests/helpers/client/**",
+    "**/*.client.test.ts",
+    "**/*.client.test.tsx",
+    "**/*.client.integration.test.ts"
+  ]
+}

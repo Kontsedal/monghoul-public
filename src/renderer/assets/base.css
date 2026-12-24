@@ -1,0 +1,341 @@
+:root {
+  color-scheme: dark light;
+
+  /* Global colors - defaults (will be overridden by theme) */
+  --color-primary: #2cba7a;
+  --color-secondary: #26a36b;
+  --color-background: #18181c;
+  --color-foreground: #e1e4e8;
+  --color-background-secondary: #1f1f25;
+  --color-background-tertiary: #282830;
+  --color-foreground-secondary: #8b929e;
+  --color-foreground-tertiary: #5c6370;
+  --color-border: #32323c;
+  --color-border-hover: #44444f;
+  --color-border-focus: #2cba7a;
+  --color-error: #e66767;
+  --color-warning: #e1a745;
+  --color-success: #24b258;
+  --color-info: #5a8fe4;
+  --color-accent: #26a36b;
+  --color-action: #2cba7a;
+  --color-action-text: #000000;
+  --color-selection: #2a3548;
+  --color-hover: #24242c;
+  --color-active: #16161a;
+  --color-disabled: #5c6370;
+
+  /*
+   * DERIVED, not authored — the resting border of a form control.
+   *
+   * WCAG 1.4.11 wants 3:1 for a control's boundary when the boundary is what identifies it,
+   * and for an input neither cue got close: `--color-border` is 1.13-2.60:1 against the
+   * surfaces it sits on, and the control's own `backgroundSecondary` fill is 1.06-1.24:1
+   * against the page (measured across the built-in themes). So an unfocused text field would have no
+   * perceivable edge.
+   *
+   * A 50/50 mix of the theme's OWN border and foreground clears 3:1 everywhere and tracks
+   * whatever an author sets, which is why this is derived rather than a twelfth token nobody
+   * would know how to fill in. Dividers and card edges keep plain `--color-border`: there the
+   * low-contrast hairline is the intent.
+   *
+   * **This declaration is only the fallback for the moment before a theme is applied.** One
+   * ratio for every theme has to be tuned to the worst case (Monghoul Light at 3.63:1), which
+   * leaves every dark theme at 4.36-4.94 and the two monochromes at 6.53 and 8.33, a near-white
+   * hairline around every input rather than an edge. `resolver.ts` writes
+   * this variable per theme, solving the blend for the softest value that still clears the
+   * boundary contrast; see `controlBorderColor` in `theme/colors.ts`. Keep the two roughly in
+   * step, but the resolver is what ships.
+   */
+  --color-border-control: color-mix(in srgb, var(--color-border) 50%, var(--color-foreground));
+
+  /* ── Tailwind v4 token bridge ──────────────────────────────────────
+     Stable aliases mirroring the runtime-swapped --color-* vars above.
+     `@theme inline` in main.css maps these to bg-/text-/border- utilities
+     (e.g. `bg-background-secondary`, `text-foreground`, `hover:bg-hover`)
+     so components can use utility classes instead of inline `style={{ }}`.
+     A separate alias layer — rather than a self-referential @theme token —
+     is the pattern Tailwind v4 recommends for runtime-swapped properties. */
+  --mg-primary: var(--color-primary);
+  --mg-secondary: var(--color-secondary);
+  --mg-background: var(--color-background);
+  --mg-background-secondary: var(--color-background-secondary);
+  --mg-background-tertiary: var(--color-background-tertiary);
+  --mg-foreground: var(--color-foreground);
+  --mg-foreground-secondary: var(--color-foreground-secondary);
+  --mg-foreground-tertiary: var(--color-foreground-tertiary);
+  --mg-border: var(--color-border);
+  --mg-border-hover: var(--color-border-hover);
+  --mg-border-focus: var(--color-border-focus);
+  --mg-error: var(--color-error);
+  --mg-warning: var(--color-warning);
+  --mg-success: var(--color-success);
+  --mg-info: var(--color-info);
+  --mg-accent: var(--color-accent);
+  --mg-action: var(--color-action);
+  --mg-action-text: var(--color-action-text);
+  --mg-selection: var(--color-selection);
+  --mg-hover: var(--color-hover);
+  --mg-active: var(--color-active);
+  --mg-disabled: var(--color-disabled);
+
+  /* MongoDB type colors (text) */
+  --color-mongo-type-string: #31aa82;
+  --color-mongo-type-number: #7197d6;
+  --color-mongo-type-boolean: #b082db;
+  --color-mongo-type-objectId: #c08e38;
+  --color-mongo-type-date: #35a4b8;
+  --color-mongo-type-long: #8e90de;
+  --color-mongo-type-int32: #8e90de;
+  --color-mongo-type-double: #8e90de;
+  --color-mongo-type-decimal128: #8e90de;
+  --color-mongo-type-binary: #d777a7;
+  --color-mongo-type-timestamp: #35a4b8;
+  --color-mongo-type-uuid: #a288dd;
+  --color-mongo-type-regexp: #cd8551;
+  --color-mongo-type-object: #cd8551;
+  --color-mongo-type-array: #d97b8a;
+  --color-mongo-type-null: #9197a1;
+  --color-mongo-type-undefined: #9197a1;
+  --color-mongo-type-minKey: #9197a1;
+  --color-mongo-type-maxKey: #9197a1;
+  --color-mongo-type-symbol: #cb77d7;
+  --color-mongo-type-code: #31aa74;
+  --color-mongo-type-dbRef: #d97b7b;
+
+  /* MongoDB type colors (background — 20% opacity) */
+  --color-mongo-type-string-bg: rgba(49, 170, 130, 0.2);
+  --color-mongo-type-number-bg: rgba(113, 151, 214, 0.2);
+  --color-mongo-type-boolean-bg: rgba(176, 130, 219, 0.2);
+  --color-mongo-type-objectId-bg: rgba(192, 142, 56, 0.2);
+  --color-mongo-type-date-bg: rgba(53, 164, 184, 0.2);
+  --color-mongo-type-long-bg: rgba(142, 144, 222, 0.2);
+  --color-mongo-type-int32-bg: rgba(142, 144, 222, 0.2);
+  --color-mongo-type-double-bg: rgba(142, 144, 222, 0.2);
+  --color-mongo-type-decimal128-bg: rgba(142, 144, 222, 0.2);
+  --color-mongo-type-binary-bg: rgba(215, 119, 167, 0.2);
+  --color-mongo-type-timestamp-bg: rgba(53, 164, 184, 0.2);
+  --color-mongo-type-uuid-bg: rgba(162, 136, 221, 0.2);
+  --color-mongo-type-regexp-bg: rgba(205, 133, 81, 0.2);
+  --color-mongo-type-object-bg: rgba(205, 133, 81, 0.2);
+  --color-mongo-type-array-bg: rgba(217, 123, 138, 0.2);
+  --color-mongo-type-null-bg: rgba(145, 151, 161, 0.2);
+  --color-mongo-type-undefined-bg: rgba(145, 151, 161, 0.2);
+  --color-mongo-type-minKey-bg: rgba(145, 151, 161, 0.2);
+  --color-mongo-type-maxKey-bg: rgba(145, 151, 161, 0.2);
+  --color-mongo-type-symbol-bg: rgba(203, 119, 215, 0.2);
+  --color-mongo-type-code-bg: rgba(49, 170, 116, 0.2);
+  --color-mongo-type-dbRef-bg: rgba(217, 123, 123, 0.2);
+
+  /* Fonts */
+  --font-family:
+    "IBM Plex Sans Variable", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --font-size-xs: 10px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --text-9px: 9px;
+  --text-10px: 10px;
+  --text-11px: 11px;
+  --text-12px: 12px;
+  --text-13px: 13px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* Older variable names. Nothing in the renderer reads them. */
+  --bg-primary: var(--color-background);
+  --text-primary: var(--color-foreground);
+}
+
+/*
+ * IN `@layer base`, and that is the whole point of the wrapper.
+ *
+ * This file is imported AFTER `tailwindcss` and WITHOUT a layer, and an unlayered declaration
+ * beats every layered one in the cascade whatever its specificity, so unwrapped this universal
+ * reset would outrank `@layer utilities` and pin `font-weight` to 400 on every element in the app:
+ * every `font-medium` / `font-semibold` / `font-bold` would be dead, silently, with the class in
+ * the DOM and the utility in the stylesheet.
+ *
+ * `@layer base` puts the reset where a reset belongs — after `theme`, before `components` and
+ * `utilities` — so it still normalises anything nobody styled, and anything that IS styled wins.
+ * Do not unwrap it. If another blanket reset is added to this file, wrap that too.
+ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    font-weight: normal;
+  }
+}
+
+/* Prevent native text selection on UI chrome */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Allow selection inside actual content areas */
+input,
+textarea,
+[contenteditable="true"],
+pre,
+code,
+.monaco-editor,
+.select-all,
+.markdown-preview {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Custom focus ring — only on keyboard navigation, themed to match the UI */
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  /* `--color-border-focus` is the token for this, so tuning it in the theme editor moves the
+     ring. */
+  outline: 1.5px solid color-mix(in srgb, var(--color-border-focus) 60%, transparent);
+  outline-offset: -1.5px;
+  /*
+   * NO `border-radius: inherit` here. An `outline` already follows the element's rounding; the
+   * inherit would overwrite the focused element's OWN radius with its parent's, and since this
+   * rule is unlayered it would beat every `rounded-md` in the app, so a rounded control would go
+   * square-cornered for as long as it holds keyboard focus.
+   */
+}
+
+/* Inputs already show a border highlight — skip the ring */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* A control that draws its OWN focus indicator opts out of the shared ring here.
+   This attribute exists because a class CANNOT do it: `outline-none` is `@layer utilities` and
+   the rule above is unlayered, so the ring wins whatever the specificity
+   (`.wiki/pitfalls/unlayered-css-beats-every-tailwind-utility.md`), and a bare `outline-none`
+   leaves TWO indicators: the shared ring plus the control's own ring, fill or highlight.
+
+   Only put it on an element that visibly marks its own focus. The three splitters go
+   `focus-visible:bg-primary`, the aggregation toolbar button and the disclosure summary carry
+   `focus-visible:ring-1`, and a date segment takes a `bg-primary` fill. The table wrapper is the
+   one entry with no indicator of its own, for the same reason as the tree below: it hosts a
+   composite widget whose ACTIVE CELL is the indicator, and a ring around the wrapper is a second
+   rectangle drawn around the whole table.
+
+   Two sites deliberately do NOT have it. `keyCaptureField` is `tabIndex={-1}` and its border is
+   permanent rather than a focus state, so the ring is the only focus signal it would have; and a
+   tree with no cursor keeps the ring as its fallback, which is why the rule below is keyed on
+   `aria-activedescendant` rather than on the attribute here. */
+[data-own-focus-ring]:focus-visible {
+  outline: none;
+}
+
+/* A composite widget that points at its own active row — the row's cursor IS the focus indicator,
+   so the container ring is a SECOND one drawn around the whole widget. In the sidebar that is a
+   1.5px rectangle around every connection at once, top to bottom.
+   Keyed on `aria-activedescendant` rather than on `[role="tree"]` alone: a tree with no cursor has
+   nothing else to look at, so it keeps the ring as its fallback.
+
+   This carve-out cannot live on the component. The rule above is UNLAYERED, so it outranks the
+   container's own `outline-none` — a `@layer utilities` class — whatever the specificity. See
+   `.wiki/pitfalls/unlayered-css-beats-every-tailwind-utility.md`; that is also why the rule above
+   is not simply wrapped in `@layer base` like the reset is, since the renderer's bare
+   `outline-none`s would come alive at once and strip the ring off everything carrying one.
+
+   The two log lists have one tab stop, a cursor on the selected row, and that row draws the ring.
+   AI Activity is a `listbox`, and Operation Logs a `tree`. */
+[role="tree"][aria-activedescendant]:focus-visible,
+[role="listbox"][aria-activedescendant]:focus-visible {
+  outline: none;
+}
+
+/* A dialog takes the focus itself when nothing inside claims it (`modalSystem.tsx`,
+   `tabIndex={-1}`), so Escape and the next Tab start inside it. That focus is a place to start,
+   not a control: a modal opened from the keyboard drew the ring around the whole dialog, a second
+   edge beside its border. The first Tab moves the focus to a control, which shows the ring. */
+[role="dialog"][tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* Monaco: inherit color-scheme from root so mouse cursor matches theme (dark/light) */
+.monaco-editor {
+  color-scheme: inherit;
+}
+
+/* Monaco handles its own focus */
+.monaco-editor *:focus-visible {
+  outline: none;
+}
+
+/*
+ * The band under the SQL statement Run takes (`editor/sql/sqlStatementMarks.ts`): the
+ * theme's primary colour, faint over the editor's background in a light and a dark theme, with no
+ * border, so it reads as a mark and not as a selection.
+ */
+.monaco-editor .sql-run-band {
+  background-color: color-mix(in srgb, var(--color-primary) 9%, transparent);
+}
+
+/*
+ * The Run button in the SQL editor's left margin: a play triangle in the theme's
+ * primary colour, drawn by a mask so the theme colours it.
+ */
+.monaco-editor .sql-run-glyph {
+  cursor: pointer;
+  background-color: var(--color-primary);
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E")
+    center / 14px 14px no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E")
+    center / 14px 14px no-repeat;
+  opacity: 0.75;
+}
+
+.monaco-editor .sql-run-glyph:hover {
+  opacity: 1;
+}
+
+/*
+ * IN `@layer base`, for the reason the reset above spells out.
+ *
+ * Unlayered, this would outrank `@layer utilities` whatever the specificity, so Tailwind's
+ * `list-disc` would be dead everywhere, as on the import modals' `<ul class="list-disc
+ * list-inside">`. Layered, the reset still normalises every `<ul>` nobody styled, and a list that
+ * ASKS for markers gets them.
+ */
+@layer base {
+  ul {
+    list-style: none;
+  }
+}
+
+html {
+  height: 100vh;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100%;
+  height: 100%;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

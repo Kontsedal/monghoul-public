@@ -1,0 +1,41 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_6",
+      "Description": "(Project names + Projection)",
+      "Plans": [
+        {
+          "Node Type": "Expression",
+          "Node Id": "Expression_7",
+          "Description": "(WHERE + Change column names to column identifiers)",
+          "Plans": [
+            {
+              "Node Type": "ReadFromMergeTree",
+              "Node Id": "ReadFromMergeTree_0",
+              "Description": "fixture.t",
+              "Indexes": [
+                {
+                  "Type": "Statistics",
+                  "Keys": ["v"],
+                  "Initial Parts": 4,
+                  "Selected Parts": 1,
+                  "Initial Granules": 392,
+                  "Selected Granules": 98
+                },
+                {
+                  "Type": "PrimaryKey",
+                  "Condition": "true",
+                  "Initial Parts": 1,
+                  "Selected Parts": 1,
+                  "Initial Granules": 98,
+                  "Selected Granules": 98
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,95 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.frOrders",
+    "parsedQuery": {
+      "status": {
+        "$eq": "x"
+      }
+    },
+    "collation": {
+      "locale": "fr",
+      "caseLevel": false,
+      "caseFirst": "off",
+      "strength": 3,
+      "numericOrdering": false,
+      "alternate": "non-ignorable",
+      "maxVariable": "punct",
+      "normalization": false,
+      "backwards": false,
+      "version": "57.1"
+    },
+    "indexFilterSet": false,
+    "queryHash": "D2106F35",
+    "planCacheShapeHash": "D2106F35",
+    "planCacheKey": "8BF1FB02",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "FETCH",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+          "status": 1
+        },
+        "indexName": "status_1",
+        "collation": {
+          "locale": "fr",
+          "caseLevel": false,
+          "caseFirst": "off",
+          "strength": 3,
+          "numericOrdering": false,
+          "alternate": "non-ignorable",
+          "maxVariable": "punct",
+          "normalization": false,
+          "backwards": false,
+          "version": "57.1"
+        },
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "status": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "status": ["[CollationKey(0x5701050105), CollationKey(0x5701050105)]"]
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "queryShapeHash": "A8EF28EEA1C11BBA35922FCDB617251221D860F95A7F1659215161F5B68BD709",
+  "command": {
+    "find": "frOrders",
+    "filter": {
+      "status": "x"
+    },
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "40ddfcab0ab6",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

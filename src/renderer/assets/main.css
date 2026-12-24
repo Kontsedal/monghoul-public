@@ -1,0 +1,1541 @@
+@import "tailwindcss";
+@import "./base.css";
+@import "react-day-picker/style.css";
+/* The tests beside the renderer code are not part of the app, so their class names add no CSS. */
+@source not "../**/__tests__/**";
+
+/* Bridge the runtime theme tokens to Tailwind v4 color utilities — enables
+   `bg-background-secondary`, `text-foreground`, `border-border`, `hover:bg-hover`,
+   `focus:border-border-focus`, etc. instead of hand-written inline styles.
+   `inline` makes each utility resolve through `var(--mg-*)` → `var(--color-*)`,
+   so runtime theme swaps (which set `--color-*` on <html>) still apply.
+   ORDER MATTERS: base.css is imported AFTER `tailwindcss`, so its literal
+   `--color-*` values win the :root cascade over the token references Tailwind
+   emits here — keep that import order to avoid a self-referential var cycle. */
+@theme inline {
+  --color-primary: var(--mg-primary);
+  --color-secondary: var(--mg-secondary);
+  --color-background: var(--mg-background);
+  --color-background-secondary: var(--mg-background-secondary);
+  --color-background-tertiary: var(--mg-background-tertiary);
+  --color-foreground: var(--mg-foreground);
+  --color-foreground-secondary: var(--mg-foreground-secondary);
+  --color-foreground-tertiary: var(--mg-foreground-tertiary);
+  --color-border: var(--mg-border);
+  --color-border-hover: var(--mg-border-hover);
+  --color-border-focus: var(--mg-border-focus);
+  --color-error: var(--mg-error);
+  --color-warning: var(--mg-warning);
+  --color-success: var(--mg-success);
+  --color-info: var(--mg-info);
+  --color-accent: var(--mg-accent);
+  --color-action: var(--mg-action);
+  --color-action-text: var(--mg-action-text);
+  --color-selection: var(--mg-selection);
+  --color-hover: var(--mg-hover);
+  --color-active: var(--mg-active);
+  --color-disabled: var(--mg-disabled);
+}
+
+/* The modal floor: the dialog width below which a modal's form rows stack and every
+   input takes the full width. `Modal` names its dialog the `modal` container, so a form
+   primitive asks `@max-modal-floor/modal:` and the rule holds in every modal at once. 24rem is
+   below the `sm` dialog's 448px, so a modal at its own width never reaches it. */
+@theme {
+  --container-modal-floor: 24rem;
+}
+
+/* Scalable in-between font sizes (theme-aware) */
+@utility text-9 {
+  font-size: var(--text-9px);
+}
+@utility text-10 {
+  font-size: var(--text-10px);
+}
+@utility text-11 {
+  font-size: var(--text-11px);
+}
+@utility text-12 {
+  font-size: var(--text-12px);
+}
+@utility text-13 {
+  font-size: var(--text-13px);
+}
+
+/*
+ * The stacking order of every surface that leaves its own box.
+ *
+ * ## Why this is written down
+ *
+ * Hand-picked numbers encode an order nobody has written, so placing a new surface means grepping
+ * for the largest one and adding a nine, and the order breaks: a toast over the TipBar's dismiss
+ * control, a portalled dropdown painted UNDER the popover that owns it.
+ *
+ * ## The rule
+ *
+ * A surface that is `position: fixed` or portalled to `document.body` takes a name from this
+ * list. Nothing else does: a `z-10` on a sticky table header or a `z-30` on an autocomplete
+ * inside its own positioned parent is LOCAL to that parent's stacking context, it competes with
+ * nothing outside it, and giving it a global name would be a lie about its reach.
+ *
+ * ## The order, lowest first
+ *
+ * The steps are 10 apart on purpose. `dropdownZIndexFor` in `primitives/form/select/index.tsx`
+ * derives a value as "one above the highest ancestor", so a derived child has to land inside its
+ * parent's band instead of on top of the next one.
+ */
+:root {
+  /*
+   * The window-fullscreen result, which covers the workspace. It sits under every surface a user
+   * opens from it: a dialog such as Review Changes, the palette, a popover, a toast, a menu.
+   */
+  --z-fullscreen: 1990;
+  /* A dialog and its backdrop. The MCP approval drawer and the sidebar are in flow below it. */
+  --z-modal: 2000;
+  /* The second modal layer, and the approval chip that is allowed over a dialog. */
+  --z-modal-top: 2010;
+  --z-command-palette: 2020;
+  /* The TipBar, bottom centre. Under the toast, which shares that spot. */
+  --z-tip: 2030;
+  /* A hover card, a colour picker, a date helper: a panel attached to what opened it. */
+  --z-popover: 2040;
+  /* A drag scrim over the whole window while a column or a row is resized. */
+  --z-overlay: 2050;
+  --z-toast: 2060;
+  /* `Menu` and its submenu set these from an inline style, so neither has a utility class. */
+  --z-menu: 2070;
+  /* One above its parent menu, which is the only relationship a submenu has. */
+  --z-submenu: 2080;
+  /* The fullscreen boot loader. Nothing else is on screen when it draws. */
+  --z-loader: 2090;
+  /* A listbox attached to an input: a Select, an autocomplete, an export panel. */
+  --z-dropdown: 2100;
+  /* An InfoTip. The topmost thing there is, because it explains whatever is under it. */
+  --z-tooltip: 2110;
+}
+
+@utility z-fullscreen {
+  z-index: var(--z-fullscreen);
+}
+@utility z-modal {
+  z-index: var(--z-modal);
+}
+@utility z-modal-top {
+  z-index: var(--z-modal-top);
+}
+@utility z-tip {
+  z-index: var(--z-tip);
+}
+@utility z-popover {
+  z-index: var(--z-popover);
+}
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+@utility z-dropdown {
+  z-index: var(--z-dropdown);
+}
+@utility z-tooltip {
+  z-index: var(--z-tooltip);
+}
+
+/* Smooth theme transitions */
+:root {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+/* Global custom scrollbar (native webkit — used by result views, modals, etc.) */
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 100px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-border-hover);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-foreground-tertiary);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* All buttons get pointer cursor */
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* macOS traffic light / titlebar drag region */
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Toast animations. Toasts sit at the BOTTOM CENTRE, so they rise off the bottom edge rather
+   than sliding in from the right — a slide sideways from the middle of the screen starts nowhere
+   and reads as a jitter rather than as an arrival. The MCP cards below keep the horizontal
+   version, because they still enter from the right edge. */
+/* A slide and a fade, with no scale.
+   A scale makes every toast pop as it arrives, a consumer-notification gesture and the loudest
+   thing about a message that is usually routine. Distance alone reads as arrival. */
+/*
+ * A DOCKED DRAWER'S WIDTH, in one place, because two components draw this shell.
+ *
+ * Its own width, capped at a third of the window. The cap is the half that matters: the app
+ * column is `flex: 1` with `overflow: hidden`, which makes its own minimum zero, so without a cap
+ * the column gives way first: at a 320px viewport the drawer would take all 320px.
+ *
+ * A FULL-WIDTH DRAWER BELOW 640px IS WORSE. It takes the app column to zero, and the column is
+ * still in the layout, so every region inside it reports as broken. Covering the window properly
+ * means not rendering the column at all, which is a behaviour change rather than a width rule.
+ *
+ * So the cap holds at every size. Every drawer scene is clean from 640px up; below that a 105px
+ * drawer cannot hold a colour row, an approval card or a settings switch, and each of those is
+ * its own content problem rather than a problem with the width.
+ *
+ * `--drawer-width` is set per drawer, so a drawer can carry its own default.
+ */
+.app-drawer {
+  width: min(var(--drawer-width, 380px), 33vw);
+  flex-shrink: 0;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.toast-enter {
+  animation: toast-enter 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/*
+ * 200ms, and `TOAST_EXIT_MS` in `components/toast/index.tsx` is the same number: a JS wait longer
+ * than this leaves a toast fully transparent and still occupying its row, and the stack below
+ * holds station through the gap. `toastExitTiming.client.test.ts` reads both.
+ */
+.toast-exit {
+  animation: toast-exit 0.2s ease-in forwards;
+}
+
+/*
+ * The stack reflows instead of snapping.
+ *
+ * Without it every toast below a removed one jumps into the space the instant its exit finishes,
+ * once per toast as auto-dismiss staggers across a stack. `guides/ui-guide.md` names a snap
+ * transition as a UI smell.
+ *
+ * A 1fr grid row collapsing to 0fr is the only way to animate a box to its own content height
+ * without measuring it in JS. The gap is a margin on the slot rather than the flex container's
+ * `gap`, because a `gap` cannot be animated per item.
+ */
+.toast-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-top 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-slot + .toast-slot {
+  margin-top: 10px;
+}
+
+.toast-slot__clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.toast-slot--leaving {
+  grid-template-rows: 0fr;
+  margin-top: 0;
+}
+
+.toast-close-btn {
+  opacity: 0.55;
+  transition:
+    opacity 0.15s,
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.toast-close-btn:focus-visible,
+.toast-item:hover .toast-close-btn {
+  opacity: 1;
+}
+
+/* The type badge (`TypeBadge`): the Tree view's and the Redis key list's. Global, so a key row
+   has its badge before any Tree view opens. */
+.tree-type-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: var(--text-9px);
+  font-weight: 500;
+  border-radius: 3px;
+  border: none;
+  /* The type's colour on the row's own ground, at full strength. A 10% wash of that colour under
+     it and an opacity of 0.85 brought the label to 3.37:1 in Monghoul Light and under 4.5:1 for
+     19-24 of the types in four themes; the plain colour is held to 4.5:1 by the contrast test. */
+  color: var(--badge-color);
+  line-height: 1.4;
+}
+/* Tighter box, same type. A transform: scale(0.9) would render the badge's text at an effective
+   8.1px, under the 9px floor that is the app's smallest step, and rasterised through a transform
+   rather than laid out, so it would look soft beside the untransformed badge in the regular
+   tree. */
+.tree-type-badge--compact {
+  padding: 0 4px;
+}
+/* The tree's type column. Its hidden sizers and its content share one grid cell, so the cell is
+   as wide as the widest type name in any font and size, and every row's cell matches. A sizer
+   gives width only: no height, so it sits on no other box. */
+.tree-type-col {
+  display: grid;
+  flex-shrink: 0;
+  align-items: center;
+  justify-items: end;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.tree-type-col > * {
+  grid-area: 1 / 1;
+}
+.tree-type-col__sizer {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+/* MCP approval cards */
+
+/* Same curve and distance as the toast above, along the card's own axis: a card enters from the
+   right edge and so slides on X, where the toast rises off the bottom edge and slides on Y. Two
+   easings would read as two different apps; two directions read as two different edges, which is
+   what they are. Cards stack top-right, toasts bottom-centre.
+   There is no exit half: a card leaves when its decision lands or its row drops out of the
+   queue, both of which are unmounts nobody schedules — animating them would mean a view
+   holding exit state, which views here do not. */
+@keyframes mcp-card-enter {
+  from {
+    opacity: 0;
+    transform: translateX(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.mcp-card-enter {
+  animation: mcp-card-enter 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* A card arrives unbidden, which is the motion someone with a vestibular sensitivity turned this
+   setting on for. Overriding the CLASS rather than redefining the keyframes, as the two other
+   custom animations in this file do: the card still appears — it is a new element and cannot be
+   missed — it just does not slide or scale on its way in. */
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter,
+  .toast-exit {
+    animation: none;
+  }
+
+  .toast-exit {
+    opacity: 0;
+  }
+
+  .toast-slot {
+    transition: none;
+  }
+
+  .mcp-card-enter {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* SimpleBar scrollbar styling */
+
+/* Thumb — !important needed to override simplebar.min.css defaults (black @ 50% opacity) */
+.simplebar-scrollbar::before {
+  background-color: var(--color-border);
+  border-radius: 100px;
+  opacity: 0;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.3s ease;
+}
+
+.simplebar-scrollbar.simplebar-visible::before {
+  opacity: 1;
+}
+
+.simplebar-scrollbar:hover::before {
+  background-color: var(--color-border-hover);
+}
+
+/* Active (dragging) */
+.simplebar-scrollbar.simplebar-dragging::before {
+  background-color: var(--color-foreground-tertiary);
+}
+
+/* Track */
+.simplebar-track {
+  background-color: transparent;
+  border-radius: 100px;
+  transition: background-color 0.2s ease;
+}
+
+.simplebar-track:hover {
+  background-color: color-mix(in srgb, var(--color-foreground-tertiary) 8%, transparent);
+}
+
+.simplebar-track.simplebar-vertical {
+  width: 7px;
+  right: 2px;
+}
+
+/* Expand track on hover for easier grabbing */
+.simplebar-track.simplebar-vertical:hover {
+  width: 10px;
+}
+
+.simplebar-track.simplebar-horizontal {
+  height: 7px;
+  bottom: 2px;
+}
+
+.simplebar-track.simplebar-horizontal:hover {
+  height: 10px;
+}
+
+/* Hide scrollbar for tabs. The `.scroll-fade` cue below is what replaces it: with the track
+   hidden AND no fade, a strip scrolled off the edge is indistinguishable from a shorter strip. */
+.tabs-scrollbar .simplebar-track {
+  display: none;
+}
+
+.tabs-scrollbar .simplebar-scrollbar {
+  display: none;
+}
+
+/*
+ * Overflow cue: the content fades out at an edge that still has content past it.
+ *
+ * A MASK rather than a gradient overlay, deliberately. An overlay has to be painted in the
+ * scroller's own background colour to read as a fade, and the two places this is used do not have
+ * one to name: the tab strip is `--color-background-secondary` normally and
+ * `color-mix(--color-primary 6%, --color-background-secondary)` when its panel is the active one
+ * in a split, and the funnel sits on whatever section holds it. A mask fades the content itself to
+ * transparent, so it is correct against every theme and both of those states without knowing
+ * either. It also cannot be mistaken for a border, which an opaque 1px-ish edge can.
+ *
+ * Driven by `data-overflow` from `hooks/useScrollEdges.ts`. `none` is the default and paints
+ * nothing, so an element that fits is untouched — no mask, no compositing layer.
+ */
+.scroll-fade {
+  --scroll-fade-size: 24px;
+}
+
+.scroll-fade[data-overflow="start"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--scroll-fade-size));
+  mask-image: linear-gradient(to right, transparent, black var(--scroll-fade-size));
+}
+
+.scroll-fade[data-overflow="end"] {
+  -webkit-mask-image: linear-gradient(to left, transparent, black var(--scroll-fade-size));
+  mask-image: linear-gradient(to left, transparent, black var(--scroll-fade-size));
+}
+
+.scroll-fade[data-overflow="both"] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--scroll-fade-size),
+    black calc(100% - var(--scroll-fade-size)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--scroll-fade-size),
+    black calc(100% - var(--scroll-fade-size)),
+    transparent
+  );
+}
+
+/* Sticky header shadow — gradient at bottom edge, controlled by --sticky-shadow-opacity */
+.tree-sticky-db::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 4px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.06), transparent);
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--sticky-shadow-opacity, 0);
+  transition: opacity 0.15s ease;
+}
+
+/* Empty state entrance animation */
+@keyframes empty-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-empty-state-in {
+  animation: empty-state-in 0.3s ease-out forwards;
+}
+
+/* A one-shot entrance, with a reduced-motion answer: the empty state still appears at full
+   opacity. Only the rise and the fade stop, as in the toast block above. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-empty-state-in {
+    animation: none;
+  }
+}
+
+/* Context menu animations */
+@keyframes context-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes context-menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+}
+
+/* Tip bar animation */
+@keyframes tip-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tip-bar-in {
+  animation: tip-bar-in 200ms ease-out;
+}
+
+.animate-context-menu-in {
+  animation: context-menu-in 0.12s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* The same entrance for a popover, with no fill: a popover placed above its anchor sets its own
+   `transform`, and a filled last frame would hold `translateY(0)` over it. */
+.animate-popover-in {
+  animation: context-menu-in 100ms ease-out;
+}
+
+.context-menu {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.15),
+    0 4px 8px -2px rgba(0, 0, 0, 0.2),
+    0 12px 24px -4px rgba(0, 0, 0, 0.28),
+    0 0 32px -8px rgba(0, 0, 0, 0.18);
+}
+
+/* Improved menu item transitions */
+[role="menuitem"] {
+  transition-property: background-color, color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Menu item focus styles */
+[role="menuitem"]:focus-visible {
+  outline: none;
+}
+
+[role="menuitem"]:focus-visible + * {
+  outline: none;
+}
+
+/* Menu separator improvements */
+[role="separator"] {
+  transition: opacity 150ms ease-out;
+}
+
+/* Markdown preview styles */
+/* Footer status bar button styles */
+.footer-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition:
+    background-color 150ms,
+    color 150ms;
+  background-color: transparent;
+  color: var(--color-foreground-secondary);
+}
+
+.footer-btn:hover {
+  background-color: var(--color-hover);
+  color: var(--color-foreground);
+}
+
+/* `--color-active` is the pressed sibling of `--color-hover` — a shade DARKER than the
+   background, where hover is lighter. The toggle-on states that look like they should use it
+   are semantic, not surfaces, and use `--color-accent`. */
+.footer-btn:active {
+  background-color: var(--color-active);
+}
+
+/* "The MCP server is enabled" is a state, not a success, and green would claim an outcome that
+   never happened. `--color-accent` is the brand highlight and carries no verdict. */
+.footer-btn--active {
+  color: var(--color-accent);
+}
+
+.footer-btn--active:hover {
+  color: var(--color-accent);
+}
+
+/* Task popover animation */
+@keyframes popover-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-popover-up {
+  animation: popover-up 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Operation row hover in the footer's operations popover */
+.operation-row {
+  transition: background-color 120ms;
+}
+
+.operation-row:hover {
+  background-color: var(--color-hover);
+}
+
+/* Small square icon button (popover header close, row cancel) */
+.operation-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  color: var(--color-foreground-tertiary);
+  transition:
+    opacity 120ms,
+    background-color 120ms,
+    color 120ms;
+}
+
+.operation-icon-btn:hover {
+  background-color: var(--color-hover);
+  color: var(--color-foreground);
+}
+
+/* The cancel affordance stays out of the way until the row is hovered — but a keyboard
+   user never hovers, so focus reveals it too. */
+.operation-cancel-btn {
+  opacity: 0;
+}
+
+.operation-cancel-btn:focus-visible,
+.operation-row:hover .operation-cancel-btn {
+  opacity: 1;
+}
+
+/* Per-row progress rule: 2px, always present, so a row keeps its height when it settles */
+.operation-track {
+  width: 100%;
+  height: 2px;
+  margin-top: 6px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--color-border);
+}
+
+.operation-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 300ms ease-out;
+}
+
+/* Indeterminate work has no percentage to fill, so the fill sweeps instead */
+.operation-fill--sweep {
+  width: 35%;
+  transition: none;
+  animation: operation-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes operation-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operation-fill--sweep {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+/* Tab strip signal channels.
+   The strip encodes four things, and each one gets geometry it never shares:
+   connection identity is the dot, selection is the BOTTOM 2px, execution is
+   the TOP 2px, and dirty state does not exist (query buffers autosave, so
+   there is no save verb to be dirty against). A dot that pulsed for execution
+   would hide the colour coding on precisely the tab you are watching run. */
+
+/* The connection mark.
+   ONE mark for "which connection is this", wherever it appears: the tab strip, the tab drag
+   preview, the query toolbar's connection dropdown (trigger and option rows), a detached window's
+   titlebar, the AI activity trail and the log viewer, so the same fact never looks like two
+   different facts on one screen.
+
+   8px, the more legible size next to 11-12px text.
+
+   NO ring, and that is the considered choice rather than the lazy one. A ring in the dot's OWN
+   hue at 40% feathers the edge into a glow, and a neutral one at half strength reads as blur at
+   this size: a 1px translucent spread around an 8px circle is too much of the mark's own area.
+   What a ring would buy is the case where a color matches the surface behind it, and
+   `colorPicker`'s twelve presets are all saturated enough to be visible on every theme; only a
+   custom hex can land that close, and a tab still has its title. A flat, fully opaque disc is the
+   sharpest thing this can be, so that is what it is. */
+.connection-dot {
+  /* Every current call site renders this as a flex item, which would blockify it anyway — stated
+     explicitly so the class does not silently collapse to a zero-size inline box the first time
+     someone drops it somewhere that is not a flex row. */
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+/* Execution rides the tab's TOP edge, which is the whole reason it can be a
+   moving line at all: the bottom 2px belongs to the selection underline, and
+   the two would otherwise fight over the same pixels. Motion along a silhouette
+   is what makes this readable on an INACTIVE tab — the case that actually needs
+   the signal, since you run a query and then switch away. */
+.tab-exec-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  animation: tab-exec-in 200ms ease-out 150ms forwards;
+}
+
+/* The 150ms delay above is anti-flicker, not polish: a query that returns in
+   80ms would otherwise strobe one tab of the strip for a single sweep cycle. */
+@keyframes tab-exec-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reuses `operation-sweep` above rather than authoring a second set of
+   keyframes for the same semantic. `--color-primary`, never the connection
+   color: this is chrome saying "busy", not identity. */
+/* `display: block` is load-bearing, not tidiness. This renders on a <span>, and `width`/`height`
+   do not apply to an inline box: the sweep would lay out at zero size and be invisible on screen
+   while every test that only asks "is the element in the document" still passes. The connection
+   dot next door gets away with a bare <span> because it is a flex item, and flex items are
+   blockified; this one's parent is the plain 2px track, so nothing blockifies it. */
+.tab-exec-fill {
+  display: block;
+  height: 100%;
+  width: 35%;
+  background-color: var(--color-primary);
+  animation: operation-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-exec-track {
+    animation: none;
+    opacity: 1;
+  }
+
+  .tab-exec-fill {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+/* Footer progress bar animation */
+@keyframes progress-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.progress-bar-indeterminate {
+  animation: progress-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-indeterminate {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* IntelliSense badge spinner */
+@keyframes intellisense-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.intellisense-spinner {
+  animation: intellisense-spin 0.8s linear infinite;
+}
+
+/* The loops and the small entrances that had no answer of their own. A spinner stops as a still
+   ring with its gap, so it still reads as loading. A pulse stops at full opacity. A menu, a
+   popover and the tip bar appear in place. Tailwind's `animate-spin` and `animate-pulse` are named
+   here, so a new spinner is covered without a class of its own. `reducedMotion.client.test.ts` holds
+   every animation the renderer names to an answer. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .intellisense-spinner,
+  .animate-pulse,
+  .animate-context-menu-in,
+  .animate-popover-in,
+  .animate-popover-up,
+  .tip-bar-in {
+    animation: none;
+  }
+}
+
+/* Markdown preview styles */
+.markdown-preview {
+  color: var(--color-foreground-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+.markdown-preview > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-preview > *:last-child {
+  margin-bottom: 0;
+}
+
+/* Headings */
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+  color: var(--color-foreground);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.25em;
+  margin-bottom: 0.5em;
+}
+
+.markdown-preview h1 {
+  font-size: 1.6em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--color-border);
+  letter-spacing: -0.01em;
+}
+
+.markdown-preview h2 {
+  font-size: 1.3em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--color-border);
+  letter-spacing: -0.01em;
+}
+
+.markdown-preview h3 {
+  font-size: 1.1em;
+}
+
+.markdown-preview h4 {
+  font-size: 1em;
+}
+
+.markdown-preview h5 {
+  font-size: 0.9em;
+  color: var(--color-foreground-secondary);
+}
+
+.markdown-preview h6 {
+  font-size: 0.85em;
+  color: var(--color-foreground-tertiary);
+}
+
+/* Paragraphs */
+.markdown-preview p {
+  margin: 0.6em 0;
+}
+
+/* Links */
+.markdown-preview a {
+  color: var(--color-primary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms;
+}
+
+.markdown-preview a:hover {
+  border-bottom-color: var(--color-primary);
+}
+
+/* Bold / Strong */
+.markdown-preview strong {
+  color: var(--color-foreground);
+  font-weight: 600;
+}
+
+/* Inline code */
+.markdown-preview code {
+  color: var(--color-primary);
+  background: var(--color-background-tertiary);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  font-size: 0.875em;
+  font-family: "SF Mono", "Fira Code", "JetBrains Mono", "Cascadia Code", monospace;
+  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+/* Code blocks */
+.markdown-preview pre {
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.75em 1em;
+  overflow-x: auto;
+  margin: 0.85em 0;
+}
+
+.markdown-preview pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  color: var(--color-foreground-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Blockquotes */
+.markdown-preview blockquote {
+  border-left: 3px solid var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-background));
+  padding: 0.5em 1em;
+  margin: 0.75em 0;
+  border-radius: 0 4px 4px 0;
+  color: var(--color-foreground-secondary);
+}
+
+.markdown-preview blockquote p {
+  margin: 0.35em 0;
+}
+
+.markdown-preview blockquote blockquote {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+/* Lists */
+.markdown-preview ul,
+.markdown-preview ol {
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.markdown-preview ul {
+  list-style-type: disc;
+}
+
+.markdown-preview ol {
+  list-style-type: decimal;
+}
+
+.markdown-preview li {
+  margin: 0.2em 0;
+}
+
+.markdown-preview li > p {
+  margin: 0.2em 0;
+}
+
+.markdown-preview li > ul,
+.markdown-preview li > ol {
+  margin: 0.25em 0;
+}
+
+/* Task lists (GFM) */
+.markdown-preview .contains-task-list {
+  list-style: none;
+  padding-left: 0.25em;
+}
+
+.markdown-preview .task-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.markdown-preview .markdown-checkbox {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-background-secondary);
+  flex-shrink: 0;
+  margin-top: 0.25em;
+  cursor: default;
+  position: relative;
+}
+
+.markdown-preview .markdown-checkbox:checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.markdown-preview .markdown-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Horizontal rule */
+.markdown-preview hr {
+  border: none;
+  height: 1px;
+  background: var(--color-border);
+  margin: 1.25em 0;
+}
+
+/* Tables */
+.markdown-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.85em 0;
+  font-size: 0.9em;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.markdown-preview th,
+.markdown-preview td {
+  border: 1px solid var(--color-border);
+  padding: 0.45em 0.75em;
+  text-align: left;
+}
+
+.markdown-preview th {
+  background: var(--color-background-secondary);
+  color: var(--color-foreground);
+  font-weight: 600;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.markdown-preview tbody tr:hover {
+  background: color-mix(in srgb, var(--color-hover) 40%, transparent);
+}
+
+/* Strikethrough */
+.markdown-preview del {
+  color: var(--color-foreground-tertiary);
+  text-decoration: line-through;
+}
+
+/* Images */
+.markdown-preview img {
+  max-width: 100%;
+  height: auto; /* override explicit height attrs (e.g. GitHub <img width height>) so wide images scale proportionally */
+  border-radius: 6px;
+  margin: 0.75em 0;
+  border: 1px solid var(--color-border);
+}
+
+/* Emphasis */
+.markdown-preview em {
+  font-style: italic;
+  color: var(--color-foreground-secondary);
+}
+
+/* Keyboard shortcut */
+.markdown-preview kbd {
+  background: var(--color-background-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+  font-size: 0.85em;
+  font-family: inherit;
+  box-shadow: 0 1px 0 var(--color-border);
+}
+
+/* Footnotes */
+.markdown-preview .footnotes {
+  border-top: 1px solid var(--color-border);
+  margin-top: 2em;
+  padding-top: 1em;
+  font-size: 0.9em;
+  color: var(--color-foreground-tertiary);
+}
+
+/* Syntax highlighting for markdown code blocks (rehype-highlight emits hljs classes).
+   Written against the theme's own tokens rather than importing one of highlight.js's
+   stylesheets, which are one fixed palette: a dark one would render a code block in a light
+   theme as dark grey text on a light surface, and no theme could influence it. The five
+   `resultViewer` json* colours are the same palette the result tree and table use for the same
+   kinds of token, so a code block matches the documents beside it.
+   Each `var()` carries a fallback: a custom theme that declares no `sections` emits none of
+   these variables at all (`theme/resolver.ts`, section colours are only written for sections
+   the theme actually defines). */
+.markdown-preview pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-preview .hljs {
+  color: var(--color-foreground);
+}
+
+.markdown-preview .hljs-comment,
+.markdown-preview .hljs-quote {
+  color: var(--color-foreground-tertiary);
+  font-style: italic;
+}
+
+.markdown-preview .hljs-keyword,
+.markdown-preview .hljs-selector-tag,
+.markdown-preview .hljs-tag,
+.markdown-preview .hljs-name,
+.markdown-preview .hljs-section,
+.markdown-preview .hljs-doctag {
+  color: var(--color-primary);
+}
+
+.markdown-preview .hljs-string,
+.markdown-preview .hljs-regexp,
+.markdown-preview .hljs-char.escape_,
+.markdown-preview .hljs-meta .hljs-string {
+  color: var(--color-section-resultViewer-jsonStringColor, var(--color-foreground));
+}
+
+.markdown-preview .hljs-number,
+.markdown-preview .hljs-symbol,
+.markdown-preview .hljs-bullet {
+  color: var(--color-section-resultViewer-jsonNumberColor, var(--color-foreground));
+}
+
+.markdown-preview .hljs-literal {
+  color: var(--color-section-resultViewer-jsonBooleanColor, var(--color-foreground));
+}
+
+.markdown-preview .hljs-attr,
+.markdown-preview .hljs-attribute,
+.markdown-preview .hljs-property,
+.markdown-preview .hljs-variable,
+.markdown-preview .hljs-template-variable,
+.markdown-preview .hljs-selector-attr,
+.markdown-preview .hljs-selector-pseudo {
+  color: var(--color-section-resultViewer-jsonKeyColor, var(--color-foreground));
+}
+
+.markdown-preview .hljs-built_in,
+.markdown-preview .hljs-type,
+.markdown-preview .hljs-title,
+.markdown-preview .hljs-title.class_,
+.markdown-preview .hljs-title.function_ {
+  color: var(--color-section-resultViewer-jsonBooleanColor, var(--color-foreground));
+}
+
+.markdown-preview .hljs-meta,
+.markdown-preview .hljs-punctuation,
+.markdown-preview .hljs-operator {
+  color: var(--color-foreground-secondary);
+}
+
+.markdown-preview .hljs-addition {
+  color: var(--color-success);
+}
+
+.markdown-preview .hljs-deletion {
+  color: var(--color-error);
+}
+
+.markdown-preview .hljs-emphasis {
+  font-style: italic;
+}
+
+.markdown-preview .hljs-strong {
+  font-weight: 600;
+}
+
+/* DayPicker theme overrides — scoped to .date-helper-calendar */
+.date-helper-calendar .rdp-root {
+  --rdp-accent-color: var(--color-primary);
+  --rdp-accent-background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  --rdp-day-height: 28px;
+  --rdp-day-width: 28px;
+  --rdp-day_button-height: 26px;
+  --rdp-day_button-width: 26px;
+  --rdp-day_button-border-radius: 6px;
+  --rdp-day_button-border: 1px solid transparent;
+  --rdp-selected-border: 1px solid var(--rdp-accent-color);
+  --rdp-nav_button-height: 22px;
+  --rdp-nav_button-width: 22px;
+  --rdp-nav-height: 26px;
+  --rdp-range_middle-background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  --rdp-range_middle-color: var(--color-foreground);
+  --rdp-range_start-color: var(--color-action-text);
+  --rdp-range_end-color: var(--color-action-text);
+  /* The action text stands on the action fill, the pair the contrast gate measures. */
+  --rdp-range_start-date-background-color: var(--color-action);
+  --rdp-range_end-date-background-color: var(--color-action);
+  --rdp-outside-opacity: 0.3;
+  --rdp-weekday-padding: 0.2rem 0;
+  --rdp-months-gap: 0;
+  font-size: 11px;
+  color: var(--color-foreground);
+}
+
+/* react-day-picker v10 hardcodes `font-weight: bold; font-size: large` on .rdp-selected
+   (v9 exposed this as the --rdp-selected-font variable, now removed). Keep selected days
+   visually consistent with the rest of the calendar. */
+.date-helper-calendar .rdp-selected {
+  font-weight: inherit;
+  font-size: inherit;
+}
+
+/* Direct property overrides — backup for CSS variable overrides */
+.date-helper-calendar .rdp-day {
+  width: 28px;
+  height: 28px;
+}
+
+.date-helper-calendar .rdp-day_button {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background-color 100ms,
+    color 100ms;
+}
+
+/* Navigation: spread prev/next to outer edges */
+.date-helper-calendar .rdp-nav {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.date-helper-calendar .rdp-button_previous,
+.date-helper-calendar .rdp-button_next {
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  color: var(--color-foreground-tertiary);
+  border-radius: 6px;
+  transition:
+    background-color 100ms,
+    color 100ms;
+}
+
+.date-helper-calendar .rdp-button_previous:hover,
+.date-helper-calendar .rdp-button_next:hover {
+  color: var(--color-foreground);
+  background-color: var(--color-hover);
+}
+
+.date-helper-calendar .rdp-chevron {
+  fill: currentColor;
+  width: 12px;
+  height: 12px;
+}
+
+/* Two-month layout: side-by-side with divider */
+.date-helper-calendar .rdp-months {
+  gap: 0;
+}
+
+/* Only the second month gets the divider (rdp-nav is the real first-child) */
+.date-helper-calendar .rdp-month + .rdp-month {
+  border-left: 1px solid var(--color-border);
+  padding-left: 10px;
+  margin-left: 10px;
+}
+
+.date-helper-calendar .rdp-month_caption {
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-foreground);
+  height: 26px;
+  padding: 0;
+}
+
+.date-helper-calendar .rdp-weekday {
+  color: var(--color-foreground-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* Range start/end: solid accent circles */
+.date-helper-calendar .rdp-range_start .rdp-day_button,
+.date-helper-calendar .rdp-range_end .rdp-day_button {
+  border-radius: 6px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Range middle: subtle band */
+.date-helper-calendar .rdp-range_middle {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.date-helper-calendar .rdp-range_middle .rdp-day_button {
+  border-radius: 0;
+  border: none;
+  color: var(--color-foreground);
+}
+
+/* Override the default bold+large on .rdp-selected */
+.date-helper-calendar .rdp-selected {
+  font-weight: inherit;
+  font-size: inherit;
+}
+
+/* Single-mode selected day — filled primary */
+.date-helper-calendar .rdp-selected .rdp-day_button {
+  background-color: var(--color-primary);
+  color: var(--color-background);
+  border-radius: 6px;
+  font-weight: 600;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Dropdown month/year selectors — ThemedDayPickerDropdown (app Select) replaces native */
+.date-helper-calendar .rdp-dropdowns {
+  gap: 2px;
+}
+
+/* Custom range highlighting for split from/to calendars */
+.date-helper-calendar .rdp-range-middle-custom .rdp-day_button {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-radius: 0;
+  color: var(--color-foreground);
+}
+
+.date-helper-calendar .rdp-range-endpoint:not(.rdp-selected) .rdp-day_button {
+  background-color: var(--color-action);
+  color: var(--color-action-text);
+  font-weight: 600;
+  border-radius: var(--rdp-day_button-border-radius);
+}
+
+/* The hover of a day inside the range. It stands after the day rules above, which are less
+   specific, and before the rules below, which are more. */
+.date-helper-calendar .rdp-range_middle .rdp-day_button:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+/* Today indicator */
+.date-helper-calendar
+  .rdp-today:not(.rdp-selected):not(.rdp-range_middle):not(.rdp-range-endpoint)
+  .rdp-day_button {
+  color: var(--color-primary);
+  font-weight: 700;
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 40%, transparent);
+  border-radius: 6px;
+}
+
+/* A day's hover. It stands last, because its selector is the most specific of the day rules. */
+.date-helper-calendar
+  .rdp-day:not(.rdp-selected):not(.rdp-outside):not(.rdp-range_middle)
+  .rdp-day_button:hover {
+  background-color: var(--color-hover);
+  color: var(--color-foreground);
+}
+
+/* Query toolbar responsiveness */
+.query-toolbar {
+  container-type: inline-size;
+}
+
+/*
+ * NO CONTAINER QUERIES HERE: what the toolbar shows at a width is computed from the parts in the
+ * row, in `features/mongodbQuery/queryToolbar/queryToolbar.widths.ts`, and two
+ * mechanisms for one decision would disagree. The row is `flex-nowrap` so its three dropdowns
+ * truncate instead of the row growing a second line.
+ *
+ * `.query-toolbar` keeps `container-type: inline-size` above. It costs nothing and the class is
+ * the handle a future query would key off.
+ */
+
+/*
+ * NOTHING IS HIDDEN HERE at a narrow width. `.toolbar-explain-btn` and `.toolbar-builder-toggle`
+ * have no keybinding and no command-palette entry, so hiding them would leave no route to the
+ * capability, and the Builder toggle is the way BACK to the code editor. The toolbar is mounted by
+ * `tabPanel.view.tsx` OUTSIDE `QueryTabView`, so the query tab's own too-narrow summary at 260px
+ * does not replace it either.
+ *
+ * `guides/ui-guide.md` principle 9 is the rule: hiding is not the same as removing access, and
+ * here the user never asked for either — the panel width decided. Both labels are already gone at
+ * 520px, so what survives below 350px is two ~24px icons, which fit beside Run and Stop.
+ */
+
+/* Aggregation builder header responsiveness */
+.builder-header {
+  container-type: inline-size;
+}
+
+@container (max-width: 600px) {
+  .builder-header .builder-label {
+    display: none;
+  }
+}
+
+@container (max-width: 450px) {
+  .builder-header .builder-stats {
+    display: none;
+  }
+}
+
+/* Stage card header responsiveness */
+.stage-header {
+  container-type: inline-size;
+}
+
+@container (max-width: 400px) {
+  .stage-header .stage-description {
+    display: none;
+  }
+}
+
+@container (max-width: 300px) {
+  .stage-header .stage-run-label {
+    display: none;
+  }
+}
+
+/*
+ * The completion row: the field NAME is what you are choosing, so the type gives up more width.
+ *
+ * Measured on the focused row of `Query Tab/Autocomplete Nested Field` at 1600px: at Monaco's
+ * defaults `.right` takes 293px of a 1923px `scrollWidth`, `.left` gets the remaining 127, and
+ * inside it `.monaco-icon-label` is 93px, clipping a 101px `shipping.city`, while the type has
+ * room to print that same name in full, inside `OrdersFilter["shipping.city"]`.
+ *
+ * Monaco already ranks the two: `.right` carries `flex-shrink: 4` against the left's 1, so the
+ * detail is meant to yield first. It cannot, because `max-width: 70%` stops it — the detail's
+ * natural width is 1923px, so it shrinks straight down onto the cap and the cap is what decides
+ * the split. **The cap is the whole lever**, and it is one number rather than a rule of our own.
+ *
+ * 55% leaves the detail 230px and the label 161px at that row width, against 101px of name. The
+ * detail already ellipsises, so what it loses is length and not presence; the type stays
+ * (`showInlineDetails` is not turned off).
+ *
+ * `.right.right` is the same element written twice, which changes nothing about what this matches
+ * and adds one class to its specificity. Monaco's rule has the identical selector, and Monaco
+ * injects its stylesheet at runtime — after this file — so a tie goes to Monaco. Without the
+ * repeat this block is inert.
+ */
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row > .contents > .main > .right.right {
+  max-width: 55%;
+}

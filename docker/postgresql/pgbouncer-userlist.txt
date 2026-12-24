@@ -1,0 +1,4 @@
+"monghoul_admin" "monghoul-fixture-admin"
+"monghoul_reader" "monghoul-fixture-reader"
+"monghoul_writer" "monghoul-fixture-writer"
+"monghoul_pool" "monghoul-fixture-pool"

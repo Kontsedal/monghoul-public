@@ -1,0 +1,196 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.frOrders",
+          "parsedQuery": {
+            "status": {
+              "$eq": "s1"
+            }
+          },
+          "collation": {
+            "locale": "fr",
+            "caseLevel": false,
+            "caseFirst": "off",
+            "strength": 3,
+            "numericOrdering": false,
+            "alternate": "non-ignorable",
+            "maxVariable": "punct",
+            "normalization": false,
+            "backwards": false,
+            "version": "57.1"
+          },
+          "indexFilterSet": false,
+          "queryHash": "D2106F35",
+          "planCacheShapeHash": "D2106F35",
+          "planCacheKey": "8BF1FB02",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "FETCH",
+            "inputStage": {
+              "stage": "IXSCAN",
+              "keyPattern": {
+                "status": 1
+              },
+              "indexName": "status_1",
+              "collation": {
+                "locale": "fr",
+                "caseLevel": false,
+                "caseFirst": "off",
+                "strength": 3,
+                "numericOrdering": false,
+                "alternate": "non-ignorable",
+                "maxVariable": "punct",
+                "normalization": false,
+                "backwards": false,
+                "version": "57.1"
+              },
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "status": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "status": ["[CollationKey(0x4d1401060106), CollationKey(0x4d1401060106)]"]
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 40,
+          "executionTimeMillis": 3,
+          "totalKeysExamined": 40,
+          "totalDocsExamined": 40,
+          "executionStages": {
+            "isCached": false,
+            "stage": "FETCH",
+            "nReturned": 40,
+            "executionTimeMillisEstimate": 0,
+            "works": 41,
+            "advanced": 40,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 2,
+            "isEOF": 1,
+            "docsExamined": 40,
+            "alreadyHasObj": 0,
+            "inputStage": {
+              "stage": "IXSCAN",
+              "nReturned": 40,
+              "executionTimeMillisEstimate": 0,
+              "works": 41,
+              "advanced": 40,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 2,
+              "restoreState": 2,
+              "isEOF": 1,
+              "keyPattern": {
+                "status": 1
+              },
+              "indexName": "status_1",
+              "collation": {
+                "locale": "fr",
+                "caseLevel": false,
+                "caseFirst": "off",
+                "strength": 3,
+                "numericOrdering": false,
+                "alternate": "non-ignorable",
+                "maxVariable": "punct",
+                "normalization": false,
+                "backwards": false,
+                "version": "57.1"
+              },
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "status": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "status": ["[CollationKey(0x4d1401060106), CollationKey(0x4d1401060106)]"]
+              },
+              "keysExamined": 40,
+              "seeks": 1,
+              "dupsTested": 0,
+              "dupsDropped": 0
+            }
+          }
+        }
+      },
+      "nReturned": 40,
+      "executionTimeMillisEstimate": 0
+    },
+    {
+      "$lookup": {
+        "from": "customers",
+        "as": "c",
+        "localField": "customer",
+        "foreignField": "name"
+      },
+      "totalDocsExamined": 12000,
+      "totalKeysExamined": 0,
+      "collectionScans": 40,
+      "indexesUsed": [],
+      "nReturned": 40,
+      "executionTimeMillisEstimate": 3
+    }
+  ],
+  "queryShapeHash": "91E40F8CD47F90732F319F468593C2C0E81DFF253DC18616A2DDAB9F734BF1CD",
+  "serverInfo": {
+    "host": "3d2c00d68809",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "frOrders",
+    "pipeline": [
+      {
+        "$match": {
+          "status": "s1"
+        }
+      },
+      {
+        "$lookup": {
+          "from": "customers",
+          "localField": "customer",
+          "foreignField": "name",
+          "as": "c"
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

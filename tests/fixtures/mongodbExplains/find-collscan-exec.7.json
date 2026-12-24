@@ -1,0 +1,78 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "indexFilterSet": false,
+    "parsedQuery": {
+      "note": {
+        "$eq": "x"
+      }
+    },
+    "queryHash": "24D50007",
+    "planCacheKey": "24D50007",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+      "stage": "COLLSCAN",
+      "filter": {
+        "note": {
+          "$eq": "x"
+        }
+      },
+      "direction": "forward"
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 286,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 2000,
+    "executionStages": {
+      "stage": "COLLSCAN",
+      "filter": {
+        "note": {
+          "$eq": "x"
+        }
+      },
+      "nReturned": 286,
+      "executionTimeMillisEstimate": 0,
+      "works": 2001,
+      "advanced": 286,
+      "needTime": 1714,
+      "needYield": 0,
+      "saveState": 2,
+      "restoreState": 2,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 2000
+    }
+  },
+  "command": {
+    "find": "sales",
+    "filter": {
+      "note": "x"
+    },
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "ok": 1
+}

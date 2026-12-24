@@ -1,0 +1,51 @@
+Query summary:
+  Time:        1.65 ms (planning 900.59 us · execution 748.51 us)
+  Read:        1.03 thousand rows, 8.23 KB (1.37 million rows/s., 11.00 MB/s.)
+  Peak memory: 14.06 KiB
+
+Output: number
+
+Union
+│  I/O: rows 0 → 0
+├──Expression ((Project names + Projection))
+│  │  I/O: rows 10 → 10 · 80 B → 80 B
+│  │    time 880.00 ns (0.1%) · parallelism 0.97/1
+│  └──Filter ((WHERE + Change column names to column identifiers))
+│     │  Filter column: number < 10
+│     │  I/O: rows 1.02 thousand → 10 (0.98%) · 8.19 KB → 80 B
+│     │    time 8.34 us (1.1%) · parallelism 0.99/1
+│     └──ReadFromMergeTree (fixture.t)
+│           Read type: Default
+│           Parts: 1 | Granules: 1
+│           Output: number
+│           Indexes:
+│             Min-Max
+│               Condition: true
+│               Parts: 12/12
+│               Granules: 1952/1952
+│             Partition
+│               Condition: true
+│               Parts: 12/12
+│               Granules: 1952/1952
+│             Statistics
+│               Keys:
+│                 k
+│               Parts: 1/12
+│               Granules: 168/1952
+│             PrimaryKey
+│               Keys:
+│                 k
+│               Condition: (k in (-Inf, 9])
+│               Parts: 1/1
+│               Granules: 1/168
+│               Search Algorithm: binary search
+│             Ranges: 1
+│           I/O: rows 0 → 1.02 thousand · 0 B → 8.19 KB
+│             time 232.71 us (31.1%) · parallelism 1.00/1
+└──Expression ((Conversion before UNION + (Project names + (Projection + Change column names to column identifiers))))
+   │  I/O: rows 5 → 5 · 40 B → 40 B
+   │    time 1.48 us (0.2%) · parallelism 0.97/1
+   └──ReadFromSystemNumbers
+         Output: number
+         I/O: rows 0 → 5 · 0 B → 40 B
+           time 5.59 us (0.7%) · parallelism 0.96/1

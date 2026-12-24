@@ -1,0 +1,3 @@
+user default off
+user monghoul_demo on >monghoul-demo ~* &* +@all
+user demo_reader on >monghoul-demo-reader ~* &* -@all +@read +@connection -@dangerous +info +ping

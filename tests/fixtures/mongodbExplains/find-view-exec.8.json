@@ -1,0 +1,128 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.events",
+    "parsedQuery": {
+      "$and": [
+        {
+          "note": {
+            "$eq": "b"
+          }
+        },
+        {
+          "v": {
+            "$gt": 900
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "192BF887",
+    "planCacheShapeHash": "192BF887",
+    "planCacheKey": "131D264B",
+    "optimizationTimeMillis": 0,
+    "optimizedPipeline": true,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "COLLSCAN",
+      "filter": {
+        "$and": [
+          {
+            "note": {
+              "$eq": "b"
+            }
+          },
+          {
+            "v": {
+              "$gt": 900
+            }
+          }
+        ]
+      },
+      "direction": "forward"
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 3876,
+    "executionTimeMillis": 33,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 150000,
+    "executionStages": {
+      "isCached": false,
+      "stage": "COLLSCAN",
+      "filter": {
+        "$and": [
+          {
+            "note": {
+              "$eq": "b"
+            }
+          },
+          {
+            "v": {
+              "$gt": 900
+            }
+          }
+        ]
+      },
+      "nReturned": 3876,
+      "executionTimeMillisEstimate": 30,
+      "works": 150001,
+      "advanced": 3876,
+      "needTime": 146124,
+      "needYield": 0,
+      "saveState": 1,
+      "restoreState": 1,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 150000
+    }
+  },
+  "queryShapeHash": "F4EDE6AA3F314BE4FF4A36FD030D9C9AA82943F8E3AE73D364B3B9BBB44F4DC1",
+  "command": {
+    "aggregate": "events",
+    "pipeline": [
+      {
+        "$match": {
+          "v": {
+            "$gt": 900
+          }
+        }
+      },
+      {
+        "$match": {
+          "note": "b"
+        }
+      }
+    ],
+    "cursor": {},
+    "collation": {
+      "locale": "simple"
+    },
+    "querySettings": {}
+  },
+  "serverInfo": {
+    "host": "40ddfcab0ab6",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

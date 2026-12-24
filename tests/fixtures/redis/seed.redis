@@ -1,0 +1,32 @@
+SELECT 0
+SET str:plain "hello"
+SET str:counter 9007199254740993
+SET "bin:\x00\xff" "\xff\xfe\x00bytes"
+SET "bad:\xc3\x28" "invalid \xc3\x28 utf8"
+SET "emoji:😀" "😀 value"
+SET "a::b" "double separator"
+SET ":lead" "leading separator"
+SET "trail:" "trailing separator"
+SET "space key" "a value with spaces"
+EVAL "redis.call('SET', KEYS[1], string.rep('x', 1100000)) return 1" 1 str:big
+HSET hash:user name "Ada" email "ada@example.com" visits 42
+EVAL "for i = 1, 100000, 1000 do local a = {} for j = i, i + 999 do a[#a + 1] = 'f' .. j; a[#a + 1] = 'v' .. j end redis.call('HSET', KEYS[1], unpack(a)) end return 1" 1 hash:big
+RPUSH list:small a b c
+EVAL "for i = 1, 100000, 1000 do local a = {} for j = i, i + 999 do a[#a + 1] = 'item' .. j end redis.call('RPUSH', KEYS[1], unpack(a)) end return 1" 1 list:big
+SADD set:tags red green blue
+ZADD zset:scores inf top -inf bottom 12345678901234567 big 0.1 tenth 1.5 one
+XADD stream:events 1-1 kind created order 1
+XADD stream:events 1-2 kind paid order 1
+XADD stream:events 1-3 kind shipped order 1
+XGROUP CREATE stream:events billing 0
+XGROUP CREATE stream:events shipping $
+XREADGROUP GROUP billing worker-1 COUNT 2 STREAMS stream:events >
+PFADD hll:visitors a b c
+GEOADD geo:places 13.361389 38.115556 Palermo
+SETBIT bits:flags 7 1
+SET ttl:session "s1" EX 31536000
+HSET ttl:hash a 1
+EXPIRE ttl:hash 31536000
+SET app:allowed "the scoped user reads this"
+SELECT 1
+EVAL "local p = {'user', 'order', 'cart', 'session', 'product', 'cache', 'queue', 'lock', 'metric', 'event'} for i = 1, 200000 do redis.call('SET', p[(i % 10) + 1] .. ':' .. i, i) end return 1" 0

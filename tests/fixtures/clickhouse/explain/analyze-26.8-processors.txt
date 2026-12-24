@@ -1,0 +1,62 @@
+Query summary:
+  Time:        40.26 ms (planning 1.71 ms · execution 38.55 ms)
+  Read:        2.00 million rows, 13.56 MB (51.88 million rows/s., 351.65 MB/s.)
+  Peak memory: 6.32 MiB
+
+Output: s, count()
+
+Expression (Project names)
+│  I/O: rows 3 → 3 · 57 B → 57 B
+│    time 2.92 us (0.0%) · parallelism 0.97/1
+│      Time per processor (1): min 2.84 us · median 2.84 us · max 2.84 us · sum 2.84 us
+└──Limit (preliminary LIMIT)
+   │  Limit 3
+   │  Offset 0
+   │  I/O: rows 3 → 3 · 57 B → 57 B
+   └──Sorting (Sorting for ORDER BY)
+      │  Sort description: count() DESC
+      │  Limit 3
+      │  I/O: rows 5.00 thousand → 3 (0.06%) · 98.89 KB → 57 B
+      │    Stage (sorting): time 58.30 us (0.2%) · parallelism 1.54/8
+      │      Time per processor (24): min 100.00 ns · median 2.25 us · max 10.64 us · sum 89.78 us
+      │    Stage (merge sorted streams): time 17.59 us (0.0%) · parallelism 1.00/1
+      │      Time per processor (1): min 17.51 us · median 17.51 us · max 17.51 us · sum 17.51 us
+      └──Expression ((Before ORDER BY + Projection))
+         │  I/O: rows 5.00 thousand → 5.00 thousand · 98.89 KB → 98.89 KB
+         │    time 10.77 us (0.0%) · parallelism 1.27/8
+         │      Time per processor (8): min 400.00 ns · median 1.82 us · max 3.69 us · sum 13.71 us
+         └──Aggregating
+            │  Keys: s
+            │  Aggregates: count()
+            │  Skip merging: 0
+            │  Bucket top-K: 3 descending
+            │  I/O: rows 2.00 million → 5.00 thousand (0.25%) · 23.56 MB → 98.89 KB
+            │    Stage (partial aggregation): time 7.43 ms (19.3%) · parallelism 1.39/8
+            │      Time per processor (8): min 750.92 us · median 1.36 ms · max 1.75 ms · sum 10.32 ms
+            │    Stage (final aggregation): time 725.61 us (1.9%) · parallelism 5.56/8
+            │      Time per processor (9): min 49.76 us · median 501.73 us · max 608.10 us · sum 4.04 ms
+            └──Expression ((Before GROUP BY + Change column names to column identifiers))
+               │  I/O: rows 2.00 million → 2.00 million · 23.56 MB → 23.56 MB
+               │    time 56.99 us (0.1%) · parallelism 0.93/8
+               │      Time per processor (8): min 4.12 us · median 6.72 us · max 9.30 us · sum 53.28 us
+               └──ReadFromMergeTree (fixture.t)
+                     Read type: Default
+                     Parts: 12 | Granules: 1952
+                     Output: s
+                     Indexes:
+                       Min-Max
+                         Condition: true
+                         Parts: 12/12
+                         Granules: 1952/1952
+                       Partition
+                         Condition: true
+                         Parts: 12/12
+                         Granules: 1952/1952
+                       PrimaryKey
+                         Condition: true
+                         Parts: 12/12
+                         Granules: 1952/1952
+                       Ranges: 12
+                     I/O: rows 0 → 2.00 million · 0 B → 23.56 MB
+                       time 36.35 ms (94.3%) · parallelism 6.11/8
+                         Time per processor (8): min 21.25 ms · median 27.64 ms · max 35.02 ms · sum 222.23 ms

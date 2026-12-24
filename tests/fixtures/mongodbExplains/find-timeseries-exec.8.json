@@ -1,0 +1,130 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.system.buckets.weather",
+          "parsedQuery": {
+            "control.max.temp": {
+              "$_internalExprGt": 30
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "A0E641B9",
+          "planCacheShapeHash": "A0E641B9",
+          "planCacheKey": "5507ABBD",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "control.max.temp": {
+                "$_internalExprGt": 30
+              }
+            },
+            "direction": "forward"
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 400,
+          "executionTimeMillis": 1,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 500,
+          "executionStages": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "control.max.temp": {
+                "$_internalExprGt": 30
+              }
+            },
+            "nReturned": 400,
+            "executionTimeMillisEstimate": 0,
+            "works": 501,
+            "advanced": 400,
+            "needTime": 100,
+            "needYield": 0,
+            "saveState": 4,
+            "restoreState": 4,
+            "isEOF": 1,
+            "direction": "forward",
+            "docsExamined": 500
+          }
+        }
+      },
+      "nReturned": 400,
+      "executionTimeMillisEstimate": 1
+    },
+    {
+      "$_internalUnpackBucket": {
+        "exclude": [],
+        "timeField": "ts",
+        "metaField": "sensor",
+        "bucketMaxSpanSeconds": 3600,
+        "assumeNoMixedSchemaData": true,
+        "eventFilter": {
+          "temp": {
+            "$gt": 30
+          }
+        },
+        "sbeCompatible": false
+      },
+      "nReturned": 480,
+      "executionTimeMillisEstimate": 1
+    }
+  ],
+  "queryShapeHash": "E87B1B01E62BEE8F32983B68E910BC2F98429539D32C676C39017BC9EA74A2E2",
+  "serverInfo": {
+    "host": "40ddfcab0ab6",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "system.buckets.weather",
+    "pipeline": [
+      {
+        "$_internalUnpackBucket": {
+          "timeField": "ts",
+          "metaField": "sensor",
+          "bucketMaxSpanSeconds": 3600,
+          "assumeNoMixedSchemaData": true,
+          "usesExtendedRange": false,
+          "fixedBuckets": false
+        }
+      },
+      {
+        "$match": {
+          "temp": {
+            "$gt": 30
+          }
+        }
+      }
+    ],
+    "cursor": {},
+    "collation": {
+      "locale": "simple"
+    },
+    "querySettings": {}
+  },
+  "ok": 1
+}

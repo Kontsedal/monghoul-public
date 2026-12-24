@@ -1,0 +1,1018 @@
+{
+  "queryPlanner": {
+    "mongosPlannerVersion": 1,
+    "winningPlan": {
+      "stage": "SHARD_MERGE",
+      "shards": [
+        {
+          "shardName": "sh7a",
+          "connectionString": "sh7a/xp-fix3-sh7a:27018",
+          "serverInfo": {
+            "host": "64e85ee74859",
+            "port": 27018,
+            "version": "7.0.30",
+            "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+          },
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "$and": [
+              {
+                "region": {
+                  "$eq": "eu"
+                }
+              },
+              {
+                "amount": {
+                  "$gt": 3500
+                }
+              }
+            ]
+          },
+          "queryHash": "CA7C01B8",
+          "planCacheKey": "B46A7F9A",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "SHARDING_FILTER",
+            "inputStage": {
+              "stage": "FETCH",
+              "filter": {
+                "region": {
+                  "$eq": "eu"
+                }
+              },
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "amount": 1
+                },
+                "indexName": "amount_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "amount": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "amount": ["(3500, inf.0]"]
+                }
+              }
+            }
+          },
+          "rejectedPlans": [
+            {
+              "stage": "SHARDING_FILTER",
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "amount": {
+                    "$gt": 3500
+                  }
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "region": 1
+                  },
+                  "indexName": "region_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "region": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "region": ["[\"eu\", \"eu\"]"]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "shardName": "sh7b",
+          "connectionString": "sh7b/xp-fix3-sh7b:27018",
+          "serverInfo": {
+            "host": "3d2567bf5c09",
+            "port": 27018,
+            "version": "7.0.30",
+            "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+          },
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "$and": [
+              {
+                "region": {
+                  "$eq": "eu"
+                }
+              },
+              {
+                "amount": {
+                  "$gt": 3500
+                }
+              }
+            ]
+          },
+          "queryHash": "CA7C01B8",
+          "planCacheKey": "B46A7F9A",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "SHARDING_FILTER",
+            "inputStage": {
+              "stage": "FETCH",
+              "filter": {
+                "region": {
+                  "$eq": "eu"
+                }
+              },
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "amount": 1
+                },
+                "indexName": "amount_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "amount": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "amount": ["(3500, inf.0]"]
+                }
+              }
+            }
+          },
+          "rejectedPlans": [
+            {
+              "stage": "SHARDING_FILTER",
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "amount": {
+                    "$gt": 3500
+                  }
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "region": 1
+                  },
+                  "indexName": "region_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "region": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "region": ["[\"eu\", \"eu\"]"]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "executionStats": {
+    "nReturned": 249,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 499,
+    "totalDocsExamined": 499,
+    "executionStages": {
+      "stage": "SHARD_MERGE",
+      "nReturned": 249,
+      "executionTimeMillis": 0,
+      "totalKeysExamined": 499,
+      "totalDocsExamined": 499,
+      "totalChildMillis": 0,
+      "shards": [
+        {
+          "shardName": "sh7a",
+          "executionSuccess": true,
+          "nReturned": 125,
+          "executionTimeMillis": 0,
+          "totalKeysExamined": 258,
+          "totalDocsExamined": 258,
+          "executionStages": {
+            "stage": "SHARDING_FILTER",
+            "nReturned": 125,
+            "executionTimeMillisEstimate": 0,
+            "works": 259,
+            "advanced": 125,
+            "needTime": 133,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "chunkSkips": 0,
+            "inputStage": {
+              "stage": "FETCH",
+              "filter": {
+                "region": {
+                  "$eq": "eu"
+                }
+              },
+              "nReturned": 125,
+              "executionTimeMillisEstimate": 0,
+              "works": 259,
+              "advanced": 125,
+              "needTime": 133,
+              "needYield": 0,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "docsExamined": 258,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 258,
+                "executionTimeMillisEstimate": 0,
+                "works": 259,
+                "advanced": 258,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 1,
+                "keyPattern": {
+                  "amount": 1
+                },
+                "indexName": "amount_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "amount": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "amount": ["(3500, inf.0]"]
+                },
+                "keysExamined": 258,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          },
+          "allPlansExecution": [
+            {
+              "nReturned": 101,
+              "executionTimeMillisEstimate": 0,
+              "totalKeysExamined": 211,
+              "totalDocsExamined": 211,
+              "score": 1.4788729857819904,
+              "executionStages": {
+                "stage": "SHARDING_FILTER",
+                "nReturned": 101,
+                "executionTimeMillisEstimate": 0,
+                "works": 211,
+                "advanced": 101,
+                "needTime": 110,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 0,
+                "chunkSkips": 0,
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "region": {
+                      "$eq": "eu"
+                    }
+                  },
+                  "nReturned": 101,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 211,
+                  "advanced": 101,
+                  "needTime": 110,
+                  "needYield": 0,
+                  "saveState": 0,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "docsExamined": 211,
+                  "alreadyHasObj": 0,
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "nReturned": 211,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 211,
+                    "advanced": 211,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 0,
+                    "restoreState": 0,
+                    "isEOF": 0,
+                    "keyPattern": {
+                      "amount": 1
+                    },
+                    "indexName": "amount_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "amount": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "amount": ["(3500, inf.0]"]
+                    },
+                    "keysExamined": 211,
+                    "seeks": 1,
+                    "dupsTested": 0,
+                    "dupsDropped": 0
+                  }
+                }
+              }
+            },
+            {
+              "nReturned": 0,
+              "executionTimeMillisEstimate": 0,
+              "totalKeysExamined": 211,
+              "totalDocsExamined": 211,
+              "score": 1.0002,
+              "executionStages": {
+                "stage": "SHARDING_FILTER",
+                "nReturned": 0,
+                "executionTimeMillisEstimate": 0,
+                "works": 211,
+                "advanced": 0,
+                "needTime": 211,
+                "needYield": 0,
+                "saveState": 1,
+                "restoreState": 0,
+                "isEOF": 0,
+                "chunkSkips": 0,
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "amount": {
+                      "$gt": 3500
+                    }
+                  },
+                  "nReturned": 0,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 211,
+                  "advanced": 0,
+                  "needTime": 211,
+                  "needYield": 0,
+                  "saveState": 1,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "docsExamined": 211,
+                  "alreadyHasObj": 0,
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "nReturned": 211,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 211,
+                    "advanced": 211,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1,
+                    "restoreState": 0,
+                    "isEOF": 0,
+                    "keyPattern": {
+                      "region": 1
+                    },
+                    "indexName": "region_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "region": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "region": ["[\"eu\", \"eu\"]"]
+                    },
+                    "keysExamined": 211,
+                    "seeks": 1,
+                    "dupsTested": 0,
+                    "dupsDropped": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "shardName": "sh7b",
+          "executionSuccess": true,
+          "nReturned": 124,
+          "executionTimeMillis": 0,
+          "totalKeysExamined": 241,
+          "totalDocsExamined": 241,
+          "executionStages": {
+            "stage": "SHARDING_FILTER",
+            "nReturned": 124,
+            "executionTimeMillisEstimate": 0,
+            "works": 242,
+            "advanced": 124,
+            "needTime": 117,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "chunkSkips": 0,
+            "inputStage": {
+              "stage": "FETCH",
+              "filter": {
+                "region": {
+                  "$eq": "eu"
+                }
+              },
+              "nReturned": 124,
+              "executionTimeMillisEstimate": 0,
+              "works": 242,
+              "advanced": 124,
+              "needTime": 117,
+              "needYield": 0,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "docsExamined": 241,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 241,
+                "executionTimeMillisEstimate": 0,
+                "works": 242,
+                "advanced": 241,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 1,
+                "keyPattern": {
+                  "amount": 1
+                },
+                "indexName": "amount_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "amount": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "amount": ["(3500, inf.0]"]
+                },
+                "keysExamined": 241,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          },
+          "allPlansExecution": [
+            {
+              "nReturned": 101,
+              "executionTimeMillisEstimate": 0,
+              "totalKeysExamined": 192,
+              "totalDocsExamined": 192,
+              "score": 1.5262416666666665,
+              "executionStages": {
+                "stage": "SHARDING_FILTER",
+                "nReturned": 101,
+                "executionTimeMillisEstimate": 0,
+                "works": 192,
+                "advanced": 101,
+                "needTime": 91,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 0,
+                "chunkSkips": 0,
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "region": {
+                      "$eq": "eu"
+                    }
+                  },
+                  "nReturned": 101,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 192,
+                  "advanced": 101,
+                  "needTime": 91,
+                  "needYield": 0,
+                  "saveState": 0,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "docsExamined": 192,
+                  "alreadyHasObj": 0,
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "nReturned": 192,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 192,
+                    "advanced": 192,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 0,
+                    "restoreState": 0,
+                    "isEOF": 0,
+                    "keyPattern": {
+                      "amount": 1
+                    },
+                    "indexName": "amount_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "amount": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "amount": ["(3500, inf.0]"]
+                    },
+                    "keysExamined": 192,
+                    "seeks": 1,
+                    "dupsTested": 0,
+                    "dupsDropped": 0
+                  }
+                }
+              }
+            },
+            {
+              "nReturned": 0,
+              "executionTimeMillisEstimate": 0,
+              "totalKeysExamined": 192,
+              "totalDocsExamined": 192,
+              "score": 1.0002,
+              "executionStages": {
+                "stage": "SHARDING_FILTER",
+                "nReturned": 0,
+                "executionTimeMillisEstimate": 0,
+                "works": 192,
+                "advanced": 0,
+                "needTime": 192,
+                "needYield": 0,
+                "saveState": 1,
+                "restoreState": 0,
+                "isEOF": 0,
+                "chunkSkips": 0,
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "amount": {
+                      "$gt": 3500
+                    }
+                  },
+                  "nReturned": 0,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 192,
+                  "advanced": 0,
+                  "needTime": 192,
+                  "needYield": 0,
+                  "saveState": 1,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "docsExamined": 192,
+                  "alreadyHasObj": 0,
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "nReturned": 192,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 192,
+                    "advanced": 192,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1,
+                    "restoreState": 0,
+                    "isEOF": 0,
+                    "keyPattern": {
+                      "region": 1
+                    },
+                    "indexName": "region_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "region": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "region": ["[\"eu\", \"eu\"]"]
+                    },
+                    "keysExamined": 192,
+                    "seeks": 1,
+                    "dupsTested": 0,
+                    "dupsDropped": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "allPlansExecution": [
+      {
+        "shardName": "sh7a",
+        "allPlans": [
+          {
+            "nReturned": 101,
+            "executionTimeMillisEstimate": 0,
+            "totalKeysExamined": 211,
+            "totalDocsExamined": 211,
+            "score": 1.4788729857819904,
+            "executionStages": {
+              "stage": "SHARDING_FILTER",
+              "nReturned": 101,
+              "executionTimeMillisEstimate": 0,
+              "works": 211,
+              "advanced": 101,
+              "needTime": 110,
+              "needYield": 0,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 0,
+              "chunkSkips": 0,
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "region": {
+                    "$eq": "eu"
+                  }
+                },
+                "nReturned": 101,
+                "executionTimeMillisEstimate": 0,
+                "works": 211,
+                "advanced": 101,
+                "needTime": 110,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 0,
+                "docsExamined": 211,
+                "alreadyHasObj": 0,
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nReturned": 211,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 211,
+                  "advanced": 211,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 0,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "keyPattern": {
+                    "amount": 1
+                  },
+                  "indexName": "amount_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "amount": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "amount": ["(3500, inf.0]"]
+                  },
+                  "keysExamined": 211,
+                  "seeks": 1,
+                  "dupsTested": 0,
+                  "dupsDropped": 0
+                }
+              }
+            }
+          },
+          {
+            "nReturned": 0,
+            "executionTimeMillisEstimate": 0,
+            "totalKeysExamined": 211,
+            "totalDocsExamined": 211,
+            "score": 1.0002,
+            "executionStages": {
+              "stage": "SHARDING_FILTER",
+              "nReturned": 0,
+              "executionTimeMillisEstimate": 0,
+              "works": 211,
+              "advanced": 0,
+              "needTime": 211,
+              "needYield": 0,
+              "saveState": 1,
+              "restoreState": 0,
+              "isEOF": 0,
+              "chunkSkips": 0,
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "amount": {
+                    "$gt": 3500
+                  }
+                },
+                "nReturned": 0,
+                "executionTimeMillisEstimate": 0,
+                "works": 211,
+                "advanced": 0,
+                "needTime": 211,
+                "needYield": 0,
+                "saveState": 1,
+                "restoreState": 0,
+                "isEOF": 0,
+                "docsExamined": 211,
+                "alreadyHasObj": 0,
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nReturned": 211,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 211,
+                  "advanced": 211,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 1,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "keyPattern": {
+                    "region": 1
+                  },
+                  "indexName": "region_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "region": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "region": ["[\"eu\", \"eu\"]"]
+                  },
+                  "keysExamined": 211,
+                  "seeks": 1,
+                  "dupsTested": 0,
+                  "dupsDropped": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "shardName": "sh7b",
+        "allPlans": [
+          {
+            "nReturned": 101,
+            "executionTimeMillisEstimate": 0,
+            "totalKeysExamined": 192,
+            "totalDocsExamined": 192,
+            "score": 1.5262416666666665,
+            "executionStages": {
+              "stage": "SHARDING_FILTER",
+              "nReturned": 101,
+              "executionTimeMillisEstimate": 0,
+              "works": 192,
+              "advanced": 101,
+              "needTime": 91,
+              "needYield": 0,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 0,
+              "chunkSkips": 0,
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "region": {
+                    "$eq": "eu"
+                  }
+                },
+                "nReturned": 101,
+                "executionTimeMillisEstimate": 0,
+                "works": 192,
+                "advanced": 101,
+                "needTime": 91,
+                "needYield": 0,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 0,
+                "docsExamined": 192,
+                "alreadyHasObj": 0,
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nReturned": 192,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 192,
+                  "advanced": 192,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 0,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "keyPattern": {
+                    "amount": 1
+                  },
+                  "indexName": "amount_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "amount": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "amount": ["(3500, inf.0]"]
+                  },
+                  "keysExamined": 192,
+                  "seeks": 1,
+                  "dupsTested": 0,
+                  "dupsDropped": 0
+                }
+              }
+            }
+          },
+          {
+            "nReturned": 0,
+            "executionTimeMillisEstimate": 0,
+            "totalKeysExamined": 192,
+            "totalDocsExamined": 192,
+            "score": 1.0002,
+            "executionStages": {
+              "stage": "SHARDING_FILTER",
+              "nReturned": 0,
+              "executionTimeMillisEstimate": 0,
+              "works": 192,
+              "advanced": 0,
+              "needTime": 192,
+              "needYield": 0,
+              "saveState": 1,
+              "restoreState": 0,
+              "isEOF": 0,
+              "chunkSkips": 0,
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "amount": {
+                    "$gt": 3500
+                  }
+                },
+                "nReturned": 0,
+                "executionTimeMillisEstimate": 0,
+                "works": 192,
+                "advanced": 0,
+                "needTime": 192,
+                "needYield": 0,
+                "saveState": 1,
+                "restoreState": 0,
+                "isEOF": 0,
+                "docsExamined": 192,
+                "alreadyHasObj": 0,
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nReturned": 192,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 192,
+                  "advanced": 192,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 1,
+                  "restoreState": 0,
+                  "isEOF": 0,
+                  "keyPattern": {
+                    "region": 1
+                  },
+                  "indexName": "region_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "region": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "region": ["[\"eu\", \"eu\"]"]
+                  },
+                  "keysExamined": 192,
+                  "seeks": 1,
+                  "dupsTested": 0,
+                  "dupsDropped": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "serverInfo": {
+    "host": "c12c73d2740c",
+    "port": 27017,
+    "version": "7.0.30",
+    "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "find": "sales",
+    "filter": {
+      "region": "eu",
+      "amount": {
+        "$gt": 3500
+      }
+    },
+    "lsid": {
+      "id": {
+        "$binary": {
+          "base64": "iH/QWUFHR2G9iMOotdpsFw==",
+          "subType": "04"
+        }
+      }
+    },
+    "$clusterTime": {
+      "clusterTime": {
+        "$timestamp": {
+          "t": 1796085482,
+          "i": 13
+        }
+      },
+      "signature": {
+        "hash": {
+          "$binary": {
+            "base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "subType": "00"
+          }
+        },
+        "keyId": 0
+      }
+    },
+    "$db": "shop"
+  },
+  "ok": 1,
+  "$clusterTime": {
+    "clusterTime": {
+      "$timestamp": {
+        "t": 1796085482,
+        "i": 13
+      }
+    },
+    "signature": {
+      "hash": {
+        "$binary": {
+          "base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "subType": "00"
+        }
+      },
+      "keyId": 0
+    }
+  },
+  "operationTime": {
+    "$timestamp": {
+      "t": 1796085482,
+      "i": 13
+    }
+  }
+}

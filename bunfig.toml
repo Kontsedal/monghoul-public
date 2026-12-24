@@ -1,0 +1,16 @@
+[install]
+# A version must be 7 days old before `bun install` or `bun add` takes it, so a bad release has
+# time to be noticed (`scripts/checks/dependency-age.ts` checks the lockfiles in CI).
+minimumReleaseAge = 604800
+
+[test]
+# bunV8Shim must be first: it patches node:v8 before any test file imports mongodb/bson.
+preload = ["./src/sidecar/bunV8Shim.ts", "./tests/setup.ts"]
+timeout = 60000
+root = "."
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["**/__tests__/**", "tests/**"]
+# A test file names its kind: `.unit`, `.integration`, `.client` or `.client.integration`. The two
+# client kinds run under Vitest, so `bun test` leaves them out, even when a path filter names one.
+# A `--path-ignore-patterns` on the command line replaces this list, so no script passes one.
+pathIgnorePatterns = ["**/*.client.test.ts", "**/*.client.test.tsx", "**/*.client.integration.test.ts"]

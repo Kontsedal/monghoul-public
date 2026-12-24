@@ -1,0 +1,17 @@
+{
+  // `tsconfig.node.json` and `tsconfig.web.json` name no file under `scripts/`, so this project
+  // typechecks it. That includes `build-server.ts` and `release-local.ts`, which are on the
+  // release path.
+  //
+  // `.storybook/**` is not here: it is browser and JSX code, so it belongs under
+  // `tsconfig.web.json`'s settings.
+  //
+  // `vite.video.config.ts` is here rather than beside `vite.config.ts` in `tsconfig.node.json`,
+  // because it is the video harness's config and imports `scripts/lib/`. One project for the
+  // whole tool is simpler than a config in one project importing helpers from another.
+  //
+  // `tests/visual/**` is here for the same reason: it is the visual gate's manifest, read by
+  // `scripts/storybook/visual-check.ts` and by nothing else. It is not a test suite and no runner owns it.
+  "extends": "./tsconfig.node.json",
+  "include": ["scripts/**/*", "vite.video.config.ts", "tests/visual/**/*"]
+}

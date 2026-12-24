@@ -1,0 +1,42 @@
+# Version updates, once a month, grouped so that one month makes about three PRs.
+#
+# Each PR targets `main`, so `ci.yml` runs the full gate on it before anyone merges it. Minor and
+# patch updates share one PR per ecosystem. A major update gets a PR of its own, because it is the
+# one that can need code changes.
+#
+# `cooldown` holds back a version until it is 7 days old, the rule `bun run lint:deps-age` checks.
+# It applies to version updates only; a security update is not delayed.
+#
+# Security alerts need no config here. The reasons are in `.wiki/decisions/dependency-overrides.md`.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      bun-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      cargo-minor-and-patch:
+        update-types: [minor, patch]
+
+  # The workflows pin every action to a commit, with its tag in a comment. Dependabot updates both.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

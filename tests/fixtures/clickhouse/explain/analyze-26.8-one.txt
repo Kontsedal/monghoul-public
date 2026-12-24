@@ -1,0 +1,13 @@
+Query summary:
+  Time:        435.93 us (planning 290.38 us · execution 145.55 us)
+  Read:        1.00 rows, 1.00 B (6.87 thousand rows/s., 6.87 KB/s.)
+  Peak memory: 0.00 B
+
+Output: 1
+
+Expression ((Project names + (Projection + Change column names to column identifiers)))
+│  I/O: rows 1 → 1 · 1 B → 9 B
+│    time 1.77 us (1.2%) · parallelism 0.98/1
+└──ReadFromSystemOne
+      I/O: rows 0 → 1 · 0 B → 1 B
+        time 12.64 us (8.7%) · parallelism 0.99/1

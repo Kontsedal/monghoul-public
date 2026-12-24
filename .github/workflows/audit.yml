@@ -1,0 +1,57 @@
+name: Dependency audit
+
+# Trust: runs `main` on a schedule. No secrets and a read-only token.
+
+# `ci.yml` audits on every pull request into `main` and every push to it, so it runs only while
+# someone merges. Advisories are published against code that has not changed, so this schedule
+# audits when nobody merges.
+#
+# It audits the production graph, for the reason `ci.yml`'s step gives: a job that a dev-only tool
+# keeps red is a job everyone ignores. The whole graph is printed below as a non-fatal step.
+on:
+  schedule:
+    # Mondays, 07:00 UTC. Weekly is enough, because the step in `ci.yml` audits every merge.
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same value as `ci.yml` and `release.yml`. `bun audit` reads the lockfile, and another Bun can
+  # resolve another tree, so the verdict would be about a graph nobody ships.
+  BUN_VERSION: '1.5.0'
+
+jobs:
+  audit:
+    name: Audit production dependencies
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Audit production dependencies
+        run: bun run audit:prod
+
+      # Informational, never fatal, so the job stays green and a red one means something. Read it
+      # in the log when the step above fails and you want the wider picture.
+      - name: Audit the whole graph (informational)
+        if: always()
+        continue-on-error: true
+        run: bun run audit

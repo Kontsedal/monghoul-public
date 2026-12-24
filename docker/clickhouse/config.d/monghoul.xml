@@ -1,0 +1,23 @@
+<!--
+  The ClickHouse fixture's server settings. Test-only.
+  - HTTPS on 8443 with the fixture certificate; plain HTTP stays on 8123, so a test chooses TLS.
+  - The macro seed_sha holds the seed files' hash that `bun run test:clickhouse:up` passes, so the
+    fixture case can compare it with the files (as PostgreSQL's monghoul.seed_sha).
+-->
+<clickhouse>
+  <https_port>8443</https_port>
+  <openSSL>
+    <server>
+      <certificateFile>/fixture-certs/server.crt</certificateFile>
+      <privateKeyFile>/fixture-certs/server.key</privateKeyFile>
+      <verificationMode>none</verificationMode>
+      <loadDefaultCAFile>false</loadDefaultCAFile>
+      <cacheSessions>true</cacheSessions>
+      <disableProtocols>sslv2,sslv3</disableProtocols>
+      <preferServerCiphers>true</preferServerCiphers>
+    </server>
+  </openSSL>
+  <macros>
+    <seed_sha from_env="MONGHOUL_CH_SEED_SHA" />
+  </macros>
+</clickhouse>

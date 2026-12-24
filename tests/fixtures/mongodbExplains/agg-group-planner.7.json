@@ -1,0 +1,113 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "region": {
+              "$eq": "eu"
+            }
+          },
+          "queryHash": "63543CF7",
+          "planCacheKey": "11585E36",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "flag": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "region": 1
+                },
+                "indexName": "region_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "region": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "region": ["[\"eu\", \"eu\"]"]
+                }
+              }
+            }
+          },
+          "rejectedPlans": []
+        }
+      }
+    },
+    {
+      "$group": {
+        "_id": "$flag",
+        "n": {
+          "$sum": {
+            "$const": 1
+          }
+        }
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "n": -1
+        }
+      }
+    }
+  ],
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "region": "eu"
+        }
+      },
+      {
+        "$group": {
+          "_id": "$flag",
+          "n": {
+            "$sum": 1
+          }
+        }
+      },
+      {
+        "$sort": {
+          "n": -1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

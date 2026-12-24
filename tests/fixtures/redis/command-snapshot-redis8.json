@@ -1,0 +1,2716 @@
+[
+  { "name": "acl", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "acl|cat",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|deluser",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|dryrun",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|genpass",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|getuser",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "acl|help", "flags": ["loading", "stale"], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "acl|list",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|load",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|log",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|save",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|setuser",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|users",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "acl|whoami",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "append",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arcount",
+    "flags": ["fast", "readonly"],
+    "categories": ["@array", "@fast", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "ardel",
+    "flags": ["fast", "write"],
+    "categories": ["@array", "@fast", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "ardelrange",
+    "flags": ["write"],
+    "categories": ["@array", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arget",
+    "flags": ["fast", "readonly"],
+    "categories": ["@array", "@fast", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "argetrange",
+    "flags": ["readonly"],
+    "categories": ["@array", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "argrep",
+    "flags": ["readonly"],
+    "categories": ["@array", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arinfo",
+    "flags": ["readonly"],
+    "categories": ["@array", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arinsert",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@array", "@fast", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arlastitems",
+    "flags": ["readonly"],
+    "categories": ["@array", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arlen",
+    "flags": ["fast", "readonly"],
+    "categories": ["@array", "@fast", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "armget",
+    "flags": ["fast", "readonly"],
+    "categories": ["@array", "@fast", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "armset",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@array", "@fast", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arnext",
+    "flags": ["fast", "readonly"],
+    "categories": ["@array", "@fast", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arop",
+    "flags": ["readonly"],
+    "categories": ["@array", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arring",
+    "flags": ["denyoom", "write"],
+    "categories": ["@array", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arscan",
+    "flags": ["readonly"],
+    "categories": ["@array", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arseek",
+    "flags": ["fast", "write"],
+    "categories": ["@array", "@fast", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "arset",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@array", "@fast", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "asking",
+    "flags": ["fast"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "auth",
+    "flags": ["allow_busy", "fast", "loading", "no_auth", "noscript", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "backup", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "backup|abort",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "backup|cleanup",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "backup|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "backup|list",
+    "flags": ["admin", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "backup|seal",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "backup|start",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "backup|status",
+    "flags": ["admin", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "bgrewriteaof",
+    "flags": ["admin", "no_async_loading", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "bgsave",
+    "flags": ["admin", "no_async_loading", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "bitcount",
+    "flags": ["readonly"],
+    "categories": ["@bitmap", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "bitfield",
+    "flags": ["denyoom", "write"],
+    "categories": ["@bitmap", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "bitfield_ro",
+    "flags": ["fast", "readonly"],
+    "categories": ["@bitmap", "@fast", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "bitop",
+    "flags": ["denyoom", "write"],
+    "categories": ["@bitmap", "@slow", "@write"],
+    "keys": [2, -1, 1]
+  },
+  {
+    "name": "bitpos",
+    "flags": ["readonly"],
+    "categories": ["@bitmap", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "blmove",
+    "flags": ["blocking", "denyoom", "write"],
+    "categories": ["@blocking", "@list", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "blmovem",
+    "flags": ["blocking", "denyoom", "write"],
+    "categories": ["@blocking", "@list", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "blmpop",
+    "flags": ["blocking", "movablekeys", "write"],
+    "categories": ["@blocking", "@list", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "blpop",
+    "flags": ["blocking", "write"],
+    "categories": ["@blocking", "@list", "@slow", "@write"],
+    "keys": [1, -2, 1]
+  },
+  {
+    "name": "brpop",
+    "flags": ["blocking", "write"],
+    "categories": ["@blocking", "@list", "@slow", "@write"],
+    "keys": [1, -2, 1]
+  },
+  {
+    "name": "brpoplpush",
+    "flags": ["blocking", "denyoom", "write"],
+    "categories": ["@blocking", "@list", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "bzmpop",
+    "flags": ["blocking", "movablekeys", "write"],
+    "categories": ["@blocking", "@slow", "@sortedset", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "bzpopmax",
+    "flags": ["blocking", "fast", "write"],
+    "categories": ["@blocking", "@fast", "@sortedset", "@write"],
+    "keys": [1, -2, 1]
+  },
+  {
+    "name": "bzpopmin",
+    "flags": ["blocking", "fast", "write"],
+    "categories": ["@blocking", "@fast", "@sortedset", "@write"],
+    "keys": [1, -2, 1]
+  },
+  { "name": "client", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "client|caching",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|getname",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|getredir",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|id",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|info",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|kill",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@connection", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|list",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@connection", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|no-evict",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@connection", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|no-touch",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|pause",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@connection", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|reply",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|setinfo",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|setname",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|tracking",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|trackinginfo",
+    "flags": ["loading", "noscript", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|unblock",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@connection", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "client|unpause",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@connection", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "cluster", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "cluster|addslots",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|addslotsrange",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|bumpepoch",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|count-failure-reports",
+    "flags": ["admin", "loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|countkeysinslot",
+    "flags": ["stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|delslots",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|delslotsrange",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|failover",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|flushslots",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|forget",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|getkeysinslot",
+    "flags": ["stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|info",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|keyslot",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|links",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|meet",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|migration",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|myid",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|myshardid",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|nodes",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|replicas",
+    "flags": ["admin", "loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|replicate",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|reset",
+    "flags": ["admin", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|saveconfig",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|set-config-epoch",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|setslot",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|shards",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|slaves",
+    "flags": ["admin", "loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|slot-stats",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|slots",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "cluster|syncslots",
+    "flags": ["admin", "no_async_loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command|count",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command|docs",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command|getkeys",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command|getkeysandflags",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command|info",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "command|list",
+    "flags": ["loading", "stale"],
+    "categories": ["@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "config", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "config|get",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "config|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "config|resetstat",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "config|rewrite",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "config|set",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "copy",
+    "flags": ["denyoom", "write"],
+    "categories": ["@keyspace", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "dbsize",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "debug",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "decr",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "decrby",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "del",
+    "flags": ["write"],
+    "categories": ["@keyspace", "@slow", "@write"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "delex",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "digest",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@string"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "discard",
+    "flags": ["allow_busy", "fast", "loading", "noscript", "stale"],
+    "categories": ["@fast", "@transaction"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "dump",
+    "flags": ["readonly"],
+    "categories": ["@keyspace", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "echo",
+    "flags": ["fast", "loading", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "eval",
+    "flags": [
+      "movablekeys",
+      "no_mandatory_keys",
+      "noscript",
+      "script_runner",
+      "skip_monitor",
+      "stale"
+    ],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "eval_ro",
+    "flags": [
+      "movablekeys",
+      "no_mandatory_keys",
+      "noscript",
+      "readonly",
+      "script_runner",
+      "skip_monitor",
+      "stale"
+    ],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "evalsha",
+    "flags": [
+      "movablekeys",
+      "no_mandatory_keys",
+      "noscript",
+      "script_runner",
+      "skip_monitor",
+      "stale"
+    ],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "evalsha_ro",
+    "flags": [
+      "movablekeys",
+      "no_mandatory_keys",
+      "noscript",
+      "readonly",
+      "script_runner",
+      "skip_monitor",
+      "stale"
+    ],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "exec",
+    "flags": ["loading", "noscript", "skip_slowlog", "stale"],
+    "categories": ["@slow", "@transaction"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "exists",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "expire",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "expireat",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "expiretime",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "failover",
+    "flags": ["admin", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "fcall",
+    "flags": [
+      "movablekeys",
+      "no_mandatory_keys",
+      "noscript",
+      "script_runner",
+      "skip_monitor",
+      "stale"
+    ],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "fcall_ro",
+    "flags": [
+      "movablekeys",
+      "no_mandatory_keys",
+      "noscript",
+      "readonly",
+      "script_runner",
+      "skip_monitor",
+      "stale"
+    ],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "flushall",
+    "flags": ["write"],
+    "categories": ["@dangerous", "@keyspace", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "flushdb",
+    "flags": ["write"],
+    "categories": ["@dangerous", "@keyspace", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "function", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "function|delete",
+    "flags": ["noscript", "write"],
+    "categories": ["@scripting", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|dump",
+    "flags": ["noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|flush",
+    "flags": ["noscript", "write"],
+    "categories": ["@scripting", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|kill",
+    "flags": ["allow_busy", "noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|list",
+    "flags": ["noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|load",
+    "flags": ["denyoom", "noscript", "write"],
+    "categories": ["@scripting", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|restore",
+    "flags": ["denyoom", "noscript", "write"],
+    "categories": ["@scripting", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "function|stats",
+    "flags": ["allow_busy", "noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "geoadd",
+    "flags": ["denyoom", "write"],
+    "categories": ["@geo", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "geodist",
+    "flags": ["readonly"],
+    "categories": ["@geo", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "geohash",
+    "flags": ["readonly"],
+    "categories": ["@geo", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "geopos",
+    "flags": ["readonly"],
+    "categories": ["@geo", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "georadius",
+    "flags": ["denyoom", "movablekeys", "write"],
+    "categories": ["@geo", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "georadius_ro",
+    "flags": ["readonly"],
+    "categories": ["@geo", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "georadiusbymember",
+    "flags": ["denyoom", "movablekeys", "write"],
+    "categories": ["@geo", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "georadiusbymember_ro",
+    "flags": ["readonly"],
+    "categories": ["@geo", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "geosearch",
+    "flags": ["readonly"],
+    "categories": ["@geo", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "geosearchstore",
+    "flags": ["denyoom", "write"],
+    "categories": ["@geo", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "get",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@string"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "getbit",
+    "flags": ["fast", "readonly"],
+    "categories": ["@bitmap", "@fast", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "getdel",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "getex",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "getrange",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@string"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "getset",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hdel",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hello",
+    "flags": ["allow_busy", "fast", "loading", "no_auth", "noscript", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "hexists",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hexpire",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hexpireat",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hexpiretime",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hget",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hgetall",
+    "flags": ["readonly"],
+    "categories": ["@hash", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hgetdel",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hgetex",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  { "name": "himport", "flags": [], "categories": ["@hash", "@slow"], "keys": [0, 0, 0] },
+  { "name": "himport|discard", "flags": [], "categories": ["@hash", "@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "himport|discardall",
+    "flags": [],
+    "categories": ["@hash", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "himport|prepare",
+    "flags": ["denyoom"],
+    "categories": ["@hash", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "himport|set",
+    "flags": ["denyoom", "write"],
+    "categories": ["@hash", "@slow", "@write"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "hincrby",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hincrbyfloat",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hkeys",
+    "flags": ["readonly"],
+    "categories": ["@hash", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hlen",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hmget",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hmset",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  { "name": "hotkeys", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "hotkeys|get",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "hotkeys|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "hotkeys|reset",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "hotkeys|start",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "hotkeys|stop",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "hpersist",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hpexpire",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hpexpireat",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hpexpiretime",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hpttl",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hrandfield",
+    "flags": ["readonly"],
+    "categories": ["@hash", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hscan",
+    "flags": ["readonly"],
+    "categories": ["@hash", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hset",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hsetex",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hsetnx",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@hash", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hstrlen",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "httl",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@hash", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "hvals",
+    "flags": ["readonly"],
+    "categories": ["@hash", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "incr",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "incrby",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "incrbyfloat",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "increx",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "info",
+    "flags": ["loading", "stale"],
+    "categories": ["@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "json.arrappend",
+    "flags": ["denyoom", "module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.arrindex",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.arrinsert",
+    "flags": ["denyoom", "module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.arrlen",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.arrpop",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.arrtrim",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.clear",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.debug",
+    "flags": ["module", "movablekeys", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "json.del",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.forget",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.get",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.merge",
+    "flags": ["denyoom", "module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.mget",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.mset",
+    "flags": ["denyoom", "module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, -1, 3]
+  },
+  {
+    "name": "json.numincrby",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.nummultby",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.numpowby",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.objkeys",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.objlen",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.resp",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.set",
+    "flags": ["denyoom", "module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.strappend",
+    "flags": ["denyoom", "module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.strlen",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.toggle",
+    "flags": ["module", "write"],
+    "categories": ["@json", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "json.type",
+    "flags": ["module", "readonly"],
+    "categories": ["@json", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "keys",
+    "flags": ["readonly"],
+    "categories": ["@dangerous", "@keyspace", "@read", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "lastsave",
+    "flags": ["fast", "loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "latency", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "latency|doctor",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "latency|graph",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "latency|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "latency|histogram",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "latency|history",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "latency|latest",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "latency|reset",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "lcs",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@string"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "lindex",
+    "flags": ["readonly"],
+    "categories": ["@list", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "linsert",
+    "flags": ["denyoom", "write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "llen",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@list", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "lmove",
+    "flags": ["denyoom", "write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "lmovem",
+    "flags": ["denyoom", "write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "lmpop",
+    "flags": ["movablekeys", "write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "lolwut",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "lpop",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@list", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "lpos",
+    "flags": ["readonly"],
+    "categories": ["@list", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "lpush",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@list", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "lpushx",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@list", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "lrange",
+    "flags": ["readonly"],
+    "categories": ["@list", "@read", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "lrem",
+    "flags": ["write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "lset",
+    "flags": ["denyoom", "write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "ltrim",
+    "flags": ["write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  { "name": "memory", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  { "name": "memory|doctor", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "memory|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "memory|malloc-stats", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  { "name": "memory|purge", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  { "name": "memory|stats", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "memory|usage",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "mget",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@string"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "migrate",
+    "flags": ["movablekeys", "write"],
+    "categories": ["@dangerous", "@keyspace", "@slow", "@write"],
+    "keys": [3, 3, 1]
+  },
+  { "name": "module", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "module|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "module|list",
+    "flags": ["admin", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "module|load",
+    "flags": ["admin", "no_async_loading", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "module|loadex",
+    "flags": ["admin", "no_async_loading", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "module|unload",
+    "flags": ["admin", "no_async_loading", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "monitor",
+    "flags": ["admin", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "move",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "mset",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@string", "@write"],
+    "keys": [1, -1, 2]
+  },
+  {
+    "name": "msetex",
+    "flags": ["denyoom", "movablekeys", "write"],
+    "categories": ["@slow", "@string", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "msetnx",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@string", "@write"],
+    "keys": [1, -1, 2]
+  },
+  {
+    "name": "multi",
+    "flags": ["allow_busy", "fast", "loading", "noscript", "stale"],
+    "categories": ["@fast", "@transaction"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "object", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "object|encoding",
+    "flags": ["readonly"],
+    "categories": ["@keyspace", "@read", "@slow"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "object|freq",
+    "flags": ["readonly"],
+    "categories": ["@keyspace", "@read", "@slow"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "object|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@keyspace", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "object|idletime",
+    "flags": ["readonly"],
+    "categories": ["@keyspace", "@read", "@slow"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "object|refcount",
+    "flags": ["readonly"],
+    "categories": ["@keyspace", "@read", "@slow"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "persist",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "pexpire",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "pexpireat",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "pexpiretime",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "pfadd",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@hyperloglog", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "pfcount",
+    "flags": ["readonly"],
+    "categories": ["@hyperloglog", "@read", "@slow"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "pfdebug",
+    "flags": ["admin", "denyoom", "write"],
+    "categories": ["@admin", "@dangerous", "@hyperloglog", "@slow", "@write"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "pfmerge",
+    "flags": ["denyoom", "write"],
+    "categories": ["@hyperloglog", "@slow", "@write"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "pfselftest",
+    "flags": ["admin"],
+    "categories": ["@admin", "@dangerous", "@hyperloglog", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "ping", "flags": ["fast"], "categories": ["@connection", "@fast"], "keys": [0, 0, 0] },
+  {
+    "name": "psetex",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "psubscribe",
+    "flags": ["denyoom", "loading", "noscript", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "psync",
+    "flags": ["admin", "no_async_loading", "no_multi", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "pttl",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "publish",
+    "flags": ["fast", "loading", "pubsub", "stale"],
+    "categories": ["@fast", "@pubsub"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "pubsub", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "pubsub|channels",
+    "flags": ["loading", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "pubsub|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "pubsub|numpat",
+    "flags": ["loading", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "pubsub|numsub",
+    "flags": ["loading", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "pubsub|shardchannels",
+    "flags": ["loading", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "pubsub|shardnumsub",
+    "flags": ["loading", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "punsubscribe",
+    "flags": ["loading", "noscript", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "quit",
+    "flags": ["allow_busy", "fast", "loading", "no_auth", "noscript", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "randomkey",
+    "flags": ["readonly"],
+    "categories": ["@keyspace", "@read", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "readonly",
+    "flags": ["fast", "loading", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "readwrite",
+    "flags": ["fast", "loading", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "rename",
+    "flags": ["write"],
+    "categories": ["@keyspace", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "renamenx",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "replconf",
+    "flags": ["admin", "allow_busy", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "replicaof",
+    "flags": ["admin", "no_async_loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "reset",
+    "flags": ["allow_busy", "fast", "loading", "no_auth", "noscript", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "restore",
+    "flags": ["denyoom", "write"],
+    "categories": ["@dangerous", "@keyspace", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "restore-asking",
+    "flags": ["asking", "denyoom", "write"],
+    "categories": ["@dangerous", "@keyspace", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "role",
+    "flags": ["fast", "loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "rpop",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@list", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "rpoplpush",
+    "flags": ["denyoom", "write"],
+    "categories": ["@list", "@slow", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "rpush",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@list", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "rpushx",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@list", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "sadd",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@set", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "save",
+    "flags": ["admin", "no_async_loading", "no_multi", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "scan",
+    "flags": ["readonly"],
+    "categories": ["@keyspace", "@read", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "scard",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@set"],
+    "keys": [1, 1, 1]
+  },
+  { "name": "script", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "script|debug",
+    "flags": ["noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "script|exists",
+    "flags": ["noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "script|flush",
+    "flags": ["noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "script|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "script|kill",
+    "flags": ["allow_busy", "noscript"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "script|load",
+    "flags": ["noscript", "stale"],
+    "categories": ["@scripting", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "sdiff",
+    "flags": ["readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "sdiffcard",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "sdiffstore",
+    "flags": ["denyoom", "write"],
+    "categories": ["@set", "@slow", "@write"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "select",
+    "flags": ["fast", "loading", "stale"],
+    "categories": ["@connection", "@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "set",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "setbit",
+    "flags": ["denyoom", "write"],
+    "categories": ["@bitmap", "@slow", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "setex",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "setnx",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "setrange",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@string", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "shutdown",
+    "flags": ["admin", "allow_busy", "loading", "no_multi", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "sinter",
+    "flags": ["readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "sintercard",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "sinterstore",
+    "flags": ["denyoom", "write"],
+    "categories": ["@set", "@slow", "@write"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "sismember",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@set"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "slaveof",
+    "flags": ["admin", "no_async_loading", "noscript", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "slowlog", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "slowlog|get",
+    "flags": ["admin", "loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "slowlog|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "slowlog|len",
+    "flags": ["admin", "loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "slowlog|reset",
+    "flags": ["admin", "loading", "stale"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "smembers",
+    "flags": ["readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "smismember",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@set"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "smove",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@set", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "sort",
+    "flags": ["denyoom", "movablekeys", "write"],
+    "categories": ["@dangerous", "@list", "@set", "@slow", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "sort_ro",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@dangerous", "@list", "@read", "@set", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "spop",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@set", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "spublish",
+    "flags": ["fast", "loading", "pubsub", "stale"],
+    "categories": ["@fast", "@pubsub"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "srandmember",
+    "flags": ["readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "srem",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@set", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "sscan",
+    "flags": ["readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "ssubscribe",
+    "flags": ["denyoom", "loading", "noscript", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "strlen",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@string"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "subscribe",
+    "flags": ["denyoom", "loading", "noscript", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "substr",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@string"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "sunion",
+    "flags": ["readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "sunioncard",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@read", "@set", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "sunionstore",
+    "flags": ["denyoom", "write"],
+    "categories": ["@set", "@slow", "@write"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "sunsubscribe",
+    "flags": ["loading", "noscript", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "swapdb",
+    "flags": ["fast", "write"],
+    "categories": ["@dangerous", "@fast", "@keyspace", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "sync",
+    "flags": ["admin", "no_async_loading", "no_multi", "noscript"],
+    "categories": ["@admin", "@dangerous", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "time",
+    "flags": ["fast", "loading", "stale"],
+    "categories": ["@fast"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "touch",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "trimslots",
+    "flags": ["write"],
+    "categories": ["@dangerous", "@keyspace", "@slow", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "ttl",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "type",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@keyspace", "@read"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "unlink",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@keyspace", "@write"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "unsubscribe",
+    "flags": ["loading", "noscript", "pubsub", "stale"],
+    "categories": ["@pubsub", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "unwatch",
+    "flags": ["allow_busy", "fast", "loading", "noscript", "stale"],
+    "categories": ["@fast", "@transaction"],
+    "keys": [0, 0, 0]
+  },
+  { "name": "vadd", "flags": ["denyoom", "module", "write"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vcard", "flags": ["fast", "module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vdim", "flags": ["fast", "module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vemb", "flags": ["fast", "module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  {
+    "name": "vgetattr",
+    "flags": ["fast", "module", "readonly"],
+    "categories": [],
+    "keys": [1, 1, 1]
+  },
+  { "name": "vinfo", "flags": ["fast", "module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vismember", "flags": ["module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  {
+    "name": "vlinks",
+    "flags": ["fast", "module", "readonly"],
+    "categories": [],
+    "keys": [1, 1, 1]
+  },
+  { "name": "vrandmember", "flags": ["module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vrange", "flags": ["module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vrem", "flags": ["module", "write"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vsetattr", "flags": ["fast", "module", "write"], "categories": [], "keys": [1, 1, 1] },
+  { "name": "vsim", "flags": ["module", "readonly"], "categories": [], "keys": [1, 1, 1] },
+  {
+    "name": "wait",
+    "flags": ["blocking"],
+    "categories": ["@blocking", "@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "waitaof",
+    "flags": ["blocking"],
+    "categories": ["@blocking", "@connection", "@slow"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "watch",
+    "flags": ["allow_busy", "fast", "loading", "noscript", "stale"],
+    "categories": ["@fast", "@transaction"],
+    "keys": [1, -1, 1]
+  },
+  {
+    "name": "xack",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xackdel",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xadd",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xautoclaim",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xcfgset",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xclaim",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xdel",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xdelex",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  { "name": "xgroup", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "xgroup|create",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@stream", "@write"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xgroup|createconsumer",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@stream", "@write"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xgroup|delconsumer",
+    "flags": ["write"],
+    "categories": ["@slow", "@stream", "@write"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xgroup|destroy",
+    "flags": ["write"],
+    "categories": ["@slow", "@stream", "@write"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xgroup|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow", "@stream"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "xgroup|setid",
+    "flags": ["write"],
+    "categories": ["@slow", "@stream", "@write"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xidmprecord",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  { "name": "xinfo", "flags": [], "categories": ["@slow"], "keys": [0, 0, 0] },
+  {
+    "name": "xinfo|consumers",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@stream"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xinfo|groups",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@stream"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xinfo|help",
+    "flags": ["loading", "stale"],
+    "categories": ["@slow", "@stream"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "xinfo|stream",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@stream"],
+    "keys": [2, 2, 1]
+  },
+  {
+    "name": "xlen",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@stream"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xnack",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xpending",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@stream"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xrange",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@stream"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xread",
+    "flags": ["blocking", "movablekeys", "readonly"],
+    "categories": ["@blocking", "@read", "@slow", "@stream"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "xreadgroup",
+    "flags": ["blocking", "movablekeys", "write"],
+    "categories": ["@blocking", "@slow", "@stream", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "xrevrange",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@stream"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xsetid",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "xtrim",
+    "flags": ["write"],
+    "categories": ["@slow", "@stream", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zadd",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zcard",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zcount",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zdiff",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "zdiffstore",
+    "flags": ["denyoom", "movablekeys", "write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zincrby",
+    "flags": ["denyoom", "fast", "write"],
+    "categories": ["@fast", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zinter",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "zintercard",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "zinterstore",
+    "flags": ["denyoom", "movablekeys", "write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zlexcount",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zmpop",
+    "flags": ["movablekeys", "write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "zmscore",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zpopmax",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zpopmin",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrandmember",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrange",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrangebylex",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrangebyscore",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrangestore",
+    "flags": ["denyoom", "write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [1, 2, 1]
+  },
+  {
+    "name": "zrank",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrem",
+    "flags": ["fast", "write"],
+    "categories": ["@fast", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zremrangebylex",
+    "flags": ["write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zremrangebyrank",
+    "flags": ["write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zremrangebyscore",
+    "flags": ["write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrevrange",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrevrangebylex",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrevrangebyscore",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zrevrank",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zscan",
+    "flags": ["readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zscore",
+    "flags": ["fast", "readonly"],
+    "categories": ["@fast", "@read", "@sortedset"],
+    "keys": [1, 1, 1]
+  },
+  {
+    "name": "zunion",
+    "flags": ["movablekeys", "readonly"],
+    "categories": ["@read", "@slow", "@sortedset"],
+    "keys": [0, 0, 0]
+  },
+  {
+    "name": "zunionstore",
+    "flags": ["denyoom", "movablekeys", "write"],
+    "categories": ["@slow", "@sortedset", "@write"],
+    "keys": [1, 1, 1]
+  }
+]

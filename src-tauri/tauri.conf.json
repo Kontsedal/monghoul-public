@@ -1,0 +1,117 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-config-schema/schema.json",
+  "productName": "Monghoul",
+  "version": "2.3.0",
+  "identifier": "com.monghoul.app",
+  "build": {
+    "beforeDevCommand": "bun run dev:renderer",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "bun run build:renderer",
+    "frontendDist": "../out/renderer"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "",
+        "width": 900,
+        "height": 670,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "center": true
+      }
+    ],
+    "withGlobalTauri": true,
+    "security": {
+      "csp": {
+        "default-src": ["'none'"],
+        "script-src": ["'self'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "img-src": ["'self'", "data:"],
+        "font-src": ["'self'", "data:"],
+        "connect-src": ["'self'", "ipc:", "http://ipc.localhost", "http://127.0.0.1:*"],
+        "worker-src": ["'self'", "blob:"],
+        "frame-src": ["'none'"],
+        "object-src": ["'none'"],
+        "base-uri": ["'none'"],
+        "form-action": ["'none'"],
+        "frame-ancestors": ["'none'"]
+      },
+      "devCsp": {
+        "default-src": ["'none'"],
+        "script-src": ["'self'", "'unsafe-inline'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "img-src": ["'self'", "data:"],
+        "font-src": ["'self'", "data:"],
+        "connect-src": [
+          "'self'",
+          "ipc:",
+          "http://ipc.localhost",
+          "http://127.0.0.1:*",
+          "ws://localhost:5173"
+        ],
+        "worker-src": ["'self'", "blob:"],
+        "frame-src": ["'none'"],
+        "object-src": ["'none'"],
+        "base-uri": ["'none'"],
+        "form-action": ["'none'"],
+        "frame-ancestors": ["'none'"]
+      },
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Monghoul",
+    "shortDescription": "Desktop client for MongoDB, PostgreSQL, ClickHouse, SQLite, and Redis or Valkey",
+    "longDescription": "Monghoul is a desktop client for MongoDB, PostgreSQL, ClickHouse, SQLite, and Redis or Valkey. Every connection opens in one window, with one sidebar and one editor. It is free and open source under the Apache License 2.0, with no account and no paid tier.",
+    "targets": "all",
+    "icon": [
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/icon.png",
+      "icons/128x128.png",
+      "icons/256x256.png",
+      "icons/32x32.png"
+    ],
+    "externalBin": ["binaries/server"],
+    "createUpdaterArtifacts": true,
+    "resources": [
+      "../LICENSE",
+      "../NOTICE",
+      "../THIRD_PARTY_NOTICES.md",
+      "../legal/PRIVACY_POLICY.md"
+    ],
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/share/metainfo/com.monghoul.app.appdata.xml": "com.monghoul.app.metainfo.xml"
+        }
+      },
+      "deb": {
+        "desktopTemplate": "com.monghoul.app.desktop",
+        "files": {
+          "/usr/share/metainfo/com.monghoul.app.metainfo.xml": "com.monghoul.app.metainfo.xml"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "com.monghoul.app.desktop",
+        "files": {
+          "/usr/share/metainfo/com.monghoul.app.metainfo.xml": "com.monghoul.app.metainfo.xml"
+        }
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["monghoul"]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg5Q0RGQzhCRUU3QzY1NkIKUldSclpYenVpL3pOaVdBUGVFVUlZWmU2d3l4RGw4VUM4anpnR0c0bmxucDdqSDVWMWsxWWU2U1EK",
+      "endpoints": [
+        "https://github.com/Kontsedal/monghoul-public/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

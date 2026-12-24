@@ -1,0 +1,270 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.sales",
+          "parsedQuery": {
+            "amount": {
+              "$lt": 50
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "756D9DDC",
+          "planCacheShapeHash": "756D9DDC",
+          "planCacheKey": "DEAD5608",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "FETCH",
+            "inputStage": {
+              "stage": "IXSCAN",
+              "keyPattern": {
+                "amount": 1
+              },
+              "indexName": "amount_1",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "amount": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "amount": ["[-inf.0, 50)"]
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 50,
+          "executionTimeMillis": 0,
+          "totalKeysExamined": 50,
+          "totalDocsExamined": 50,
+          "executionStages": {
+            "isCached": false,
+            "stage": "FETCH",
+            "nReturned": 50,
+            "executionTimeMillisEstimate": 0,
+            "works": 51,
+            "advanced": 50,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 2,
+            "isEOF": 1,
+            "docsExamined": 50,
+            "alreadyHasObj": 0,
+            "inputStage": {
+              "stage": "IXSCAN",
+              "nReturned": 50,
+              "executionTimeMillisEstimate": 0,
+              "works": 51,
+              "advanced": 50,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 2,
+              "restoreState": 2,
+              "isEOF": 1,
+              "keyPattern": {
+                "amount": 1
+              },
+              "indexName": "amount_1",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "amount": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "amount": ["[-inf.0, 50)"]
+              },
+              "keysExamined": 50,
+              "seeks": 1,
+              "dupsTested": 0,
+              "dupsDropped": 0
+            }
+          }
+        }
+      },
+      "nReturned": 50,
+      "executionTimeMillisEstimate": 0
+    },
+    {
+      "$unionWith": {
+        "coll": "orders",
+        "pipeline": [
+          {
+            "$cursor": {
+              "queryPlanner": {
+                "namespace": "shop.orders",
+                "parsedQuery": {
+                  "total": {
+                    "$gt": 5000
+                  }
+                },
+                "indexFilterSet": false,
+                "queryHash": "F944CF9C",
+                "planCacheShapeHash": "F944CF9C",
+                "planCacheKey": "C9913B34",
+                "optimizationTimeMillis": 0,
+                "maxIndexedOrSolutionsReached": false,
+                "maxIndexedAndSolutionsReached": false,
+                "maxScansToExplodeReached": false,
+                "prunedSimilarIndexes": false,
+                "winningPlan": {
+                  "isCached": false,
+                  "stage": "PROJECTION_SIMPLE",
+                  "transformBy": {
+                    "_id": true,
+                    "total": true
+                  },
+                  "inputStage": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "total": {
+                        "$gt": 5000
+                      }
+                    },
+                    "direction": "forward"
+                  }
+                },
+                "rejectedPlans": []
+              },
+              "executionStats": {
+                "executionSuccess": true,
+                "nReturned": 99,
+                "executionTimeMillis": 0,
+                "totalKeysExamined": 0,
+                "totalDocsExamined": 600,
+                "executionStages": {
+                  "isCached": false,
+                  "stage": "PROJECTION_SIMPLE",
+                  "nReturned": 99,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 601,
+                  "advanced": 99,
+                  "needTime": 501,
+                  "needYield": 0,
+                  "saveState": 3,
+                  "restoreState": 3,
+                  "isEOF": 1,
+                  "transformBy": {
+                    "_id": true,
+                    "total": true
+                  },
+                  "inputStage": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "total": {
+                        "$gt": 5000
+                      }
+                    },
+                    "nReturned": 99,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 601,
+                    "advanced": 99,
+                    "needTime": 501,
+                    "needYield": 0,
+                    "saveState": 3,
+                    "restoreState": 3,
+                    "isEOF": 1,
+                    "direction": "forward",
+                    "docsExamined": 600
+                  }
+                }
+              }
+            },
+            "nReturned": 99,
+            "executionTimeMillisEstimate": 0
+          }
+        ]
+      },
+      "nReturned": 149,
+      "executionTimeMillisEstimate": 0
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "amount": -1
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": 26540,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "nReturned": 149,
+      "executionTimeMillisEstimate": 0
+    }
+  ],
+  "queryShapeHash": "5D672116E8B73EB969683F02C3B3FC722B8ADB354EC6982A68D6A13699DCF45E",
+  "serverInfo": {
+    "host": "e190df205c74",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "amount": {
+            "$lt": 50
+          }
+        }
+      },
+      {
+        "$unionWith": {
+          "coll": "orders",
+          "pipeline": [
+            {
+              "$match": {
+                "total": {
+                  "$gt": 5000
+                }
+              }
+            },
+            {
+              "$project": {
+                "total": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "$sort": {
+          "amount": -1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

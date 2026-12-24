@@ -1,0 +1,196 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.events",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "k": {
+              "$lt": 3000
+            }
+          },
+          "queryHash": "161AD531",
+          "planCacheKey": "85920D50",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "_id": 1,
+              "grp": 1
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "k": 1
+                },
+                "indexName": "k_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "k": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "k": ["[-inf.0, 3000)"]
+                }
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 3000,
+          "executionTimeMillis": 91,
+          "totalKeysExamined": 3000,
+          "totalDocsExamined": 3000,
+          "executionStages": {
+            "stage": "PROJECTION_SIMPLE",
+            "nReturned": 3000,
+            "executionTimeMillisEstimate": 0,
+            "works": 3001,
+            "advanced": 3000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 4,
+            "restoreState": 4,
+            "isEOF": 1,
+            "transformBy": {
+              "_id": 1,
+              "grp": 1
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "nReturned": 3000,
+              "executionTimeMillisEstimate": 0,
+              "works": 3001,
+              "advanced": 3000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 4,
+              "restoreState": 4,
+              "isEOF": 1,
+              "docsExamined": 3000,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 3000,
+                "executionTimeMillisEstimate": 0,
+                "works": 3001,
+                "advanced": 3000,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 4,
+                "restoreState": 4,
+                "isEOF": 1,
+                "keyPattern": {
+                  "k": 1
+                },
+                "indexName": "k_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "k": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "k": ["[-inf.0, 3000)"]
+                },
+                "keysExamined": 3000,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          }
+        }
+      },
+      "nReturned": 3000,
+      "executionTimeMillisEstimate": 2
+    },
+    {
+      "$lookup": {
+        "from": "lookups",
+        "as": "l",
+        "localField": "grp",
+        "foreignField": "grp"
+      },
+      "totalDocsExamined": 60000,
+      "totalKeysExamined": 60000,
+      "collectionScans": 0,
+      "indexesUsed": ["grp_1"],
+      "nReturned": 3000,
+      "executionTimeMillisEstimate": 90
+    },
+    {
+      "$project": {
+        "_id": true,
+        "n": {
+          "$size": ["$l"]
+        }
+      },
+      "nReturned": 3000,
+      "executionTimeMillisEstimate": 90
+    }
+  ],
+  "serverInfo": {
+    "host": "fe9417cb3301",
+    "port": 27017,
+    "version": "7.0.30",
+    "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "aggregate": "events",
+    "pipeline": [
+      {
+        "$match": {
+          "k": {
+            "$lt": 3000
+          }
+        }
+      },
+      {
+        "$lookup": {
+          "from": "lookups",
+          "localField": "grp",
+          "foreignField": "grp",
+          "as": "l"
+        }
+      },
+      {
+        "$project": {
+          "n": {
+            "$size": "$l"
+          }
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

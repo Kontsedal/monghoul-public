@@ -1,0 +1,6 @@
+user default on >monghoul-fixture-default ~* &* +@all
+user monghoul_admin on >monghoul-fixture-admin ~* &* +@all
+user monghoul_writer on >monghoul-fixture-writer ~* &* +@all -@dangerous
+user monghoul_reader on >monghoul-fixture-reader ~* &* -@all +@read +@connection -@dangerous +info +ping +client|setname +client|no-touch +client|id
+user monghoul_readonly on >monghoul-fixture-readonly %R~* &* +@all -@dangerous
+user monghoul_scoped on >monghoul-fixture-scoped ~app:* &* +@all -@dangerous

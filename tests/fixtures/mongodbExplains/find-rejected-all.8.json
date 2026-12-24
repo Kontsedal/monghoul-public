@@ -1,0 +1,342 @@
+{
+  "explainVersion": "2",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "parsedQuery": {
+      "$and": [
+        {
+          "region": {
+            "$eq": "eu"
+          }
+        },
+        {
+          "amount": {
+            "$gt": 1500
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "C9F37D51",
+    "planCacheShapeHash": "C9F37D51",
+    "planCacheKey": "D78E5CC3",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "queryPlan": {
+        "stage": "FETCH",
+        "planNodeId": 2,
+        "filter": {
+          "region": {
+            "$eq": "eu"
+          }
+        },
+        "inputStage": {
+          "stage": "IXSCAN",
+          "planNodeId": 1,
+          "keyPattern": {
+            "amount": 1
+          },
+          "indexName": "amount_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "amount": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "amount": ["(1500, inf.0]"]
+          }
+        }
+      },
+      "slotBasedPlan": {
+        "slots": "$$RESULT=s6 env: { s5 = {\"amount\" : 1} }",
+        "stages": "[2] filter {traverseF(s8, lambda(l2.0) { ((move(l2.0) == \"eu\") ?: false) }, false)} \n[2] nlj inner [] [s1, s2, s3, s4, s5] \n    left \n        [1] ixseek KS(2C0BB8FE04) KS(33FFFFFFFFFFFFFFFFFE04) s4 s1 s2 s3 [] @\"ca640381-ea35-4332-b86d-33681ea51cfd\" @\"amount_1\" true \n    right \n        [2] limit 1ll \n        [2] seek s1 s6 s7 s2 s3 s4 s5 none none [s8 = region] @\"ca640381-ea35-4332-b86d-33681ea51cfd\" true false \n"
+      }
+    },
+    "rejectedPlans": [
+      {
+        "isCached": false,
+        "stage": "FETCH",
+        "filter": {
+          "amount": {
+            "$gt": 1500
+          }
+        },
+        "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+            "region": 1
+          },
+          "indexName": "region_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "region": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "region": ["[\"eu\", \"eu\"]"]
+          }
+        }
+      }
+    ]
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 249,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 499,
+    "totalDocsExamined": 499,
+    "executionStages": {
+      "stage": "filter",
+      "planNodeId": 2,
+      "nReturned": 249,
+      "executionTimeMillisEstimate": 0,
+      "opens": 1,
+      "closes": 1,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "numTested": 499,
+      "filter": "traverseF(s8, lambda(l2.0) { ((move(l2.0) == \"eu\") ?: false) }, false) ",
+      "inputStage": {
+        "stage": "nlj",
+        "planNodeId": 2,
+        "nReturned": 499,
+        "executionTimeMillisEstimate": 0,
+        "opens": 1,
+        "closes": 1,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "totalDocsExamined": 499,
+        "totalKeysExamined": 499,
+        "collectionScans": 0,
+        "collectionSeeks": 499,
+        "indexScans": 0,
+        "indexSeeks": 1,
+        "indexesUsed": ["amount_1"],
+        "innerOpens": 499,
+        "innerCloses": 1,
+        "outerProjects": [],
+        "outerCorrelated": [1, 2, 3, 4, 5],
+        "outerStage": {
+          "stage": "ixseek",
+          "planNodeId": 1,
+          "nReturned": 499,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "indexName": "amount_1",
+          "keysExamined": 499,
+          "seeks": 1,
+          "numReads": 500,
+          "indexKeySlot": 4,
+          "recordIdSlot": 1,
+          "snapshotIdSlot": 2,
+          "indexIdentSlot": 3,
+          "outputSlots": [],
+          "indexKeysToInclude": "00000000000000000000000000000000",
+          "seekKeyLow": "KS(2C0BB8FE04) ",
+          "seekKeyHigh": "KS(33FFFFFFFFFFFFFFFFFE04) "
+        },
+        "innerStage": {
+          "stage": "limit",
+          "planNodeId": 2,
+          "nReturned": 499,
+          "executionTimeMillisEstimate": 0,
+          "opens": 499,
+          "closes": 1,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "limit": 1,
+          "inputStage": {
+            "stage": "seek",
+            "planNodeId": 2,
+            "nReturned": 499,
+            "executionTimeMillisEstimate": 0,
+            "opens": 499,
+            "closes": 1,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 0,
+            "numReads": 499,
+            "recordSlot": 6,
+            "recordIdSlot": 7,
+            "seekRecordIdSlot": 1,
+            "snapshotIdSlot": 2,
+            "indexIdentSlot": 3,
+            "indexKeySlot": 4,
+            "indexKeyPatternSlot": 5,
+            "scanFieldNames": ["region"],
+            "scanFieldSlots": [8]
+          }
+        }
+      }
+    },
+    "allPlansExecution": [
+      {
+        "nReturned": 101,
+        "executionTimeMillisEstimate": 0,
+        "totalKeysExamined": 202,
+        "totalDocsExamined": 202,
+        "score": 1.5002,
+        "executionStages": {
+          "isCached": false,
+          "stage": "FETCH",
+          "filter": {
+            "region": {
+              "$eq": "eu"
+            }
+          },
+          "nReturned": 101,
+          "executionTimeMillisEstimate": 0,
+          "works": 202,
+          "advanced": 101,
+          "needTime": 101,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 0,
+          "docsExamined": 202,
+          "alreadyHasObj": 0,
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nReturned": 202,
+            "executionTimeMillisEstimate": 0,
+            "works": 202,
+            "advanced": 202,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 0,
+            "keyPattern": {
+              "amount": 1
+            },
+            "indexName": "amount_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "amount": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "amount": ["(1500, inf.0]"]
+            },
+            "keysExamined": 202,
+            "seeks": 1,
+            "dupsTested": 0,
+            "dupsDropped": 0
+          }
+        }
+      },
+      {
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "totalKeysExamined": 202,
+        "totalDocsExamined": 202,
+        "score": 1.0002,
+        "executionStages": {
+          "isCached": false,
+          "stage": "FETCH",
+          "filter": {
+            "amount": {
+              "$gt": 1500
+            }
+          },
+          "nReturned": 0,
+          "executionTimeMillisEstimate": 0,
+          "works": 202,
+          "advanced": 0,
+          "needTime": 202,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 0,
+          "isEOF": 0,
+          "docsExamined": 202,
+          "alreadyHasObj": 0,
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nReturned": 202,
+            "executionTimeMillisEstimate": 0,
+            "works": 202,
+            "advanced": 202,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 1,
+            "restoreState": 0,
+            "isEOF": 0,
+            "keyPattern": {
+              "region": 1
+            },
+            "indexName": "region_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "region": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "region": ["[\"eu\", \"eu\"]"]
+            },
+            "keysExamined": 202,
+            "seeks": 1,
+            "dupsTested": 0,
+            "dupsDropped": 0
+          }
+        }
+      }
+    ]
+  },
+  "queryShapeHash": "1B13769C71B7073E6E35806AFA958A6B7E8B4F82C09ED83D7F46278A0E1097E1",
+  "command": {
+    "find": "sales",
+    "filter": {
+      "region": "eu",
+      "amount": {
+        "$gt": 1500
+      }
+    },
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "8.0.15"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeEngine",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

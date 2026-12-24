@@ -1,0 +1,120 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.orders",
+          "parsedQuery": {
+            "status": {
+              "$eq": "s1"
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "5D6543D9",
+          "planCacheShapeHash": "5D6543D9",
+          "planCacheKey": "405CB45D",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "status": {
+                "$eq": "s1"
+              }
+            },
+            "direction": "forward"
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 40,
+          "executionTimeMillis": 1,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 400,
+          "executionStages": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "status": {
+                "$eq": "s1"
+              }
+            },
+            "nReturned": 40,
+            "executionTimeMillisEstimate": 0,
+            "works": 401,
+            "advanced": 40,
+            "needTime": 360,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 2,
+            "isEOF": 1,
+            "direction": "forward",
+            "docsExamined": 400
+          }
+        }
+      },
+      "nReturned": 40,
+      "executionTimeMillisEstimate": 0
+    },
+    {
+      "$lookup": {
+        "from": "frCustomers",
+        "as": "c",
+        "localField": "customer",
+        "foreignField": "name"
+      },
+      "totalDocsExamined": 1600,
+      "totalKeysExamined": 0,
+      "collectionScans": 40,
+      "indexesUsed": [],
+      "nReturned": 40,
+      "executionTimeMillisEstimate": 1
+    }
+  ],
+  "queryShapeHash": "5631F4E912DC961AA0F180FD842AE7A85DB8C0C1D6EA5CAFD4DA71B59B8C3413",
+  "serverInfo": {
+    "host": "de697298edc4",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "orders",
+    "pipeline": [
+      {
+        "$match": {
+          "status": "s1"
+        }
+      },
+      {
+        "$lookup": {
+          "from": "frCustomers",
+          "localField": "customer",
+          "foreignField": "name",
+          "as": "c"
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

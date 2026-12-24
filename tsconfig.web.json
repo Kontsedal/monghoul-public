@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "esnext",
+    "lib": ["esnext", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@renderer/*": ["./src/renderer/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@sidecar/*": ["./src/sidecar/*"],
+      "@tests/*": ["./tests/*"]
+    }
+  },
+  "include": [
+    "src/renderer/**/*",
+    "tests/clientIntegration/**/*",
+    "tests/helpers/client/**/*",
+    "tests/rules/**/*.client.test.ts",
+    "tests/rules/**/*.client.test.tsx",
+    "src/shared/**/__tests__/**/*.client.test.ts",
+    "src/renderer/**/*.tsx",
+    "src/shared/types.ts",
+    "src/sidecar/api.ts",
+    "src/sidecar/declarations.d.ts"
+  ],
+  // A server test can sit beside a renderer file; `tsconfig.node.json` checks it.
+  "exclude": ["**/*.unit.test.ts", "**/*.integration.test.ts"]
+}

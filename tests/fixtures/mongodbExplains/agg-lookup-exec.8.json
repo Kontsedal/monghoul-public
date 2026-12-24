@@ -1,0 +1,647 @@
+{
+  "explainVersion": "2",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.sales",
+          "parsedQuery": {
+            "amount": {
+              "$lt": 400
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "A29ED93E",
+          "planCacheShapeHash": "A29ED93E",
+          "planCacheKey": "408CC1BC",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "queryPlan": {
+              "stage": "EQ_LOOKUP",
+              "planNodeId": 4,
+              "foreignCollection": "shop.orders",
+              "localField": "_id",
+              "foreignField": "saleId",
+              "asField": "o",
+              "strategy": "HashJoin",
+              "scanDirection": "forward",
+              "inputStage": {
+                "stage": "PROJECTION_SIMPLE",
+                "planNodeId": 3,
+                "transformBy": {
+                  "_id": true,
+                  "amount": true
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "planNodeId": 2,
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "planNodeId": 1,
+                    "keyPattern": {
+                      "amount": 1
+                    },
+                    "indexName": "amount_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "amount": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "amount": ["[-inf.0, 400)"]
+                    }
+                  }
+                }
+              }
+            },
+            "slotBasedPlan": {
+              "slots": "$$RESULT=s28 env: { s5 = {\"amount\" : 1} }",
+              "stages": "[4] mkobj s28 s10 [] drop [o = s27] true false \n[4] project [s27 = (s26 ?: [])] \n[4] hash_lookup [s26 = addToArray(s11)] \n    outer s18 \n        [4] nlj inner [s10] [s10] \n            left \n                [3] project [s10 = makeBsonObj(MakeObjSpec([_id, amount], [_id, amount], Closed, RetNothing), null, true, s8, s9)] \n                [2] nlj inner [] [s1, s2, s3, s4, s5] \n                    left \n                        [1] ixseek KS(1F00000000000000000104) KS(2C03200104) s4 s1 s2 s3 [] @\"ca640381-ea35-4332-b86d-33681ea51cfd\" @\"amount_1\" true \n                    right \n                        [2] limit 1ll \n                        [2] seek s1 s6 s7 s2 s3 s4 s5 none none [s8 = _id, s9 = amount] @\"ca640381-ea35-4332-b86d-33681ea51cfd\" true false \n            right \n                [4] project [s18 = \n                    if isArrayEmpty(s16) \n                    then [null] \n                    else s16 \n               ] \n                [4] group [] [s16 = addToSet(s14)] spillSlots[s17] mergingExprs[aggSetUnion(s17)] \n                [4] unwind s14 s15 s13 true \n                [4] project [s13 = getField(s10, \"_id\")] \n                [4] limit 1ll \n                [4] coscan \n    inner s24 s11 \n        [4] nlj inner [s11] [s11] \n            left \n                [4] scan s11 s12 none none none none none none [] @\"c0d0794d-340f-45af-9c3b-ab41046a8dac\" true false \n            right \n                [4] group [] [s24 = addToSet(s23)] spillSlots[s25] mergingExprs[aggSetUnion(s25)] \n                [4] nlj inner [] [s19] \n                    left \n                        [4] project [s19 = (getField(s11, \"saleId\") ?: null)] \n                        [4] limit 1ll \n                        [4] coscan \n                    right \n                        [4] branch {isArray(s19)} [s23] \n                        [s22] [4] union [s22] \n                            branch0 [s20] \n                                [4] unwind s20 s21 s19 true \n                                [4] limit 1ll \n                                [4] coscan \n                            branch1 [s19] \n                                [4] limit 1ll \n                                [4] coscan \n                        \n                        [s19] [4] limit 1ll \n                        [4] coscan \n"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 400,
+          "executionTimeMillis": 2,
+          "totalKeysExamined": 400,
+          "totalDocsExamined": 1000,
+          "executionStages": {
+            "stage": "mkobj",
+            "planNodeId": 4,
+            "nReturned": 400,
+            "executionTimeMillisEstimate": 0,
+            "opens": 1,
+            "closes": 1,
+            "saveState": 4,
+            "restoreState": 4,
+            "isEOF": 1,
+            "objSlot": 28,
+            "rootSlot": 10,
+            "fieldBehavior": "drop",
+            "fields": [],
+            "projectFields": ["o"],
+            "projectSlots": [27],
+            "forceNewObject": true,
+            "returnOldObject": false,
+            "inputStage": {
+              "stage": "project",
+              "planNodeId": 4,
+              "nReturned": 400,
+              "executionTimeMillisEstimate": 0,
+              "opens": 1,
+              "closes": 1,
+              "saveState": 4,
+              "restoreState": 4,
+              "isEOF": 1,
+              "projections": {
+                "27": "(s26 ?: []) "
+              },
+              "inputStage": {
+                "stage": "hash_lookup",
+                "planNodeId": 4,
+                "nReturned": 400,
+                "executionTimeMillisEstimate": 0,
+                "opens": 1,
+                "closes": 1,
+                "saveState": 4,
+                "restoreState": 4,
+                "isEOF": 1,
+                "totalDocsExamined": 1000,
+                "totalKeysExamined": 400,
+                "collectionScans": 1,
+                "collectionSeeks": 400,
+                "indexScans": 0,
+                "indexSeeks": 1,
+                "indexesUsed": ["amount_1"],
+                "usedDisk": false,
+                "spilledRecords": 0,
+                "spilledBytesApprox": 0,
+                "inputStages": [
+                  {
+                    "stage": "nlj",
+                    "planNodeId": 4,
+                    "nReturned": 400,
+                    "executionTimeMillisEstimate": 0,
+                    "opens": 1,
+                    "closes": 1,
+                    "saveState": 4,
+                    "restoreState": 4,
+                    "isEOF": 1,
+                    "totalDocsExamined": 400,
+                    "totalKeysExamined": 400,
+                    "collectionScans": 0,
+                    "collectionSeeks": 400,
+                    "indexScans": 0,
+                    "indexSeeks": 1,
+                    "indexesUsed": ["amount_1"],
+                    "innerOpens": 400,
+                    "innerCloses": 1,
+                    "outerProjects": [10],
+                    "outerCorrelated": [10],
+                    "outerStage": {
+                      "stage": "project",
+                      "planNodeId": 3,
+                      "nReturned": 400,
+                      "executionTimeMillisEstimate": 0,
+                      "opens": 1,
+                      "closes": 1,
+                      "saveState": 4,
+                      "restoreState": 4,
+                      "isEOF": 1,
+                      "projections": {
+                        "10": "makeBsonObj(MakeObjSpec([_id, amount], [_id, amount], Closed, RetNothing), null, true, s8, s9) "
+                      },
+                      "inputStage": {
+                        "stage": "nlj",
+                        "planNodeId": 2,
+                        "nReturned": 400,
+                        "executionTimeMillisEstimate": 0,
+                        "opens": 1,
+                        "closes": 1,
+                        "saveState": 4,
+                        "restoreState": 4,
+                        "isEOF": 1,
+                        "totalDocsExamined": 400,
+                        "totalKeysExamined": 400,
+                        "collectionScans": 0,
+                        "collectionSeeks": 400,
+                        "indexScans": 0,
+                        "indexSeeks": 1,
+                        "indexesUsed": ["amount_1"],
+                        "innerOpens": 400,
+                        "innerCloses": 1,
+                        "outerProjects": [],
+                        "outerCorrelated": [1, 2, 3, 4, 5],
+                        "outerStage": {
+                          "stage": "ixseek",
+                          "planNodeId": 1,
+                          "nReturned": 400,
+                          "executionTimeMillisEstimate": 0,
+                          "opens": 1,
+                          "closes": 1,
+                          "saveState": 4,
+                          "restoreState": 4,
+                          "isEOF": 1,
+                          "indexName": "amount_1",
+                          "keysExamined": 400,
+                          "seeks": 1,
+                          "numReads": 401,
+                          "indexKeySlot": 4,
+                          "recordIdSlot": 1,
+                          "snapshotIdSlot": 2,
+                          "indexIdentSlot": 3,
+                          "outputSlots": [],
+                          "indexKeysToInclude": "00000000000000000000000000000000",
+                          "seekKeyLow": "KS(1F00000000000000000104) ",
+                          "seekKeyHigh": "KS(2C03200104) "
+                        },
+                        "innerStage": {
+                          "stage": "limit",
+                          "planNodeId": 2,
+                          "nReturned": 400,
+                          "executionTimeMillisEstimate": 0,
+                          "opens": 400,
+                          "closes": 1,
+                          "saveState": 4,
+                          "restoreState": 4,
+                          "isEOF": 1,
+                          "limit": 1,
+                          "inputStage": {
+                            "stage": "seek",
+                            "planNodeId": 2,
+                            "nReturned": 400,
+                            "executionTimeMillisEstimate": 0,
+                            "opens": 400,
+                            "closes": 1,
+                            "saveState": 4,
+                            "restoreState": 4,
+                            "isEOF": 0,
+                            "numReads": 400,
+                            "recordSlot": 6,
+                            "recordIdSlot": 7,
+                            "seekRecordIdSlot": 1,
+                            "snapshotIdSlot": 2,
+                            "indexIdentSlot": 3,
+                            "indexKeySlot": 4,
+                            "indexKeyPatternSlot": 5,
+                            "scanFieldNames": ["_id", "amount"],
+                            "scanFieldSlots": [8, 9]
+                          }
+                        }
+                      }
+                    },
+                    "innerStage": {
+                      "stage": "project",
+                      "planNodeId": 4,
+                      "nReturned": 400,
+                      "executionTimeMillisEstimate": 0,
+                      "opens": 400,
+                      "closes": 1,
+                      "saveState": 4,
+                      "restoreState": 4,
+                      "isEOF": 1,
+                      "projections": {
+                        "18": "\n    if isArrayEmpty(s16) \n    then [null] \n    else s16 \n"
+                      },
+                      "inputStage": {
+                        "stage": "group",
+                        "planNodeId": 4,
+                        "nReturned": 400,
+                        "executionTimeMillisEstimate": 0,
+                        "opens": 400,
+                        "closes": 1,
+                        "saveState": 4,
+                        "restoreState": 4,
+                        "isEOF": 1,
+                        "groupBySlots": [],
+                        "expressions": {
+                          "16": "addToSet(s14) ",
+                          "initExprs": {
+                            "16": null
+                          }
+                        },
+                        "mergingExprs": {
+                          "17": "aggSetUnion(s17) "
+                        },
+                        "usedDisk": false,
+                        "spills": 0,
+                        "spilledBytes": 0,
+                        "spilledRecords": 0,
+                        "spilledDataStorageSize": 0,
+                        "inputStage": {
+                          "stage": "unwind",
+                          "planNodeId": 4,
+                          "nReturned": 400,
+                          "executionTimeMillisEstimate": 0,
+                          "opens": 400,
+                          "closes": 400,
+                          "saveState": 4,
+                          "restoreState": 4,
+                          "isEOF": 1,
+                          "inputSlot": 13,
+                          "outSlot": 14,
+                          "outIndexSlot": 15,
+                          "preserveNullAndEmptyArrays": 1,
+                          "inputStage": {
+                            "stage": "project",
+                            "planNodeId": 4,
+                            "nReturned": 400,
+                            "executionTimeMillisEstimate": 0,
+                            "opens": 400,
+                            "closes": 400,
+                            "saveState": 4,
+                            "restoreState": 4,
+                            "isEOF": 1,
+                            "projections": {
+                              "13": "getField(s10, \"_id\") "
+                            },
+                            "inputStage": {
+                              "stage": "limit",
+                              "planNodeId": 4,
+                              "nReturned": 400,
+                              "executionTimeMillisEstimate": 0,
+                              "opens": 400,
+                              "closes": 400,
+                              "saveState": 4,
+                              "restoreState": 4,
+                              "isEOF": 1,
+                              "limit": 1,
+                              "inputStage": {
+                                "stage": "coscan",
+                                "planNodeId": 4,
+                                "nReturned": 400,
+                                "executionTimeMillisEstimate": 0,
+                                "opens": 400,
+                                "closes": 400,
+                                "saveState": 4,
+                                "restoreState": 4,
+                                "isEOF": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "stage": "nlj",
+                    "planNodeId": 4,
+                    "nReturned": 600,
+                    "executionTimeMillisEstimate": 0,
+                    "opens": 1,
+                    "closes": 1,
+                    "saveState": 4,
+                    "restoreState": 4,
+                    "isEOF": 1,
+                    "totalDocsExamined": 600,
+                    "totalKeysExamined": 0,
+                    "collectionScans": 1,
+                    "collectionSeeks": 0,
+                    "indexScans": 0,
+                    "indexSeeks": 0,
+                    "indexesUsed": [],
+                    "innerOpens": 600,
+                    "innerCloses": 1,
+                    "outerProjects": [11],
+                    "outerCorrelated": [11],
+                    "outerStage": {
+                      "stage": "scan",
+                      "planNodeId": 4,
+                      "nReturned": 600,
+                      "executionTimeMillisEstimate": 0,
+                      "opens": 1,
+                      "closes": 1,
+                      "saveState": 4,
+                      "restoreState": 4,
+                      "isEOF": 1,
+                      "numReads": 600,
+                      "recordSlot": 11,
+                      "recordIdSlot": 12,
+                      "scanFieldNames": [],
+                      "scanFieldSlots": []
+                    },
+                    "innerStage": {
+                      "stage": "group",
+                      "planNodeId": 4,
+                      "nReturned": 600,
+                      "executionTimeMillisEstimate": 0,
+                      "opens": 600,
+                      "closes": 1,
+                      "saveState": 4,
+                      "restoreState": 4,
+                      "isEOF": 1,
+                      "groupBySlots": [],
+                      "expressions": {
+                        "24": "addToSet(s23) ",
+                        "initExprs": {
+                          "24": null
+                        }
+                      },
+                      "mergingExprs": {
+                        "25": "aggSetUnion(s25) "
+                      },
+                      "usedDisk": false,
+                      "spills": 0,
+                      "spilledBytes": 0,
+                      "spilledRecords": 0,
+                      "spilledDataStorageSize": 0,
+                      "inputStage": {
+                        "stage": "nlj",
+                        "planNodeId": 4,
+                        "nReturned": 600,
+                        "executionTimeMillisEstimate": 0,
+                        "opens": 600,
+                        "closes": 600,
+                        "saveState": 4,
+                        "restoreState": 4,
+                        "isEOF": 1,
+                        "totalDocsExamined": 0,
+                        "totalKeysExamined": 0,
+                        "collectionScans": 0,
+                        "collectionSeeks": 0,
+                        "indexScans": 0,
+                        "indexSeeks": 0,
+                        "indexesUsed": [],
+                        "innerOpens": 600,
+                        "innerCloses": 600,
+                        "outerProjects": [],
+                        "outerCorrelated": [19],
+                        "outerStage": {
+                          "stage": "project",
+                          "planNodeId": 4,
+                          "nReturned": 600,
+                          "executionTimeMillisEstimate": 0,
+                          "opens": 600,
+                          "closes": 600,
+                          "saveState": 4,
+                          "restoreState": 4,
+                          "isEOF": 1,
+                          "projections": {
+                            "19": "(getField(s11, \"saleId\") ?: null) "
+                          },
+                          "inputStage": {
+                            "stage": "limit",
+                            "planNodeId": 4,
+                            "nReturned": 600,
+                            "executionTimeMillisEstimate": 0,
+                            "opens": 600,
+                            "closes": 600,
+                            "saveState": 4,
+                            "restoreState": 4,
+                            "isEOF": 1,
+                            "limit": 1,
+                            "inputStage": {
+                              "stage": "coscan",
+                              "planNodeId": 4,
+                              "nReturned": 600,
+                              "executionTimeMillisEstimate": 0,
+                              "opens": 600,
+                              "closes": 600,
+                              "saveState": 4,
+                              "restoreState": 4,
+                              "isEOF": 0
+                            }
+                          }
+                        },
+                        "innerStage": {
+                          "stage": "branch",
+                          "planNodeId": 4,
+                          "nReturned": 600,
+                          "executionTimeMillisEstimate": 0,
+                          "opens": 600,
+                          "closes": 600,
+                          "saveState": 4,
+                          "restoreState": 4,
+                          "isEOF": 1,
+                          "numTested": 600,
+                          "thenBranchOpens": 0,
+                          "thenBranchCloses": 0,
+                          "elseBranchOpens": 600,
+                          "elseBranchCloses": 600,
+                          "filter": "isArray(s19) ",
+                          "thenSlots": [22],
+                          "elseSlots": [19],
+                          "outputSlots": [23],
+                          "thenStage": {
+                            "stage": "union",
+                            "planNodeId": 4,
+                            "nReturned": 0,
+                            "executionTimeMillisEstimate": 0,
+                            "opens": 0,
+                            "closes": 0,
+                            "saveState": 4,
+                            "restoreState": 4,
+                            "isEOF": 0,
+                            "inputSlots": [20, 19],
+                            "outputSlots": [22],
+                            "inputStages": [
+                              {
+                                "stage": "unwind",
+                                "planNodeId": 4,
+                                "nReturned": 0,
+                                "executionTimeMillisEstimate": 0,
+                                "opens": 0,
+                                "closes": 0,
+                                "saveState": 4,
+                                "restoreState": 4,
+                                "isEOF": 0,
+                                "inputSlot": 19,
+                                "outSlot": 20,
+                                "outIndexSlot": 21,
+                                "preserveNullAndEmptyArrays": 1,
+                                "inputStage": {
+                                  "stage": "limit",
+                                  "planNodeId": 4,
+                                  "nReturned": 0,
+                                  "executionTimeMillisEstimate": 0,
+                                  "opens": 0,
+                                  "closes": 0,
+                                  "saveState": 4,
+                                  "restoreState": 4,
+                                  "isEOF": 0,
+                                  "inputStage": {
+                                    "stage": "coscan",
+                                    "planNodeId": 4,
+                                    "nReturned": 0,
+                                    "executionTimeMillisEstimate": 0,
+                                    "opens": 0,
+                                    "closes": 0,
+                                    "saveState": 4,
+                                    "restoreState": 4,
+                                    "isEOF": 0
+                                  }
+                                }
+                              },
+                              {
+                                "stage": "limit",
+                                "planNodeId": 4,
+                                "nReturned": 0,
+                                "executionTimeMillisEstimate": 0,
+                                "opens": 0,
+                                "closes": 0,
+                                "saveState": 4,
+                                "restoreState": 4,
+                                "isEOF": 0,
+                                "inputStage": {
+                                  "stage": "coscan",
+                                  "planNodeId": 4,
+                                  "nReturned": 0,
+                                  "executionTimeMillisEstimate": 0,
+                                  "opens": 0,
+                                  "closes": 0,
+                                  "saveState": 4,
+                                  "restoreState": 4,
+                                  "isEOF": 0
+                                }
+                              }
+                            ]
+                          },
+                          "elseStage": {
+                            "stage": "limit",
+                            "planNodeId": 4,
+                            "nReturned": 600,
+                            "executionTimeMillisEstimate": 0,
+                            "opens": 600,
+                            "closes": 600,
+                            "saveState": 4,
+                            "restoreState": 4,
+                            "isEOF": 1,
+                            "limit": 1,
+                            "inputStage": {
+                              "stage": "coscan",
+                              "planNodeId": 4,
+                              "nReturned": 600,
+                              "executionTimeMillisEstimate": 0,
+                              "opens": 600,
+                              "closes": 600,
+                              "saveState": 4,
+                              "restoreState": 4,
+                              "isEOF": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "nReturned": 400,
+      "executionTimeMillisEstimate": 2
+    },
+    {
+      "$project": {
+        "_id": true,
+        "amount": true,
+        "n": {
+          "$size": ["$o"]
+        }
+      },
+      "nReturned": 400,
+      "executionTimeMillisEstimate": 2
+    }
+  ],
+  "queryShapeHash": "1BAAC59274F5D8AA62673E59F2378B8A977F9AA52D79A202CB29FBD81432D5D0",
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "8.0.15"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeEngine",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "amount": {
+            "$lt": 400
+          }
+        }
+      },
+      {
+        "$lookup": {
+          "from": "orders",
+          "localField": "_id",
+          "foreignField": "saleId",
+          "as": "o"
+        }
+      },
+      {
+        "$project": {
+          "amount": 1,
+          "n": {
+            "$size": "$o"
+          }
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

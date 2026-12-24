@@ -1,0 +1,140 @@
+# The project name is pinned: compose would otherwise name the project after this folder.
+name: monghoul
+services:
+  mongodb-demo:
+    build:
+      context: ./mongodb-demo
+    container_name: monghoul-demo
+    ports:
+      # Published unchanged rather than mapped onto 27017: the set advertises the port it listens
+      # on, so the address it hands a driver has to mean the same thing inside and outside the
+      # container. `docker/mongodb-demo/entrypoint.sh` has the account.
+      - "127.0.0.1:27099:27099"
+    healthcheck:
+      # The image's own HEALTHCHECK waits for the replica set to elect a primary. Repeated here so
+      # `up -d --wait` blocks on the same condition whichever definition compose reads.
+      test: ["CMD", "test", "-f", "/tmp/rs-ready"]
+      interval: 2s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+    networks:
+      - monghoul-demo
+
+  # The PostgreSQL demo server. The image is the test fixture's pinned PostgreSQL 18.6. The
+  # image's entrypoint runs `docker/postgresql-demo/seed.sql` at the first start, and the data
+  # directory is a tmpfs. Compose reuses a running container, so `demo:up` recreates this one
+  # (`--force-recreate`), and each `demo:up` starts from the seed. Its port listens on loopback
+  # only. The logins are in the seed file's header and in `.wiki/guides/demo-queries-postgresql.md`.
+  postgres-demo:
+    image: postgres:18.6@sha256:fc973eb97c9fd04bfa1840e0f510719a584ccb3be8debfe6a4144637a9dfe8cf
+    container_name: monghoul-postgres-demo
+    environment:
+      POSTGRES_USER: monghoul_demo
+      POSTGRES_PASSWORD: monghoul-demo
+      POSTGRES_DB: shop
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8
+    volumes:
+      - ./postgresql-demo/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+    # The 18 image's VOLUME is /var/lib/postgresql; PGDATA is a folder under it.
+    tmpfs:
+      - /var/lib/postgresql
+    ports:
+      - "127.0.0.1:54099:5432"
+    healthcheck:
+      # The seed runs on a server that listens on the socket only, so a TCP answer means it is done.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "monghoul_demo", "-d", "shop"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    networks:
+      - monghoul-demo
+
+  # The ClickHouse demo server. The image is the test fixture's pinned ClickHouse 26.8. Its
+  # entrypoint runs `docker/clickhouse-demo/initdb/*.sql` at the first start, in name order, on a
+  # tmpfs data directory, so each `demo:up` starts from the seed (`--force-recreate`, as for
+  # PostgreSQL). The seed holds three million events and takes about 20 seconds. The HTTP port
+  # listens on loopback only. The logins are in `10-schema.sql`'s header and in
+  # `.wiki/guides/demo-queries-clickhouse.md`. The writer's databases (`45-writes.sql`) hold a table for each
+  # ClickHouse write. The seed version in `90-marker.sql` tracks them, so `demo:check` asks for a
+  # `demo:up` until the container is made again. `bun run demo:commit-drop -- --clickhouse` loses
+  # each write's answer on 58098.
+  clickhouse-demo:
+    image: clickhouse/clickhouse-server:26.8.34.13@sha256:8b28eb09479c36c4533eec7a6268917d04ba3a6fd90e3f4205f70e761b6d7779
+    container_name: monghoul-clickhouse-demo
+    environment:
+      CLICKHOUSE_USER: monghoul_demo
+      CLICKHOUSE_PASSWORD: monghoul-demo
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ./clickhouse-demo/initdb:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/clickhouse:size=2g
+    mem_limit: 3g
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    ports:
+      - "127.0.0.1:58099:8123"
+    healthcheck:
+      # The marker is the seed's last file, so its row means the whole seed ran.
+      test:
+        [
+          "CMD",
+          "clickhouse-client",
+          "--user",
+          "monghoul_demo",
+          "--password",
+          "monghoul-demo",
+          "-q",
+          "SELECT count() FROM demo.demo_info"
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+      start_period: 5s
+    networks:
+      - monghoul-demo
+
+  # The Redis demo server. The image is the Redis test fixture's pinned Redis 8.10.3. The image's
+  # own start script loads its modules, JSON and the vector set among them, for a `redis-server`
+  # command. A second `--loadmodule` of JSON stops the server, which is why the fixture, with a
+  # start script of its own, names it and this does not. It starts empty on a tmpfs, saves nothing
+  # to disk, and `scripts/lib/demoSeeds/redisDemo.ts` seeds it after the health check. The port
+  # listens on loopback only. The logins are in `docker/redis-demo/users.acl` and in
+  # `.wiki/guides/demo-queries-redis.md`.
+  redis-demo:
+    image: redis:8.10.3@sha256:4764ce37931aac77c0d033680b339b19b4a4a81772204d268947cb851212d0ac
+    container_name: monghoul-redis-demo
+    command:
+      - redis-server
+      - --aclfile
+      - /demo/users.acl
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --dir
+      - /data
+    volumes:
+      - ./redis-demo/users.acl:/demo/users.acl:ro
+    tmpfs:
+      - /data
+    ports:
+      - "127.0.0.1:56399:6379"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "redis-cli --user monghoul_demo --pass monghoul-demo --no-auth-warning ping | grep -q PONG"
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    networks:
+      - monghoul-demo
+
+networks:
+  monghoul-demo:
+    driver: bridge

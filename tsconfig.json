@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@shared/*": ["./src/shared/*"],
+      "@sidecar/*": ["./src/sidecar/*"],
+      "@tests/*": ["./tests/*"]
+    }
+  },
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.web.json" },
+    { "path": "./tsconfig.scripts.json" }
+  ]
+}

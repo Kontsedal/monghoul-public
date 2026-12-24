@@ -1,0 +1,202 @@
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+  color: var(--color-foreground-tertiary);
+}
+
+.loader-mounted {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.loader-fullscreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background);
+  z-index: var(--z-loader);
+}
+
+.loader-small {
+  width: 24px;
+  height: 24px;
+}
+
+.loader-medium {
+  width: 36px;
+  height: 36px;
+}
+
+.loader-large {
+  width: 52px;
+  height: 52px;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.loader-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.loader-bar-1 {
+  animation: loader-pulse-a 1.4s ease-in-out infinite;
+}
+
+.loader-bar-2 {
+  animation: loader-pulse-b 1s ease-in-out 0.3s infinite;
+}
+
+.loader-bar-3 {
+  animation: loader-pulse-a 1.2s ease-in-out 0.7s infinite;
+}
+
+.loader-bar-4 {
+  animation: loader-pulse-b 1.6s ease-in-out 0.1s infinite;
+}
+
+@keyframes loader-pulse-a {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scaleY(0.35);
+    opacity: 0.3;
+  }
+  55% {
+    transform: scaleY(0.7);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scaleY(0.45);
+    opacity: 0.4;
+  }
+}
+
+@keyframes loader-pulse-b {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scaleY(0.5);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(0.8);
+    opacity: 0.75;
+  }
+  65% {
+    transform: scaleY(0.3);
+    opacity: 0.25;
+  }
+}
+
+.loader-logo {
+  opacity: 0;
+  animation: loader-fade-in 0.4s ease-out 0.1s forwards;
+}
+
+@keyframes loader-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The progress track, in fullscreen mode. */
+.loader-progress {
+  width: 120px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.1;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loader-progress-bar {
+  width: 40%;
+  height: 100%;
+  background: currentColor;
+  opacity: 0.6;
+  border-radius: 2px;
+  animation: loader-slide 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform: translateX(-100%);
+}
+
+/* Under reduced motion the bars stand still at full height, the logo is simply there, and the
+   progress track is full and faint, as the footer's indeterminate bar is. */
+@media (prefers-reduced-motion: reduce) {
+  .loader-bar-1,
+  .loader-bar-2,
+  .loader-bar-3,
+  .loader-bar-4 {
+    animation: none;
+  }
+
+  .loader-logo {
+    animation: none;
+    opacity: 1;
+  }
+
+  .loader-progress-bar {
+    animation: none;
+    transform: none;
+    width: 100%;
+    opacity: 0.3;
+  }
+}
+
+@keyframes loader-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.loader-message {
+  font-size: 11px;
+  color: currentColor;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .loader-large {
+    width: 44px;
+    height: 44px;
+  }
+
+  .loader-medium {
+    width: 32px;
+    height: 32px;
+  }
+
+  .loader-message {
+    font-size: 10px;
+  }
+}

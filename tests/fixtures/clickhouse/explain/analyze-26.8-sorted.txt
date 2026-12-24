@@ -1,0 +1,26 @@
+Query summary:
+  Time:        14.46 ms (planning 504.37 us · execution 13.96 ms)
+  Read:        20.00 million rows, 160.00 MB (1.43 billion rows/s., 11.46 GB/s.)
+  Peak memory: 264.55 KiB
+
+Output: number
+
+Expression (Project names)
+│  I/O: rows 3 → 3 · 24 B → 24 B
+│    time 290.00 ns (0.0%) · parallelism 0.90/1
+└──Limit (preliminary LIMIT)
+   │  Limit 3
+   │  Offset 0
+   │  I/O: rows 3 → 3 · 24 B → 24 B
+   └──Sorting (Sorting for ORDER BY)
+      │  Sort description: number DESC
+      │  Limit 3
+      │  I/O: rows 20.00 million → 3 (0.00%) · 160.00 MB → 24 B
+      │    Stage (sorting): time 11.38 ms (81.5%) · parallelism 1.00/1
+      └──Expression ((Before ORDER BY + (Projection + Change column names to column identifiers)))
+         │  I/O: rows 20.00 million → 20.00 million · 160.00 MB → 160.00 MB
+         │    time 108.42 us (0.8%) · parallelism 0.88/1
+         └──ReadFromSystemNumbers
+               Output: number
+               I/O: rows 0 → 20.00 million · 0 B → 160.00 MB
+                 time 1.72 ms (12.3%) · parallelism 0.99/1

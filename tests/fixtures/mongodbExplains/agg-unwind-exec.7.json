@@ -1,0 +1,193 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "region": {
+              "$eq": "us"
+            }
+          },
+          "queryHash": "9D205C59",
+          "planCacheKey": "A91AF07C",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "tags": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "region": 1
+                },
+                "indexName": "region_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "region": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "region": ["[\"us\", \"us\"]"]
+                }
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 1000,
+          "executionTimeMillis": 1,
+          "totalKeysExamined": 1000,
+          "totalDocsExamined": 1000,
+          "executionStages": {
+            "stage": "PROJECTION_SIMPLE",
+            "nReturned": 1000,
+            "executionTimeMillisEstimate": 0,
+            "works": 1001,
+            "advanced": 1000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 2,
+            "isEOF": 1,
+            "transformBy": {
+              "tags": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "nReturned": 1000,
+              "executionTimeMillisEstimate": 0,
+              "works": 1001,
+              "advanced": 1000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 2,
+              "restoreState": 2,
+              "isEOF": 1,
+              "docsExamined": 1000,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 1000,
+                "executionTimeMillisEstimate": 0,
+                "works": 1001,
+                "advanced": 1000,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 2,
+                "restoreState": 2,
+                "isEOF": 1,
+                "keyPattern": {
+                  "region": 1
+                },
+                "indexName": "region_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "region": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "region": ["[\"us\", \"us\"]"]
+                },
+                "keysExamined": 1000,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          }
+        }
+      },
+      "nReturned": 1000,
+      "executionTimeMillisEstimate": 1
+    },
+    {
+      "$unwind": {
+        "path": "$tags"
+      },
+      "nReturned": 2000,
+      "executionTimeMillisEstimate": 1
+    },
+    {
+      "$group": {
+        "_id": "$tags",
+        "n": {
+          "$sum": {
+            "$const": 1
+          }
+        }
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "n": 480
+      },
+      "totalOutputDataSizeBytes": 1225,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "numBytesSpilledEstimate": 0,
+      "spilledRecords": 0,
+      "nReturned": 5,
+      "executionTimeMillisEstimate": 1
+    }
+  ],
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "region": "us"
+        }
+      },
+      {
+        "$unwind": "$tags"
+      },
+      {
+        "$group": {
+          "_id": "$tags",
+          "n": {
+            "$sum": 1
+          }
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

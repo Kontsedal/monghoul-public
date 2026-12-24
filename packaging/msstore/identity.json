@@ -1,0 +1,7 @@
+{
+  "$comment": "Partner Center > Apps and games > Monghoul > Product management > Product identity. Not secret: every installed package shows these in its manifest. scripts/release/msstore-pack.ts reads this file.",
+  "identityName": "BohdanKontsedal.Monghoul",
+  "publisher": "CN=E3507659-2709-48D1-A337-5470ABC57A00",
+  "publisherDisplayName": "Bohdan Kontsedal",
+  "storeId": "9NLS7C6VSG5S"
+}

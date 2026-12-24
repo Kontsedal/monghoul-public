@@ -1,0 +1,252 @@
+{
+  "explainVersion": "2",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "parsedQuery": {},
+    "indexFilterSet": false,
+    "queryHash": "5E354951",
+    "planCacheShapeHash": "5E354951",
+    "planCacheKey": "A8A70885",
+    "optimizationTimeMillis": 0,
+    "optimizedPipeline": true,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "queryPlan": {
+        "stage": "SORT",
+        "planNodeId": 4,
+        "sortPattern": {
+          "total": -1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 5,
+        "type": "default",
+        "inputStage": {
+          "stage": "GROUP",
+          "planNodeId": 3,
+          "inputStage": {
+            "stage": "PROJECTION_DEFAULT",
+            "planNodeId": 2,
+            "transformBy": {
+              "_id": true,
+              "region": true,
+              "amount": true,
+              "k": {
+                "$mod": [
+                  "$amount",
+                  {
+                    "$const": 1500
+                  }
+                ]
+              }
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "planNodeId": 1,
+              "filter": {},
+              "direction": "forward"
+            }
+          }
+        }
+      },
+      "slotBasedPlan": {
+        "slots": "$$RESULT=s9 env: {  }",
+        "stages": "[4] sort [s10] [desc] [s9] 5ll \n[4] project [s10 = getSortKeyDesc(s8)] \n[3] project [s9 = newObj(\"_id\", s6, \"total\", s8)] \n[3] project [s8 = doubleDoubleSumFinalize(s7)] \n[3] group [s6] [s7 = aggDoubleDoubleSum(s1)] spillSlots[s5] mergingExprs[aggMergeDoubleDoubleSums(s5)] \n[3] project [s6 = (s4 ?: null)] \n[2] project [s4 = \n    if (typeMatch(s1, 1088) ?: true) \n    then null \n    else \n        if isNumber(s1) \n        then mod(s1, 1500) \n        else fail(7157718, \"$mod only supports numeric types\") \n] \n[1] scan s2 s3 none none none none none none lowPriority [s1 = amount] @\"ca640381-ea35-4332-b86d-33681ea51cfd\" true false "
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 5,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 2000,
+    "executionStages": {
+      "stage": "sort",
+      "planNodeId": 4,
+      "nReturned": 5,
+      "executionTimeMillisEstimate": 0,
+      "opens": 1,
+      "closes": 1,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "memLimit": 104857600,
+      "totalDataSizeSorted": 0,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "orderBySlots": {
+        "10": "desc"
+      },
+      "outputSlots": [9],
+      "inputStage": {
+        "stage": "project",
+        "planNodeId": 4,
+        "nReturned": 1500,
+        "executionTimeMillisEstimate": 0,
+        "opens": 1,
+        "closes": 1,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "projections": {
+          "10": "getSortKeyDesc(s8) "
+        },
+        "inputStage": {
+          "stage": "project",
+          "planNodeId": 3,
+          "nReturned": 1500,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "projections": {
+            "9": "newObj(\"_id\", s6, \"total\", s8) "
+          },
+          "inputStage": {
+            "stage": "project",
+            "planNodeId": 3,
+            "nReturned": 1500,
+            "executionTimeMillisEstimate": 0,
+            "opens": 1,
+            "closes": 1,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "projections": {
+              "8": "doubleDoubleSumFinalize(s7) "
+            },
+            "inputStage": {
+              "stage": "group",
+              "planNodeId": 3,
+              "nReturned": 1500,
+              "executionTimeMillisEstimate": 0,
+              "opens": 1,
+              "closes": 1,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "groupBySlots": [6],
+              "expressions": {
+                "7": "aggDoubleDoubleSum(s1) ",
+                "initExprs": {
+                  "7": null
+                }
+              },
+              "mergingExprs": {
+                "5": "aggMergeDoubleDoubleSums(s5) "
+              },
+              "usedDisk": false,
+              "spills": 0,
+              "spilledBytes": 0,
+              "spilledRecords": 0,
+              "spilledDataStorageSize": 0,
+              "inputStage": {
+                "stage": "project",
+                "planNodeId": 3,
+                "nReturned": 2000,
+                "executionTimeMillisEstimate": 0,
+                "opens": 1,
+                "closes": 1,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 1,
+                "projections": {
+                  "6": "(s4 ?: null) "
+                },
+                "inputStage": {
+                  "stage": "project",
+                  "planNodeId": 2,
+                  "nReturned": 2000,
+                  "executionTimeMillisEstimate": 0,
+                  "opens": 1,
+                  "closes": 1,
+                  "saveState": 0,
+                  "restoreState": 0,
+                  "isEOF": 1,
+                  "projections": {
+                    "4": "\n    if (typeMatch(s1, 1088) ?: true) \n    then null \n    else \n        if isNumber(s1) \n        then mod(s1, 1500) \n        else fail(7157718, \"$mod only supports numeric types\") \n"
+                  },
+                  "inputStage": {
+                    "stage": "scan",
+                    "planNodeId": 1,
+                    "nReturned": 2000,
+                    "executionTimeMillisEstimate": 0,
+                    "opens": 1,
+                    "closes": 1,
+                    "saveState": 0,
+                    "restoreState": 0,
+                    "isEOF": 1,
+                    "numReads": 2000,
+                    "recordSlot": 2,
+                    "recordIdSlot": 3,
+                    "scanFieldNames": ["amount"],
+                    "scanFieldSlots": [1]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "queryShapeHash": "7ADA1260DC9E8712509F2ACB9CD7B734CD5629BC78ED0A3B745439A30D2C371B",
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$project": {
+          "region": 1,
+          "amount": 1,
+          "k": {
+            "$mod": ["$amount", 1500]
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$k",
+          "total": {
+            "$sum": "$amount"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "total": -1
+        }
+      },
+      {
+        "$limit": 5
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "8.0.15"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeEngine",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

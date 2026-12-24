@@ -1,0 +1,113 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "shop.sales",
+    "indexFilterSet": false,
+    "parsedQuery": {
+      "flag": {
+        "$eq": true
+      }
+    },
+    "queryHash": "526A6EFD",
+    "planCacheKey": "526A6EFD",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+      "stage": "SORT",
+      "sortPattern": {
+        "createdAt": 1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 3,
+      "type": "simple",
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "flag": {
+            "$eq": true
+          }
+        },
+        "direction": "forward"
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 3,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 2000,
+    "executionStages": {
+      "stage": "SORT",
+      "nReturned": 3,
+      "executionTimeMillisEstimate": 0,
+      "works": 2005,
+      "advanced": 3,
+      "needTime": 2001,
+      "needYield": 0,
+      "saveState": 2,
+      "restoreState": 2,
+      "isEOF": 1,
+      "sortPattern": {
+        "createdAt": 1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 3,
+      "type": "simple",
+      "totalDataSizeSorted": 438,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "flag": {
+            "$eq": true
+          }
+        },
+        "nReturned": 40,
+        "executionTimeMillisEstimate": 0,
+        "works": 2001,
+        "advanced": 40,
+        "needTime": 1960,
+        "needYield": 0,
+        "saveState": 2,
+        "restoreState": 2,
+        "isEOF": 1,
+        "direction": "forward",
+        "docsExamined": 2000
+      }
+    }
+  },
+  "command": {
+    "find": "sales",
+    "filter": {
+      "flag": true
+    },
+    "sort": {
+      "createdAt": 1
+    },
+    "limit": 3,
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "ok": 1
+}

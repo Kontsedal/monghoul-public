@@ -1,0 +1,101 @@
+# The PostgreSQL test fixture. It is separate from docker/docker-compose.test.yml, so the MongoDB suites
+# keep their start-up cost. Every port listens on loopback only. Each server's data directory is
+# a tmpfs at the path the image declares as its volume, so Docker mounts no volume and each start
+# begins from the seed. The credentials are test-only and exist nowhere else.
+#
+# One fixture runs per machine (fixed names and ports). Start and stop it with the scripts below,
+# not with `docker compose` directly: `up` passes the seed files' hash, which the fixture case
+# checks, and it refuses a fixture that another checkout started.
+#
+#   bun run test:postgres:up     start it and wait for the health checks
+#   bun run test:postgres        the live suites (tests/integration/providers/postgresql)
+#   bun run test:postgres:down   remove this project's containers and volumes only
+#
+# The images are pinned by digest: PostgreSQL 15.19 and 18.6 (Debian pgdg13), PgBouncer 1.26.0
+# (Alpine).
+name: monghoul-pgtest
+
+x-postgres: &postgres
+  entrypoint: ["bash", "/fixture/start.sh"]
+  environment:
+    POSTGRES_USER: monghoul_admin
+    POSTGRES_PASSWORD: monghoul-fixture-admin
+    POSTGRES_DB: monghoul_provider_test
+    POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8
+    MONGHOUL_PG_SEED_SHA: ${MONGHOUL_PG_SEED_SHA:-unset}
+  volumes:
+    - ./postgresql/start.sh:/fixture/start.sh:ro
+    - ./postgresql/certs:/fixture-certs:ro
+    - ../tests/fixtures/postgresql/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "monghoul_admin", "-d", "monghoul_provider_test"]
+    interval: 2s
+    timeout: 5s
+    retries: 30
+  networks:
+    - monghoul-pgtest
+
+services:
+  postgres15:
+    <<: *postgres
+    image: postgres:15.19@sha256:7e2070cf6ad06fb3cbbd141b1bafbb7fd5bb63e2b6001e6daf34448eb555e4b3
+    container_name: monghoul-pgtest-15
+    # The 15 image's VOLUME and PGDATA are /var/lib/postgresql/data.
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:25432:5432"
+
+  postgres18:
+    <<: *postgres
+    image: postgres:18.6@sha256:fc973eb97c9fd04bfa1840e0f510719a584ccb3be8debfe6a4144637a9dfe8cf
+    container_name: monghoul-pgtest-18
+    # The 18 image's VOLUME is /var/lib/postgresql; PGDATA is a folder under it.
+    tmpfs:
+      - /var/lib/postgresql
+    ports:
+      - "127.0.0.1:25433:5432"
+
+  # Transaction pooling in front of PostgreSQL 18. Two server connections per pool (one pool per
+  # role), so a client's transactions move between backends. The role monghoul_pool has its own
+  # pool for the cases that need to know who holds its servers.
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.0-p0@sha256:b17551c776ef7e5769ef80b956d20f85e2fd25dd8912d31d58f782aad495b711
+    container_name: monghoul-pgtest-pgbouncer
+    environment:
+      DB_HOST: postgres18
+      DB_NAME: monghoul_provider_test
+      DB_USER: monghoul_admin
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: "2"
+      ADMIN_USERS: monghoul_admin
+    volumes:
+      - ./postgresql/pgbouncer-userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    depends_on:
+      postgres18:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:25434:5432"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z 127.0.0.1 5432"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    networks:
+      - monghoul-pgtest
+
+  # An SSH server that reaches the servers by their service names. Password login,
+  # the image of docker/docker-compose.test.yml's ssh-server.
+  ssh:
+    build:
+      context: ./ssh-server
+    container_name: monghoul-pgtest-ssh
+    ports:
+      - "127.0.0.1:25422:22"
+    networks:
+      - monghoul-pgtest
+
+networks:
+  monghoul-pgtest:
+    driver: bridge

@@ -1,0 +1,251 @@
+{
+  "queryPlanner": {
+    "mongosPlannerVersion": 1,
+    "winningPlan": {
+      "stage": "SHARD_MERGE",
+      "shards": [
+        {
+          "shardName": "sh7b",
+          "connectionString": "sh7b/xp-fix3-sh7b:27018",
+          "serverInfo": {
+            "host": "3d2567bf5c09",
+            "port": 27018,
+            "version": "7.0.30",
+            "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+          },
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "note": {
+              "$eq": "x"
+            }
+          },
+          "queryHash": "24D50007",
+          "planCacheKey": "24D50007",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "SHARDING_FILTER",
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "note": {
+                  "$eq": "x"
+                }
+              },
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        {
+          "shardName": "sh7a",
+          "connectionString": "sh7a/xp-fix3-sh7a:27018",
+          "serverInfo": {
+            "host": "64e85ee74859",
+            "port": 27018,
+            "version": "7.0.30",
+            "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+          },
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "note": {
+              "$eq": "x"
+            }
+          },
+          "queryHash": "24D50007",
+          "planCacheKey": "24D50007",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "SHARDING_FILTER",
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "note": {
+                  "$eq": "x"
+                }
+              },
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        }
+      ]
+    }
+  },
+  "executionStats": {
+    "nReturned": 572,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+      "stage": "SHARD_MERGE",
+      "nReturned": 572,
+      "executionTimeMillis": 1,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 4000,
+      "totalChildMillis": 0,
+      "shards": [
+        {
+          "shardName": "sh7b",
+          "executionSuccess": true,
+          "nReturned": 303,
+          "executionTimeMillis": 0,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 2018,
+          "executionStages": {
+            "stage": "SHARDING_FILTER",
+            "nReturned": 303,
+            "executionTimeMillisEstimate": 0,
+            "works": 2019,
+            "advanced": 303,
+            "needTime": 1715,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 2,
+            "isEOF": 1,
+            "chunkSkips": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "note": {
+                  "$eq": "x"
+                }
+              },
+              "nReturned": 303,
+              "executionTimeMillisEstimate": 0,
+              "works": 2019,
+              "advanced": 303,
+              "needTime": 1715,
+              "needYield": 0,
+              "saveState": 2,
+              "restoreState": 2,
+              "isEOF": 1,
+              "direction": "forward",
+              "docsExamined": 2018
+            }
+          }
+        },
+        {
+          "shardName": "sh7a",
+          "executionSuccess": true,
+          "nReturned": 269,
+          "executionTimeMillis": 0,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 1982,
+          "executionStages": {
+            "stage": "SHARDING_FILTER",
+            "nReturned": 269,
+            "executionTimeMillisEstimate": 0,
+            "works": 1983,
+            "advanced": 269,
+            "needTime": 1713,
+            "needYield": 0,
+            "saveState": 1,
+            "restoreState": 1,
+            "isEOF": 1,
+            "chunkSkips": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "note": {
+                  "$eq": "x"
+                }
+              },
+              "nReturned": 269,
+              "executionTimeMillisEstimate": 0,
+              "works": 1983,
+              "advanced": 269,
+              "needTime": 1713,
+              "needYield": 0,
+              "saveState": 1,
+              "restoreState": 1,
+              "isEOF": 1,
+              "direction": "forward",
+              "docsExamined": 1982
+            }
+          }
+        }
+      ]
+    }
+  },
+  "serverInfo": {
+    "host": "c12c73d2740c",
+    "port": 27017,
+    "version": "7.0.30",
+    "gitVersion": "67480f41dfa5802ce14af5c95bd0e9826d3b2131"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "find": "sales",
+    "filter": {
+      "note": "x"
+    },
+    "lsid": {
+      "id": {
+        "$binary": {
+          "base64": "iH/QWUFHR2G9iMOotdpsFw==",
+          "subType": "04"
+        }
+      }
+    },
+    "$clusterTime": {
+      "clusterTime": {
+        "$timestamp": {
+          "t": 1796085482,
+          "i": 13
+        }
+      },
+      "signature": {
+        "hash": {
+          "$binary": {
+            "base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "subType": "00"
+          }
+        },
+        "keyId": 0
+      }
+    },
+    "$db": "shop"
+  },
+  "ok": 1,
+  "$clusterTime": {
+    "clusterTime": {
+      "$timestamp": {
+        "t": 1796085482,
+        "i": 13
+      }
+    },
+    "signature": {
+      "hash": {
+        "$binary": {
+          "base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "subType": "00"
+        }
+      },
+      "keyId": 0
+    }
+  },
+  "operationTime": {
+    "$timestamp": {
+      "t": 1796085482,
+      "i": 13
+    }
+  }
+}

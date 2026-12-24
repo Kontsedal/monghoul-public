@@ -1,0 +1,197 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "shop.sales",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "amount": {
+              "$lt": 400
+            }
+          },
+          "queryHash": "3E9CEAE6",
+          "planCacheKey": "72552DC4",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "_id": 1,
+              "amount": 1
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "amount": 1
+                },
+                "indexName": "amount_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "amount": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "amount": ["[-inf.0, 400)"]
+                }
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 400,
+          "executionTimeMillis": 42,
+          "totalKeysExamined": 400,
+          "totalDocsExamined": 400,
+          "executionStages": {
+            "stage": "PROJECTION_SIMPLE",
+            "nReturned": 400,
+            "executionTimeMillisEstimate": 0,
+            "works": 401,
+            "advanced": 400,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 1,
+            "restoreState": 1,
+            "isEOF": 1,
+            "transformBy": {
+              "_id": 1,
+              "amount": 1
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "nReturned": 400,
+              "executionTimeMillisEstimate": 0,
+              "works": 401,
+              "advanced": 400,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 1,
+              "restoreState": 1,
+              "isEOF": 1,
+              "docsExamined": 400,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 400,
+                "executionTimeMillisEstimate": 0,
+                "works": 401,
+                "advanced": 400,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 1,
+                "restoreState": 1,
+                "isEOF": 1,
+                "keyPattern": {
+                  "amount": 1
+                },
+                "indexName": "amount_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "amount": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "amount": ["[-inf.0, 400)"]
+                },
+                "keysExamined": 400,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          }
+        }
+      },
+      "nReturned": 400,
+      "executionTimeMillisEstimate": 0
+    },
+    {
+      "$lookup": {
+        "from": "orders",
+        "as": "o",
+        "localField": "_id",
+        "foreignField": "saleId"
+      },
+      "totalDocsExamined": 240000,
+      "totalKeysExamined": 0,
+      "collectionScans": 400,
+      "indexesUsed": [],
+      "nReturned": 400,
+      "executionTimeMillisEstimate": 42
+    },
+    {
+      "$project": {
+        "_id": true,
+        "amount": true,
+        "n": {
+          "$size": ["$o"]
+        }
+      },
+      "nReturned": 400,
+      "executionTimeMillisEstimate": 42
+    }
+  ],
+  "serverInfo": {
+    "host": "mongodb",
+    "port": 27017,
+    "version": "7.0.30"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+  },
+  "command": {
+    "aggregate": "sales",
+    "pipeline": [
+      {
+        "$match": {
+          "amount": {
+            "$lt": 400
+          }
+        }
+      },
+      {
+        "$lookup": {
+          "from": "orders",
+          "localField": "_id",
+          "foreignField": "saleId",
+          "as": "o"
+        }
+      },
+      {
+        "$project": {
+          "amount": 1,
+          "n": {
+            "$size": "$o"
+          }
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "ok": 1
+}

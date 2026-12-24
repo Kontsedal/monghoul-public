@@ -1,0 +1,458 @@
+name: Release
+
+# Trust: runs only on a `v*` tag. Secrets live in protected environments that accept `v*` tags
+# only. No job restores the Actions cache, which `main` runs can write: setup-bun runs with
+# `no-cache`.
+
+# One path from a tag to a published release. RELEASING.md is the maintainer's guide; this file
+# is the machine half of it.
+#
+#   verify-tag    the tag is on main, every version file names it, its release log is finished,
+#                 and it is not published yet
+#   build         four legs, one per installer platform, signed; files go to workflow artifacts
+#   sign-updates  signs the four updater files with the updater key, with no dependency code
+#   assemble      latest.json, SHA256SUMS and two SBOMs; the folder goes to one artifact
+#   draft         attestations, then ONE draft release
+#   verify-draft  the draft holds exactly the release files, and they check out
+#   publish       waits for a maintainer's approval (the `publish` environment), then publishes
+#   distribute    winget, for a final release; a failure here does not fail the release
+#
+# Only `draft`, `verify-draft` and `publish` hold a write token, and only `draft` an OIDC token.
+# None of them installs dependencies: they run pinned actions and repository scripts that import
+# only Bun and repository files, under `bun --no-install`. `bun run lint:workflows` checks this.
+
+on:
+  push:
+    tags: ['v*']
+  # A re-run on a tag that exists. Run it ON the tag, so every job sees the tag as its ref:
+  #   gh workflow run release.yml --ref v3.0.0
+  workflow_dispatch:
+
+permissions: {}
+
+# One run per tag at a time; a second run waits and never cancels one half way. Runs of two tags
+# build side by side, and `publish` has its own group across all tags.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # The runner images, pinned. Each job takes its image from here through a YAML anchor, so this
+  # is the only place to change one. Ubuntu 22.04 builds Linux because the build host sets the
+  # oldest glibc the packages accept, and the download page promises 22.04. The Intel macOS image
+  # runs the x64 smoke test natively, with no Rosetta.
+  IMAGE_TOOLS: &image-tools ubuntu-24.04
+  IMAGE_LINUX: &image-linux ubuntu-22.04
+  IMAGE_WINDOWS: &image-windows windows-2025
+  IMAGE_MAC_ARM64: &image-mac-arm64 macos-15
+  IMAGE_MAC_X64: &image-mac-x64 macos-15-intel
+  # How the macOS legs sign: developer-id (Developer ID, notarization, the APPLE_* secrets) or
+  # adhoc (no Apple account, no APPLE_* secret read). This line is the switch; RELEASING.md,
+  # "When the Apple membership ends", is the procedure around it.
+  MAC_SIGNING: developer-id
+  # The toolchain. BUN_VERSION matches ci.yml; Rust comes from src-tauri/rust-toolchain.toml.
+  BUN_VERSION: '1.5.0'
+  NODE_VERSION: '22'
+  # cargo-cyclonedx writes the Rust SBOM. The hash is the release asset's SHA-256 on GitHub.
+  CARGO_CYCLONEDX_VERSION: '0.5.10'
+  CARGO_CYCLONEDX_SHA256: 2e4ef64a53c0a38d4b7d805c593b5f47ecd29821e98d81e484d03abaa0edb95f
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  verify-tag:
+    name: Verify the tag
+    # A fork's tag push, or a dispatch on a branch, stops here, before any job asks for a secret.
+    if: github.repository == 'Kontsedal/monghoul-public' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: *image-tools
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      # Full history, so the check can see that the tagged commit is on origin/main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
+      - name: Check the tag, the version files, the release log and the releases
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun run release:verify -- tag "$TAG" --repo "$GITHUB_REPOSITORY"
+
+  build:
+    name: Build (${{ matrix.target }})
+    needs: verify-tag
+    runs-on: ${{ matrix.image }}
+    # Notarization alone can take half an hour on a slow day.
+    timeout-minutes: 120
+    environment: release-signing
+    permissions:
+      contents: read
+    strategy:
+      # Every leg runs to its end, so one run shows every broken platform.
+      fail-fast: false
+      matrix:
+        include:
+          - target: mac-arm64
+            image: *image-mac-arm64
+          - target: mac-x64
+            image: *image-mac-x64
+          - target: linux-x64
+            image: *image-linux
+          - target: win-x64
+            image: *image-windows
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
+      # The Tauri CLI's launcher is a Node script.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      # The toolchain src-tauri/rust-toolchain.toml pins, the one `lint:rust` and `test:rust` use.
+      - name: Install the pinned Rust
+        run: |
+          toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' src-tauri/rust-toolchain.toml)"
+          rustup toolchain install "$toolchain" --profile minimal --no-self-update
+          (cd src-tauri && rustc --version)
+
+      # libdbus-1-dev: tao and the keyring crate link libdbus. libfuse2 is for the AppImage tools,
+      # although APPIMAGE_EXTRACT_AND_RUN keeps them from mounting anything.
+      - name: Install the Linux build packages
+        if: matrix.target == 'linux-x64'
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libfuse2 libdbus-1-dev
+
+      # Retried once: a native module's prebuild download sometimes fails and then succeeds.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - name: Write the App Store Connect API key
+        if: startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id'
+        env:
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+        run: |
+          umask 077
+          printf '%s\n' "$APPLE_API_KEY_CONTENT" > "$RUNNER_TEMP/apple-api-key.p8"
+          echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/apple-api-key.p8" >> "$GITHUB_ENV"
+
+      # Builds and checks one leg. On macOS in developer-id mode,
+      # `tauri build` imports the certificate into a temporary keychain, signs, notarizes and
+      # staples, and the script asks Gatekeeper to accept the app. In adhoc mode the Apple secrets
+      # stay empty, and the script signs ad-hoc and checks that signature. It also starts the packed
+      # sidecar once. The updater key is not here: a throwaway key signs the build, the leg keeps
+      # none of its .sig files, and `sign-updates` signs the updater file with the real key.
+      - name: Build, sign and smoke-test
+        env:
+          MIXPANEL_TOKEN: ${{ secrets.MIXPANEL_TOKEN }}
+          APPLE_CERTIFICATE: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_API_ISSUER: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_API_KEY: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_API_KEY || '' }}
+          TARGET: ${{ matrix.target }}
+        run: >
+          bun run release:build -- --target "$TARGET" --mac-signing "$MAC_SIGNING"
+          --out "$RUNNER_TEMP/release" --sign-updates-later
+          --hashes "$RUNNER_TEMP/hashes/updater-files.$TARGET.json"
+
+      - name: Delete the API key file
+        if: always() && startsWith(matrix.target, 'mac-')
+        run: rm -f "$RUNNER_TEMP/apple-api-key.p8"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.target }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+          # The installers are compressed already.
+          compression-level: 0
+
+      # The SHA-256 of the leg's updater file. `sign-updates` refuses a file that differs.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hashes-${{ matrix.target }}
+          path: ${{ runner.temp }}/hashes/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Holds the updater key, which installs can never stop trusting, so it installs nothing and runs
+  # no dependency code: only pinned actions and `scripts/release/release-sign-updates.ts`.
+  sign-updates:
+    name: Sign the updater files
+    needs: [verify-tag, build]
+    runs-on: *image-tools
+    timeout-minutes: 15
+    environment: updater-signing
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/release
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: hashes-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/hashes
+
+      # It checks each file against its build's SHA-256 before it reads the key.
+      - name: Sign the four updater files
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: >
+          bun --no-install scripts/release/release-sign-updates.ts "$TAG" --dir "$RUNNER_TEMP/release"
+          --hashes "$RUNNER_TEMP/hashes" --out "$RUNNER_TEMP/signatures"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-updater-signatures
+          path: ${{ runner.temp }}/signatures/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs dependency code: the SBOM build bundles the app in memory. So it holds a read-only token,
+  # and hands the finished folder to `draft` as one artifact.
+  assemble:
+    name: Assemble the release files
+    needs: [verify-tag, build, sign-updates]
+    runs-on: *image-tools
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
+      # cargo-cyclonedx reads `cargo metadata`, so the pinned Rust is needed, not a build.
+      - name: Install the pinned Rust
+        run: |
+          toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' src-tauri/rust-toolchain.toml)"
+          rustup toolchain install "$toolchain" --profile minimal --no-self-update
+
+      - name: Install cargo-cyclonedx
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=cargo-cyclonedx-x86_64-unknown-linux-gnu.tar.xz
+          gh release download "cargo-cyclonedx-$CARGO_CYCLONEDX_VERSION" --repo CycloneDX/cyclonedx-rust-cargo \
+            --pattern "$archive" --dir "$RUNNER_TEMP"
+          echo "$CARGO_CYCLONEDX_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/bin" --strip-components=1
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # The npm SBOM builds the sidecar and renderer bundles in memory to see what ships.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/release
+
+      - name: Write the SBOMs, latest.json and SHA256SUMS, and check the folder
+        run: bun run release:assemble -- "$TAG" --dir "$RUNNER_TEMP/release"
+
+      # The name does not match `release-*`, so a re-run of this job downloads only the builds.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assembled-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  # Holds the OIDC and write tokens, so it installs nothing and runs no dependency code: only the
+  # pinned actions and `scripts/release/release-draft.ts`, which imports Bun and repository files alone.
+  draft:
+    name: Attest and create the draft
+    needs: [verify-tag, assemble]
+    runs-on: *image-tools
+    timeout-minutes: 20
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the attestations
+      attestations: write
+    steps:
+      # The release log is the draft's notes, and the script checks the folder before it uploads.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: assembled-release
+          path: ${{ runner.temp }}/release
+
+      - name: List the installers and updater files for the SBOM attestations
+        run: grep -E '\.(dmg|app\.tar\.gz|exe|msi|deb|rpm|AppImage)$' "$RUNNER_TEMP/release/SHA256SUMS" > "$RUNNER_TEMP/installers.sha256"
+
+      # Build provenance for every release file: users check a download with
+      # `gh attestation verify <file> --repo Kontsedal/monghoul-public`.
+      - name: Attest the build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release/*
+
+      - name: Attest the npm SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/installers.sha256
+          sbom-path: ${{ runner.temp }}/release/Monghoul_${{ needs.verify-tag.outputs.version }}_sbom-npm.cdx.json
+
+      - name: Attest the Rust SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/installers.sha256
+          sbom-path: ${{ runner.temp }}/release/Monghoul_${{ needs.verify-tag.outputs.version }}_sbom-cargo.cdx.json
+
+      # Deletes a draft a failed run left for this tag (never a published release), then creates
+      # one complete draft with a single `gh release create`. `--no-install` stops Bun from
+      # fetching a package, since this checkout has no node_modules.
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun --no-install scripts/release/release-draft.ts create "$TAG" --dir "$RUNNER_TEMP/release" --repo "$GITHUB_REPOSITORY"
+
+  verify-draft:
+    name: Verify the draft
+    needs: [verify-tag, draft]
+    runs-on: *image-tools
+    timeout-minutes: 20
+    permissions:
+      # The API shows a draft only to a token that can write. This job writes nothing.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
+      - name: Check every file, the manifest, the checksums and the notes of the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun --no-install scripts/release/release-verify.ts draft "$TAG" --repo "$GITHUB_REPOSITORY"
+
+  publish:
+    name: Publish
+    needs: [verify-tag, verify-draft]
+    runs-on: *image-tools
+    timeout-minutes: 30
+    # One publish at a time across every tag, so two releases cannot flip in the wrong order. The
+    # group holds one waiting job: GitHub cancels an older waiting one, which publishes nothing.
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    # This environment has a required reviewer: nothing is public until a maintainer approves.
+    environment: publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
+      # The approval can come days after the check, so the draft is checked again.
+      - name: Check the draft again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun --no-install scripts/release/release-verify.ts draft "$TAG" --repo "$GITHUB_REPOSITORY"
+
+      # A final release becomes the latest one. A pre-release is never the latest.
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun --no-install scripts/release/release-draft.ts publish "$TAG" --repo "$GITHUB_REPOSITORY"
+
+      # Every installed app asks this URL. A final must appear there; a pre-release must not.
+      - name: Check what the updater URL serves
+        run: bun --no-install scripts/release/release-verify.ts updater "$TAG"
+
+  distribute:
+    name: Submit to winget
+    needs: [verify-tag, publish]
+    if: needs.verify-tag.outputs.prerelease == 'false'
+    runs-on: *image-windows
+    timeout-minutes: 20
+    environment: distribution
+    # The release is out by now. A winget failure is worth a look, not a red release.
+    continue-on-error: true
+    permissions: {}
+    steps:
+      - name: Submit the version update to winget-pkgs
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.verify-tag.outputs.version }}
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          # wingetcreate, pinned: the release asset and its SHA-256 on GitHub.
+          WINGETCREATE_URL: https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe
+          WINGETCREATE_SHA256: 63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413
+        run: |
+          if (-not $env:WINGET_TOKEN) {
+            Write-Host "::notice::WINGET_TOKEN is not set in the distribution environment, so winget is skipped."
+            exit 0
+          }
+          Invoke-WebRequest -Uri $env:WINGETCREATE_URL -OutFile wingetcreate.exe
+          $hash = (Get-FileHash wingetcreate.exe -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:WINGETCREATE_SHA256) { throw "wingetcreate.exe has SHA-256 $hash" }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/Monghoul_$($env:VERSION)_x64-setup.exe"
+          Write-Host "Submitting Monghoul.Monghoul $env:VERSION with $url"
+          .\wingetcreate.exe update Monghoul.Monghoul --version $env:VERSION --urls $url --submit --token $env:WINGET_TOKEN

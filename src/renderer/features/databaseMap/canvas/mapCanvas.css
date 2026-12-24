@@ -1,0 +1,93 @@
+/*
+ * The Database Map canvas over React Flow's base stylesheet. Every colour is a theme token, so the
+ * map follows the theme; React Flow's own defaults are light-theme greys.
+ *
+ * Scoped under `.map-canvas`, one class above React Flow's own selectors, so these win without an
+ * `!important`, and nothing here reaches another React Flow if one is ever added.
+ */
+
+.map-canvas .react-flow {
+  background: var(--color-background);
+}
+
+/* The one handle each side exists only because an edge needs one. It is never drawn. */
+.map-canvas .map-handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+}
+
+.map-canvas .react-flow__node {
+  cursor: default;
+}
+
+/* @xyflow/react 13 draws the pane's cursor on its `::before`, so a cursor on the pane itself is not
+   inherited by the nodes. These follow it. */
+.map-canvas .react-flow__pane::before {
+  cursor: grab;
+}
+
+.map-canvas .react-flow__pane.dragging::before {
+  cursor: grabbing;
+}
+
+.map-canvas .react-flow__background circle {
+  fill: var(--color-border);
+}
+
+.map-canvas .react-flow__minimap {
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.map-canvas .react-flow__minimap-mask {
+  fill: var(--color-background);
+  fill-opacity: 0.6;
+}
+
+.map-canvas .react-flow__minimap-node {
+  fill: var(--color-foreground-tertiary);
+  stroke: none;
+}
+
+.map-canvas .react-flow__minimap-node.map-minimap-selected {
+  fill: var(--color-primary);
+}
+
+.map-canvas .react-flow__panel {
+  margin: 8px 12px;
+}
+
+/* The selected collection: a ring outside its primary border, so a pick in the rail is plain to
+   see on a map zoomed out, where a 1px border alone is hard to see. */
+.map-canvas .map-node--selected {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+/* The collection the scan reads now: a ring that breathes, and a still ring without motion. */
+.map-canvas .map-node--scanning {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-canvas .map-node--scanning {
+    animation: map-node-scanning 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes map-node-scanning {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+}

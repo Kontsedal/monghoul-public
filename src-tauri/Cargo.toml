@@ -1,0 +1,75 @@
+[package]
+name = "monghoul"
+version = "2.3.0"
+description = "Desktop client for MongoDB, PostgreSQL, ClickHouse, SQLite, and Redis or Valkey"
+authors = ["Kontsedal"]
+license = "Apache-2.0"
+edition = "2024"
+
+[lib]
+name = "monghoul_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-log = { version = "2.8.0", features = ["colored"] }
+# Optional so the Mac App Store build can leave it out entirely: App Review refuses an app that
+# updates itself (guideline 2.4.5), and a plugin that is only turned off is still in the binary.
+tauri-plugin-updater = { version = "2", optional = true }
+tauri-plugin-process = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-single-instance = "2"
+log = "0.4.33"
+machine-uid = "0.6"
+sha2 = "0.11"
+# `sync-secret-service` is built on the C libdbus (keyring -> dbus-secret-service ->
+# libdbus-sys), NOT on the pure-Rust zbus. That costs nothing new here: tao -> tauri-runtime-wry
+# -> tauri brings `libdbus-sys` too, so every Linux build links it anyway.
+# `.github/workflows/release.yml` installs libdbus-1-dev explicitly rather than relying on the
+# runner image carrying it.
+#
+# Not `vendored`: it forwards to dbus-secret-service/vendored AND openssl/vendored, so it adds a
+# from-source OpenSSL build to the Linux release and would statically link libdbus for tao as
+# well as for keyring. Neither buys anything when the library is required either way.
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+getrandom = "0.4.3"
+base64 = "0.23.1"
+
+[features]
+default = ["self-update"]
+# The app's own updater, which checks `latest.json` on GitHub. Every build except the Mac App
+# Store one carries it.
+self-update = ["dep:tauri-plugin-updater"]
+# The Mac App Store build. Build it with `--no-default-features --features mas`, because the store
+# delivers its updates: `src/mas.rs` refuses to compile with `self-update` on. It adds the
+# security-scoped bookmarks of `src/bookmarks.rs`, which keep the sandbox's access to a picked
+# path after the app quits.
+mas = ["dep:objc2", "dep:objc2-foundation"]
+
+# The security-scoped bookmarks of the Mac App Store build (`src/bookmarks.rs`). Both crates are
+# already in the lockfile through tauri; only the `mas` feature links them here.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = "0.6", optional = true }
+objc2-foundation = { version = "0.3", optional = true, default-features = false, features = ["std", "NSArray", "NSData", "NSError", "NSString", "NSURL"] }
+
+# The WebView2 settings that turn the webview's form autofill off (`autofill.rs`). Both are already
+# in the lockfile through wry; the versions must stay the ones wry uses, or the types differ.
+[target.'cfg(target_os = "windows")'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+# Proc macros and build scripts are not stripped. A release build strips debug info by default,
+# and on macOS Rust 1.92 did it with its bundled `rust-objcopy`, which leaves the string pool of a
+# dylib 4 bytes off its 8-byte boundary. macOS 27.2's dyld refuses to load such a dylib ("mis-aligned
+# LINKEDIT string pool"), so no proc macro loads and the build stops at `phf`, `serde` and
+# `thiserror`. Only build-time code is affected; the shipped binaries are still stripped. Drop this
+# once the pinned Rust's objcopy aligns `__LINKEDIT`. Nobody has checked that on 1.94.1 yet.
+[profile.release.build-override]
+strip = false

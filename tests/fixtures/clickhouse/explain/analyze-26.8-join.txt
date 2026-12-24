@@ -1,0 +1,102 @@
+Query summary:
+  Time:        38.78 ms (planning 12.55 ms · execution 26.23 ms)
+  Read:        352.26 thousand rows, 5.64 MB (13.43 million rows/s., 214.85 MB/s.)
+  Peak memory: 757.43 KiB
+
+Output: k, v
+
+Expression ((Project names + (Projection + )))
+│  I/O: rows 5 → 5 · 80 B → 80 B
+│    time 440.00 ns (0.0%) · parallelism 0.91/1
+└──Limit (preliminary LIMIT)
+   │  Limit 5
+   │  Offset 0
+   │  I/O: rows 10 → 5 (50.00%) · 160 B → 80 B
+   └──Expression (Post Join Actions)
+      │  I/O: rows 10 → 10 · 160 B → 160 B
+      │    time 410.00 ns (0.0%) · parallelism 0.90/1
+      └──Join (JOIN FillRightFirst)
+         │  b[198] ⋈ a[98]
+         │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+         │  Result rows: 98
+         │  Join conditions: k = k
+         │  Output:
+         │    Left:  v
+         │    Right: k
+         │  Left: rows 20.00 · matched 10.00 · match rate 50.00% · fanout 1.00
+         │  Right: rows 116.00 · matched not collected · match rate not collected · fanout not collected
+         │  Hash table: unique keys 116.00 · memory 6.56 KB
+         │  I/O: rows 210 → 10 (4.76%) · 2.43 KB → 160 B
+         │    Stage (build): time 110.34 us (0.4%) · parallelism 0.98/1
+         │    Stage (probe): time 28.48 us (0.1%) · parallelism 0.99/7
+         ├──Expression (Left Pre Join Actions)
+         │  │  I/O: rows 94 → 94 · 1.50 KB → 1.50 KB
+         │  │    time 3.13 us (0.0%) · parallelism 0.92/5
+         │  └──Expression ((Change column names to column identifiers + (Project names + Projection)))
+         │     │  I/O: rows 94 → 94 · 1.50 KB → 1.50 KB
+         │     │    time 4.24 us (0.0%) · parallelism 0.94/5
+         │     └──Expression ((WHERE + Change column names to column identifiers))
+         │        │  I/O: rows 94 → 94 · 1.50 KB → 1.50 KB
+         │        │    time 9.13 us (0.0%) · parallelism 0.92/5
+         │        └──ReadFromMergeTree (fixture.t)
+         │              Read type: Default
+         │              Parts: 12 | Granules: 1952
+         │              Output: v, k
+         │              Prewhere filter
+         │              Prewhere filter column:  v < 100
+         │              Indexes:
+         │                Min-Max
+         │                  Condition: true
+         │                  Parts: 12/12
+         │                  Granules: 1952/1952
+         │                Partition
+         │                  Condition: true
+         │                  Parts: 12/12
+         │                  Granules: 1952/1952
+         │                PrimaryKey
+         │                  Condition: true
+         │                  Parts: 12/12
+         │                  Granules: 1952/1952
+         │                Skip
+         │                  Name: v_idx
+         │                  Description: minmax GRANULARITY 1
+         │                  Condition: (v in (-Inf, 99])
+         │                  Parts: 12/12
+         │                  Granules: 1952/1952
+         │                Ranges: 12
+         │              I/O: rows 0 → 94 · 0 B → 1.50 KB
+         │                time 16.22 ms (61.8%) · parallelism 6.18/8
+         └──Expression (Right Pre Join Actions)
+            │  I/O: rows 116 → 116 · 928 B → 928 B
+            │    time 5.75 us (0.0%) · parallelism 0.91/8
+            └──Expression ((WHERE + Change column names to column identifiers))
+               │  I/O: rows 116 → 116 · 928 B → 928 B
+               │    time 17.69 us (0.1%) · parallelism 0.91/8
+               └──ReadFromMergeTree (fixture.t)
+                     Read type: Default
+                     Parts: 12 | Granules: 116
+                     Output: k
+                     Prewhere filter
+                     Prewhere filter column:  v < 50
+                     Indexes:
+                       Min-Max
+                         Condition: true
+                         Parts: 12/12
+                         Granules: 1952/1952
+                       Partition
+                         Condition: true
+                         Parts: 12/12
+                         Granules: 1952/1952
+                       PrimaryKey
+                         Condition: true
+                         Parts: 12/12
+                         Granules: 1952/1952
+                       Skip
+                         Name: v_idx
+                         Description: minmax GRANULARITY 1
+                         Condition: (v in (-Inf, 49])
+                         Parts: 12/12
+                         Granules: 116/1952
+                       Ranges: 116
+                     I/O: rows 0 → 116 · 0 B → 928 B
+                       time 8.98 ms (34.2%) · parallelism 6.25/8

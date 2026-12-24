@@ -1,0 +1,11 @@
+[
+  {
+    "issuer": "http://localhost:28090/monghoul-short",
+    "clientId": "monghoul-test",
+    "audience": "monghoul-test",
+    "authNamePrefix": "monghoul",
+    "authorizationClaim": "groups",
+    "requestScopes": ["offline_access"],
+    "supportsHumanFlows": true
+  }
+]

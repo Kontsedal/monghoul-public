@@ -1,0 +1,27 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    The ONE source for every app icon. `bun run icons` renders this into src-tauri/icons/
+    (what tauri.conf.json ships), build/ and resources/.
+
+    Geometry follows Apple's macOS icon grid, because macOS is the platform that shows the
+    artwork un-cropped and un-padded: on a 1024 canvas the tile is 824x824 inset by 100 on
+    every side, and the glyph takes 70% of the tile's width inside that. The bars used to run
+    to the tile's edge, which reads as clipped in the Dock next to any system icon.
+
+    The glyph was 60% until 2026-09-11 and read as small once Windows stopped cropping the
+    tile away. The transform is derived, not typed: the four paths span 461x420 in their own
+    coordinates, so `scale = 0.70 * 824 / 461` and the translate centres that on 512,512. Move
+    the fraction and re-derive both, or the mark goes off-centre. 75% was rendered beside this
+    and rejected: the outer bars crowd the tile's corners.
+
+    Flat, with no glow. A radial glow behind a mark is banned by .wiki/guides/ui-guide.md
+    and by monghoul.com's DESIGN.md, and the old raster icons carried one.
+  -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#232329"/>
+  <g transform="translate(191.1 191.7) scale(1.2512)" fill="#2cba7a">
+    <path d="M26 46L116 141.5V466H26V46Z"/>
+    <rect x="150" y="242" width="90" height="224"/>
+    <rect x="274" y="195" width="90" height="271"/>
+    <path d="M487 46L398 141.5V466H487V46Z"/>
+  </g>
+</svg>

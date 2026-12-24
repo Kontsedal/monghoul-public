@@ -1,0 +1,10 @@
+/* Ensure fullscreen stories fill the viewport and inherit theme colors */
+html,
+body,
+#storybook-root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-background, #18181c);
+  color: var(--color-foreground, #e1e4e8);
+}

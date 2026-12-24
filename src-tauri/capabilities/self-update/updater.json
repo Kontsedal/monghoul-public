@@ -1,0 +1,6 @@
+{
+  "identifier": "self-update",
+  "description": "The app's own updater. In its own folder because the Mac App Store build has no updater plugin, and build.rs leaves this folder out of that build.",
+  "windows": ["*"],
+  "permissions": ["updater:default"]
+}

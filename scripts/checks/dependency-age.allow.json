@@ -1,0 +1,614 @@
+[
+  {
+    "name": "@aws-sdk/core",
+    "version": "3.982.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-cognito-identity",
+    "version": "3.973.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-env",
+    "version": "3.972.91",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-http",
+    "version": "3.973.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-ini",
+    "version": "3.974.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-login",
+    "version": "3.973.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-node",
+    "version": "3.973.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-process",
+    "version": "3.972.91",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-sso",
+    "version": "3.974.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-web-identity",
+    "version": "3.973.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/credential-providers",
+    "version": "3.1194.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/nested-clients",
+    "version": "3.998.10",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@aws-sdk/token-providers",
+    "version": "3.1194.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/biome",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-android-arm64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-android-x64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-darwin-arm64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-darwin-x64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-linux-arm64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-linux-arm64-musl",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-linux-x64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-linux-x64-musl",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-win32-arm64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@biomejs/cli-win32-x64",
+    "version": "2.6.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@modelcontextprotocol/sdk",
+    "version": "1.32.3",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-android-arm-eabi",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-android-arm64",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-darwin-arm64",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-darwin-x64",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-freebsd-x64",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-linux-arm-gnueabihf",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-linux-arm64-gnu",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-linux-arm64-musl",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-linux-ppc64-gnu",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-linux-s390x-gnu",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-linux-x64-gnu",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-linux-x64-musl",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-openharmony-arm64",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-wasm32-wasi",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-win32-arm64-msvc",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@rolldown/binding-win32-x64-msvc",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@smithy/core",
+    "version": "3.43.3",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@tanstack/react-virtual",
+    "version": "3.15.4",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@tanstack/virtual-core",
+    "version": "3.22.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@trpc/client",
+    "version": "11.37.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@trpc/server",
+    "version": "11.37.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@types/react",
+    "version": "19.3.4",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-aix-ppc64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-android-arm64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-darwin-arm64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-darwin-x64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-freebsd-arm64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-freebsd-x64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-arm",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-arm64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-loong64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-mips64el",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-ppc64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-riscv64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-s390x",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-linux-x64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-netbsd-arm64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-netbsd-x64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-openbsd-arm64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-openbsd-x64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-sunos-x64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-win32-arm64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@typescript/typescript-win32-x64",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "bun-types",
+    "version": "1.5.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "knip",
+    "version": "6.56.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "mongodb",
+    "version": "7.10.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "playwright",
+    "version": "1.66.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "playwright-core",
+    "version": "1.66.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "prettier",
+    "version": "3.10.3",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "react-day-picker",
+    "version": "10.0.3",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "react-resizable-panels",
+    "version": "4.27.5",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "rolldown",
+    "version": "1.5.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "sql-formatter",
+    "version": "15.10.1",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "ssh2",
+    "version": "2.0.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "typescript",
+    "version": "7.1.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "vite",
+    "version": "8.4.4",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "@oxc-project/types",
+    "version": "0.163.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "async-io",
+    "version": "2.7.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "autocfg",
+    "version": "1.5.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "block-buffer",
+    "version": "0.12.3",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "brotli",
+    "version": "9.1.6",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "cc",
+    "version": "1.15.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "ctor",
+    "version": "1.0.15",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "erased-serde",
+    "version": "0.4.12",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "field-offset",
+    "version": "0.3.7",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "hyper-rustls",
+    "version": "0.27.11",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "jni",
+    "version": "0.22.5",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "jni-macros",
+    "version": "0.22.5",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "link-section",
+    "version": "0.19.5",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "rustc-hash",
+    "version": "2.1.5",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "smallvec",
+    "version": "1.16.7",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "tar",
+    "version": "0.4.47",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "toml_edit",
+    "version": "0.25.22+spec-1.1.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "tracing",
+    "version": "0.1.45",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "version-compare",
+    "version": "0.2.2",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "zip",
+    "version": "9.10.0",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  },
+  {
+    "name": "zlib-rs",
+    "version": "0.6.10",
+    "reason": "Taken in the Bun 1.5 and dependency upgrade of 2026-12-19, before the 7-day rule applied; old enough after this date",
+    "until": "2026-12-26"
+  }
+]

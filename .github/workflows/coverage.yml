@@ -1,0 +1,103 @@
+name: Server coverage
+
+# Trust: runs `main` on a schedule, or a branch on a manual dispatch. No secrets and a read-only
+# token.
+
+# `bun run coverage:server` checks the server coverage floors (`scripts/lib/serverCoverage.ts`).
+# It is not in `ci.yml`, for two measured reasons. The floors of the integration and merged columns
+# need every fixture in one integration run, and `ci.yml` splits the fixtures over five jobs. A
+# coverage run cannot use `--parallel`, which loses the per-file attribution, so on 2026-12-21 the
+# unit suite took 11.4 minutes with coverage against 8.2 minutes as `test:unit` runs it. So the
+# check runs here, once a night, and costs no pull request a minute.
+on:
+  schedule:
+    # Every night, 03:00 UTC.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LOG_LEVEL: silent
+  # Same value as `ci.yml`, `release.yml` and `audit.yml`.
+  BUN_VERSION: '1.5.0'
+
+jobs:
+  server-coverage:
+    name: Server coverage floors
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    # The two suites took 46 minutes with coverage on 2026-12-21, on a loaded 16-core machine.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
+
+      # Every service, as `bun run test:docker:up` starts them: the floors were measured with all.
+      - name: Start the test services
+        run: docker compose -f docker/docker-compose.test.yml up -d --build --wait
+
+      - name: Verify the test services are listening
+        run: bun run scripts/fixtures/check-test-services.ts
+
+      - name: Start the PostgreSQL fixture
+        run: bun run test:postgres:up
+
+      - name: Start the ClickHouse fixture
+        run: bun run test:clickhouse:up
+
+      - name: Start the Redis fixture
+        run: bun run test:redis:up
+
+      # A fixture that is not up fails its files rather than skipping them, so a missing fixture
+      # cannot read as lower coverage.
+      - name: Check the server coverage floors
+        env:
+          MONGHOUL_PG_REQUIRED: '1'
+          MONGHOUL_CH_REQUIRED: '1'
+          MONGHOUL_RD_REQUIRED: '1'
+        run: bun run coverage:server
+
+      - name: Upload the lcov reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-coverage
+          path: coverage/server/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.test.yml logs --tail=200
+
+      - name: Stop the Redis fixture
+        if: always()
+        run: bun run test:redis:down
+
+      - name: Stop the ClickHouse fixture
+        if: always()
+        run: bun run test:clickhouse:down
+
+      - name: Stop the PostgreSQL fixture
+        if: always()
+        run: bun run test:postgres:down
+
+      - name: Stop the test services
+        if: always()
+        run: docker compose -f docker/docker-compose.test.yml down -v

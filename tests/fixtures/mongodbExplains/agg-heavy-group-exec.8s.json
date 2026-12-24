@@ -1,0 +1,259 @@
+{
+  "explainVersion": "2",
+  "queryPlanner": {
+    "namespace": "shop.events",
+    "parsedQuery": {
+      "k": {
+        "$lt": 140000
+      }
+    },
+    "indexFilterSet": false,
+    "queryHash": "607044DD",
+    "planCacheShapeHash": "607044DD",
+    "planCacheKey": "9E6ABFD2",
+    "optimizationTimeMillis": 0,
+    "optimizedPipeline": true,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "queryPlan": {
+        "stage": "GROUP",
+        "planNodeId": 4,
+        "inputStage": {
+          "stage": "FETCH",
+          "planNodeId": 2,
+          "inputStage": {
+            "stage": "IXSCAN",
+            "planNodeId": 1,
+            "keyPattern": {
+              "k": 1
+            },
+            "indexName": "k_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "k": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "k": ["[-inf.0, 140000)"]
+            }
+          }
+        }
+      },
+      "slotBasedPlan": {
+        "slots": "$$RESULT=s17 env: { s5 = {\"k\" : 1} }",
+        "stages": "[4] project [s17 = newBsonObj(\"_id\", s12, \"s\", s15, \"a\", s16)] \n[4] project [s15 = doubleDoubleSumFinalize(s13), s16 = getElement(s14, 0)] \n[4] group [s12] [s13 = aggDoubleDoubleSum(s9), s14 = addToSetCapped(s9, 104857600)] spillSlots[s10, s11] mergingExprs[aggMergeDoubleDoubleSums(s10), aggSetUnionCapped(s11, 104857600)] \n[4] project [s12 = (s8 ?: null)] \n[2] nlj inner [] [s1, s2, s3, s4, s5] \n    left \n        [1] ixseek KS(1F00000000000000000104) KS(2D0445C00104) s4 s1 s2 s3 [] @\"cfc5d47f-0acd-4a52-81f2-db8f4c3a60d4\" @\"k_1\" true \n    right \n        [2] limit 1ll \n        [2] seek s1 s6 s7 s2 s3 s4 s5 none none [s8 = grp, s9 = v] @\"cfc5d47f-0acd-4a52-81f2-db8f4c3a60d4\" true false \n"
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 5000,
+    "executionTimeMillis": 93,
+    "totalKeysExamined": 140000,
+    "totalDocsExamined": 140000,
+    "executionStages": {
+      "stage": "project",
+      "planNodeId": 4,
+      "nReturned": 5000,
+      "executionTimeMillisEstimate": 90,
+      "opens": 1,
+      "closes": 1,
+      "saveState": 5,
+      "restoreState": 5,
+      "isEOF": 1,
+      "projections": {
+        "17": "newBsonObj(\"_id\", s12, \"s\", s15, \"a\", s16) "
+      },
+      "inputStage": {
+        "stage": "project",
+        "planNodeId": 4,
+        "nReturned": 5000,
+        "executionTimeMillisEstimate": 80,
+        "opens": 1,
+        "closes": 1,
+        "saveState": 5,
+        "restoreState": 5,
+        "isEOF": 1,
+        "projections": {
+          "15": "doubleDoubleSumFinalize(s13) ",
+          "16": "getElement(s14, 0) "
+        },
+        "inputStage": {
+          "stage": "group",
+          "planNodeId": 4,
+          "nReturned": 5000,
+          "executionTimeMillisEstimate": 80,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 5,
+          "restoreState": 5,
+          "isEOF": 1,
+          "groupBySlots": [12],
+          "expressions": {
+            "13": "aggDoubleDoubleSum(s9) ",
+            "14": "addToSetCapped(s9, 104857600) ",
+            "initExprs": {
+              "13": null,
+              "14": null
+            }
+          },
+          "mergingExprs": {
+            "10": "aggMergeDoubleDoubleSums(s10) ",
+            "11": "aggSetUnionCapped(s11, 104857600) "
+          },
+          "usedDisk": false,
+          "spills": 0,
+          "spilledBytes": 0,
+          "spilledRecords": 0,
+          "spilledDataStorageSize": 0,
+          "inputStage": {
+            "stage": "project",
+            "planNodeId": 4,
+            "nReturned": 140000,
+            "executionTimeMillisEstimate": 40,
+            "opens": 1,
+            "closes": 1,
+            "saveState": 5,
+            "restoreState": 5,
+            "isEOF": 1,
+            "projections": {
+              "12": "(s8 ?: null) "
+            },
+            "inputStage": {
+              "stage": "nlj",
+              "planNodeId": 2,
+              "nReturned": 140000,
+              "executionTimeMillisEstimate": 40,
+              "opens": 1,
+              "closes": 1,
+              "saveState": 5,
+              "restoreState": 5,
+              "isEOF": 1,
+              "totalDocsExamined": 140000,
+              "totalKeysExamined": 140000,
+              "collectionScans": 0,
+              "collectionSeeks": 140000,
+              "indexScans": 0,
+              "indexSeeks": 1,
+              "indexesUsed": ["k_1"],
+              "innerOpens": 140000,
+              "innerCloses": 1,
+              "outerProjects": [],
+              "outerCorrelated": [1, 2, 3, 4, 5],
+              "outerStage": {
+                "stage": "ixseek",
+                "planNodeId": 1,
+                "nReturned": 140000,
+                "executionTimeMillisEstimate": 19,
+                "opens": 1,
+                "closes": 1,
+                "saveState": 5,
+                "restoreState": 5,
+                "isEOF": 1,
+                "indexName": "k_1",
+                "keysExamined": 140000,
+                "seeks": 1,
+                "numReads": 140001,
+                "indexKeySlot": 4,
+                "recordIdSlot": 1,
+                "snapshotIdSlot": 2,
+                "indexIdentSlot": 3,
+                "outputSlots": [],
+                "indexKeysToInclude": "00000000000000000000000000000000",
+                "seekKeyLow": "KS(1F00000000000000000104) ",
+                "seekKeyHigh": "KS(2D0445C00104) "
+              },
+              "innerStage": {
+                "stage": "limit",
+                "planNodeId": 2,
+                "nReturned": 140000,
+                "executionTimeMillisEstimate": 21,
+                "opens": 140000,
+                "closes": 1,
+                "saveState": 5,
+                "restoreState": 5,
+                "isEOF": 1,
+                "limit": 1,
+                "inputStage": {
+                  "stage": "seek",
+                  "planNodeId": 2,
+                  "nReturned": 140000,
+                  "executionTimeMillisEstimate": 20,
+                  "opens": 140000,
+                  "closes": 1,
+                  "saveState": 5,
+                  "restoreState": 5,
+                  "isEOF": 0,
+                  "numReads": 140000,
+                  "recordSlot": 6,
+                  "recordIdSlot": 7,
+                  "seekRecordIdSlot": 1,
+                  "snapshotIdSlot": 2,
+                  "indexIdentSlot": 3,
+                  "indexKeySlot": 4,
+                  "indexKeyPatternSlot": 5,
+                  "scanFieldNames": ["grp", "v"],
+                  "scanFieldSlots": [8, 9]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "queryShapeHash": "C7FF0572625A1E92AAD63E47AC45FB255F82B4D20CC1B4F6FBC3E606E977CB0B",
+  "command": {
+    "aggregate": "events",
+    "pipeline": [
+      {
+        "$match": {
+          "k": {
+            "$lt": 140000
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$grp",
+          "s": {
+            "$sum": "$v"
+          },
+          "a": {
+            "$addToSet": "$v"
+          }
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "shop"
+  },
+  "serverInfo": {
+    "host": "40ddfcab0ab6",
+    "port": 27017,
+    "version": "8.0.15",
+    "gitVersion": "f79b970f08f60c41491003cd55a3dd459a279c39"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}

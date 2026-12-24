@@ -1,0 +1,228 @@
+# The project name is pinned: compose would otherwise name the project after this folder.
+name: monghoul
+services:
+  # Plain MongoDB (no auth) — used by connection, sync, services, SSH tunnel tests
+  mongodb-plain:
+    image: mongo:7.0
+    container_name: monghoul-test-plain
+    ports:
+      - "127.0.0.1:27025:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monghoul-test
+
+  mongodb-scram:
+    build:
+      context: ./mongodb-scram
+    container_name: monghoul-test-scram
+    ports:
+      - "127.0.0.1:27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: testuser
+      MONGO_INITDB_ROOT_PASSWORD: testpass
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monghoul-test
+
+  mongodb-x509:
+    build:
+      context: ./mongodb-x509
+    container_name: monghoul-test-x509
+    ports:
+      - "127.0.0.1:27019:27017"
+    volumes:
+      - ./mongodb-x509/certs:/certs
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monghoul-test
+
+  ldap-server:
+    build:
+      context: ./ldap-server
+    container_name: monghoul-test-ldap-server
+    command: --copy-service
+    ports:
+      - "127.0.0.1:10389:389"
+    environment:
+      LDAP_ORGANISATION: "Test Org"
+      LDAP_DOMAIN: "test.local"
+      LDAP_ADMIN_PASSWORD: "adminpass"
+    healthcheck:
+      test: ["CMD", "ldapsearch", "-x", "-H", "ldap://localhost", "-b", "dc=test,dc=local", "-D", "cn=admin,dc=test,dc=local", "-w", "adminpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - monghoul-test
+
+  mongodb-ldap:
+    build:
+      context: ./mongodb-ldap
+    container_name: monghoul-test-ldap
+    ports:
+      - "127.0.0.1:27020:27017"
+    environment:
+      LDAP_HOST: ldap-server
+      LDAP_PORT: 389
+    depends_on:
+      ldap-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monghoul-test
+
+  kerberos-kdc:
+    build:
+      context: ./kerberos-kdc
+    container_name: monghoul-test-kdc
+    ports:
+      - "127.0.0.1:10088:88"
+    volumes:
+      - keytabs:/keytabs
+    networks:
+      - monghoul-test
+
+  mongodb-kerberos:
+    build:
+      context: ./mongodb-kerberos
+    container_name: monghoul-test-kerberos
+    hostname: mongodb-kerberos
+    ports:
+      - "127.0.0.1:27021:27017"
+    environment:
+      KDC_HOST: kerberos-kdc
+    volumes:
+      - keytabs:/keytabs
+    depends_on:
+      - kerberos-kdc
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monghoul-test
+
+  mongodb-replica:
+    build:
+      context: ./mongodb-replica
+    container_name: monghoul-test-replica
+    ports:
+      - "127.0.0.1:27022:27017"
+      - "127.0.0.1:27023:27018"
+      - "127.0.0.1:27024:27019"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: repluser
+      MONGO_INITDB_ROOT_PASSWORD: replpass
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monghoul-test
+
+  # MongoDB Enterprise with MONGODB-OIDC. The identity provider below shares this container's
+  # network, so this service publishes its port too. mongod, the tests and a browser on the host
+  # then all reach the provider at http://localhost:28090, and the issuer in a token is the same
+  # string mongod expects. The port is the same inside and outside for that reason.
+  mongodb-oidc:
+    build:
+      context: ./mongodb-oidc
+    container_name: monghoul-test-oidc
+    ports:
+      - "127.0.0.1:27026:27017"
+      - "127.0.0.1:27027:27018"
+      - "127.0.0.1:28090:28090"
+    # Every start is a first start: entrypoint.sh makes the users through the localhost
+    # exception, which closes once a user exists. A Docker volume would keep the old users.
+    tmpfs:
+      - /data/db
+      - /data/db-short
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 2s
+      timeout: 10s
+      retries: 60
+      start_period: 10s
+    networks:
+      - monghoul-test
+
+  # A fake OpenID Connect provider with a sign-in page (navikt/mock-oauth2-server). A test signs in
+  # with a plain form POST; a person types a user name in the browser. The users and their groups
+  # are in docker/mongodb-oidc/idp-config.json.
+  mongodb-oidc-idp:
+    image: ghcr.io/navikt/mock-oauth2-server:6.1.5
+    container_name: monghoul-test-oidc-idp
+    network_mode: "service:mongodb-oidc"
+    environment:
+      SERVER_PORT: "28090"
+      JSON_CONFIG_PATH: /config/idp-config.json
+    volumes:
+      - ./mongodb-oidc/idp-config.json:/config/idp-config.json:ro
+
+  # MongoDB with NO port mapping — only reachable through SSH tunnel
+  mongodb-ssh-only:
+    image: mongo:7.0
+    container_name: monghoul-test-ssh-only
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monghoul-test
+
+  # A SOCKS5 proxy in front of `mongodb-ssh-only`. A proxied test names that service, and only the
+  # Docker network resolves the name, so the test cannot pass by accident without this container.
+  socks-proxy:
+    build:
+      context: ./socks-proxy
+    container_name: monghoul-test-socks
+    ports:
+      - "127.0.0.1:1080:1080"
+    depends_on:
+      mongodb-ssh-only:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "ss -ltn | grep -q :1080"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - monghoul-test
+
+  ssh-server:
+    build:
+      context: ./ssh-server
+    container_name: monghoul-test-ssh
+    ports:
+      - "127.0.0.1:2222:22"
+    environment:
+      SSH_USER: testuser
+      SSH_PASSWORD: testpass
+    networks:
+      - monghoul-test
+
+volumes:
+  keytabs:
+
+networks:
+  monghoul-test:
+    driver: bridge
