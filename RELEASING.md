@@ -223,8 +223,9 @@ The day of 3.0.0 has these steps as well:
 
 ## The first release: rehearse with `v3.0.0-rc.1`
 
-The workflow has not run on real runners yet. The first tag is a release candidate, so a problem
-costs a pre-release that no user is offered. The rehearsal must show:
+The rehearsal ran on 2026-12-24. `v3.0.0-rc.1` and `v3.0.0-rc.2` each stopped at a fault that is now
+fixed, and `v3.0.0-rc.3` was built, checked and published. `3.0.0-rc.2` upgraded an earlier install
+on Windows, and `3.0.0-rc.3` ran on Windows and macOS. Points 11 to 14 are still open on macOS and Linux. The rehearsal must show:
 
 1. macOS signing and notarization work in CI, and Gatekeeper accepts both apps.
 2. The x64 sidecar smoke test runs on the Intel image, and the arm64 one on the arm image.
@@ -276,16 +277,15 @@ Turn on immutable releases (see below) only when the rehearsal has passed.
 
 ### After the rehearsal
 
-These sentences are true until the rehearsal passes. In the pull request after it, remove or
-update each one:
+These sentences are true until the open points above are done. Then remove or update each one:
 
 | File | Sentence |
 |---|---|
-| `RELEASING.md`, "The first release" | "The workflow has not run on real runners yet." |
-| `docs/security-model.md`, the tRPC token | "the token is then the only gate, until the origin is measured at the release rehearsal." |
-| `docs/security-model.md`, the Content Security Policy | "The installed app's webviews, WebView2, WKWebView and WebKitGTK, are checked at the release rehearsal." |
+| `RELEASING.md`, "The first release" | "Points 11 to 14 are still open on macOS and Linux." |
+| `docs/security-model.md`, the tRPC token | "the token is then the only gate, until the origin there is measured." |
+| `docs/security-model.md`, the Content Security Policy | "The logs of WKWebView and WebKitGTK are not read yet." |
 | `docs/first-run.md`, "What this page's evidence is" | "Nobody has walked steps 3 and 4 in the app's window for this page yet." Walk them in the installed app or with `bun run dev`, then name the date and the platform. |
-| `docs/security-model.md`, the known gaps | "On macOS and Linux the tRPC server takes an origin from this machine, a custom scheme and `null`, until the webview's origin there is measured at the release rehearsal." |
+| `docs/security-model.md`, the known gaps | "On macOS and Linux the tRPC server takes an origin from this machine, a custom scheme and `null`, until the webview's origin there is measured." |
 
 The rehearsal measures the origin, but the check stays open until the day-one issue in "Checklist"
 tightens it. Until then, the two origin sentences name that issue in place of the rehearsal.
