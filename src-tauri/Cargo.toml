@@ -63,7 +63,7 @@ objc2-foundation = { version = "0.3", optional = true, default-features = false,
 # in the lockfile through wry; the versions must stay the ones wry uses, or the types differ.
 [target.'cfg(target_os = "windows")'.dependencies]
 webview2-com = "0.39"
-windows-core = "0.62"
+windows-core = "0.101"
 
 # Proc macros and build scripts are not stripped. A release build strips debug info by default,
 # and on macOS Rust 1.92 did it with its bundled `rust-objcopy`, which leaves the string pool of a
