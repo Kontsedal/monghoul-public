@@ -20,7 +20,7 @@ covers:
   - scripts/harness/redis/checks.ts @0dacc9e471e7
   - scripts/harness/redis/run-harness.sh @8be64082d7eb
   - scripts/harness/redis/reply-server.ts @3ea8f73d43b4
-  - scripts/fixtures/redis-native-server.sh @f729d3e14a58
+  - scripts/fixtures/redis-native-server.sh @f7c577112c76
   - scripts/lib/demoSeeds/redisDemo.ts @6c78f36ce957
   - docker/docker-compose.redis-test.yml @a37d59512990
   - docker/redis/start.sh @09ee14707a8e
@@ -40,7 +40,7 @@ edges:
   - {type: tested-by, target: ../../src/sidecar/providers/__tests__/commandDispatchAudit.unit.test.ts}
   - {type: tested-by, target: ../../tests/integration/providers/testKeyValueProvider.integration.test.ts}
   - {type: tested-by, target: ../../tests/integration/providers/redis/redisDemo.integration.test.ts}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 
@@ -265,6 +265,7 @@ The harness proves that the client works from the compiled binary, with no `node
   `scripts/harness/redis/reply-server.ts`. It answers with Redis 8's recorded bytes, and cannot
   show mutual TLS or the HELLO fallbacks.
 - macOS CI runs `scripts/fixtures/redis-native-server.sh`, and its `tls` file sets the count to 15 or 13.
+  An arm64 runner takes Homebrew's Redis, and an Intel one builds the pinned source.
 - A `CLIENT KILL` waits behind a command that holds the server, and the server finishes that
   command. So Stop's text says that the server may finish a slow command.
 - The reader user gets NOPERM for `CONFIG GET databases`, so the database count has a fallback.

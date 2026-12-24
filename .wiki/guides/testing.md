@@ -4,7 +4,7 @@ type: guide
 covers:
   - vitest.config.ts @6da8b8673df1
   - vitest.integration.config.ts @602500d97535
-  - .github/workflows/ci.yml @d175b16c2101
+  - .github/workflows/ci.yml @16ad9550b025
 edges:
   - {type: documented-in, target: ../../AGENTS.md}
   - {type: related, target: story-catalog.md}
@@ -14,7 +14,7 @@ edges:
   - {type: related, target: testing-coverage.md}
   - {type: related, target: testing-ci.md}
   - {type: related, target: testing-packaged.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 

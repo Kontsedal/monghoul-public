@@ -5,14 +5,14 @@ covers:
   - scripts/checks/file-size-lint.ts @1de54d73475e
   - scripts/checks/function-size-lint.ts @98e85cd138bc
   - package.json @6f46cb897c4e
-  - .github/workflows/ci.yml @d175b16c2101
+  - .github/workflows/ci.yml @16ad9550b025
   - AGENTS.md @e742ac8bd11b
   - src/renderer/features/themeEditor/themeEditorPanel.draft.ts @bb2eeb5a26db
 edges:
   - {type: related, target: gates-cover-the-whole-repo.md}
   - {type: related, target: ../guides/client-architecture.md}
   - {type: documented-in, target: ../guides/code-smells.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 

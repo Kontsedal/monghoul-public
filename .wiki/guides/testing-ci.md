@@ -2,12 +2,12 @@
 title: What CI runs, and what each gate checks
 type: guide
 covers:
-  - .github/workflows/ci.yml @d175b16c2101
+  - .github/workflows/ci.yml @16ad9550b025
   - scripts/fixtures/check-test-services.ts @6203649cae4d
 edges:
   - {type: part-of, target: testing.md}
   - {type: related, target: ../decisions/gates-cover-the-whole-repo.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 
@@ -65,8 +65,10 @@ fails the job.
 The `postgres-packaged` jobs cost macOS minutes. They run on a dispatch with the input
 `postgres_packaged`, or on a pull request that changes the driver, its packaging, the fixture or the
 workflows. `postgres-changes` makes that decision. The runners are `windows-latest`, with the image's
-PostgreSQL 17, `macos-latest` for arm64 and `macos-15-intel` for x64. On macOS a Homebrew PostgreSQL 18
-serves the seed. Each job builds its harness natively, deletes `node_modules`, and runs the harness
+PostgreSQL 17, `macos-latest` for arm64 and `macos-15-intel` for x64. On macOS
+`scripts/fixtures/postgresql-native-server.sh` serves the seed: Homebrew's PostgreSQL 18 on arm64, and
+a build of the pinned source on Intel, because Homebrew has no built packages for an Intel Mac. The
+Redis script does the same. Each job builds its harness natively, deletes `node_modules`, and runs the harness
 from outside the checkout with `HARNESS_POSTGRESQL_USER` and `HARNESS_POSTGRESQL_PASSWORD`.
 
 What the names of these steps do not say:
