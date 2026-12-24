@@ -6,7 +6,7 @@ covers:
   - src/renderer/editor/useMonacoEditor.ts @145a66f781a2
   - src/renderer/editor/lazy.tsx @9b2ba32c8784
   - src/renderer/editor/widgetEscapeClaim.ts @2d161c7b5190
-  - src/renderer/editor/monacoSetup.ts @108a94fd99d9
+  - src/renderer/editor/monacoSetup.ts @42a94ff41cad
   - src/renderer/theme/monaco.ts @1b79d0347b84
   - src/renderer/editor/mongodb/queryEditor.tsx @6783d1b311ee
   - src/renderer/editor/mongodb/useEditorReveal.ts @f2e767bbdc18
@@ -34,7 +34,7 @@ edges:
   - {type: documented-in, target: ../decisions/boot-critical-path.md}
   - {type: tested-by, target: ../../src/renderer/editor/__tests__/widgetEscapeClaim.client.test.tsx}
   - {type: tested-by, target: ../../src/renderer/editor/mongodb/__tests__/stageEditor.client.test.tsx}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 
@@ -86,7 +86,8 @@ From a source file, `bun run wiki:for <path>` names the page.
 | `mongodb/completion/completionTelemetry.ts` | The count of accepted completions. |
 | `sql/` | The SQL editor. See the PostgreSQL pages. |
 | `redis/` | The Redis console's editor. See [redis-console](redis-console.md). |
-| `src/renderer/editor/monacoSetup.ts` | Module-scope setup: the loader, the JavaScript diagnostics, the Escape claim. |
+| `src/renderer/editor/monacoSetup.ts` | Module-scope setup: the loader, the JavaScript diagnostics, the Escape claim, the font measurement. |
+| `src/renderer/editor/fontRemeasure.ts` | Has Monaco measure its fonts again when a web font arrives. |
 | `src/renderer/theme/monaco.ts` | `registerMonacoTheme`, `monacoFontOptions` and `applyMonacoFontSettings`. |
 
 `src/renderer/editor/README.md` lists the query editor's completion phases and the sandbox's

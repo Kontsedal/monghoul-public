@@ -4,14 +4,15 @@ type: pitfall
 covers:
   - src/renderer/theme/monaco.ts @1b79d0347b84
   - src/renderer/editor/useMonacoEditor.ts @145a66f781a2
-  - src/renderer/editor/monacoSetup.ts @108a94fd99d9
+  - src/renderer/editor/monacoSetup.ts @42a94ff41cad
   - src/renderer/theme/__tests__/monaco.client.test.ts @e508066c3545
+  - src/renderer/editor/fontRemeasure.ts @251f3728f980
 edges:
   - {type: related, target: monaco-language-services-moved.md}
   - {type: related, target: vite-monaco-optimize-chunk.md}
   - {type: related, target: ../modules/editor.md}
   - {type: related, target: ../modules/theme.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 
@@ -29,6 +30,8 @@ themed.
    paint, so the text renders once in Monaco's default stack and again in yours.
 3. **Warm the language tokenizers at idle.** They are a second lazy layer under the editor, and they
    colour the text one import later.
+4. **Measure the fonts again when a web font arrives.** Monaco measures a font once, and the first
+   editor asks before the font's file has loaded.
 
 ## Why rule 1
 
@@ -104,6 +107,14 @@ grey text that turns into syntax colours.
 per language and disposes it, because `TextModel`'s constructor calls
 `requestRichLanguageFeatures` (`editor/common/model/textModel.js`), which is what fires
 `onLanguage`. `app.tsx` calls it from `preWarmMonaco`.
+
+## Why rule 4
+
+A web font loads on first use, so Monaco's first measurement reads the first installed font of the
+stack instead. That is Fira Code on one machine and Cascadia Code on another. Monaco keeps the
+answer, and the line number column takes its width from it: 40px or 38px, where JetBrains Mono at
+13px gives 39px. `remeasureWhenFontsLoad` in `editor/fontRemeasure.ts` calls Monaco's
+`remeasureFonts` on each `loadingdone` event of `document.fonts`.
 
 ## How to tell it regressed
 

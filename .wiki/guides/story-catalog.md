@@ -5,7 +5,7 @@ covers:
   - .storybook/
   - src/renderer/stories/
   - scripts/storybook/storybook-shot.ts @ea100613541f
-  - scripts/lib/browser/cdp.ts @dd33d661cbf9
+  - scripts/lib/browser/cdp.ts @0eb6b747893c
   - tests/rules/renderer/storiesRender.client.test.tsx @8766bd4fa89f
 edges:
   - {type: uses, target: client-architecture.md}

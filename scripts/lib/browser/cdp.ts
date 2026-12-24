@@ -152,6 +152,12 @@ export class CdpPage {
     const page = new CdpPage(client, sessionId, targetId);
     await page.send('Page.enable');
     await page.send('Runtime.enable');
+    // A capture must not depend on the machine it was taken on. Chrome on Windows ignores the `TZ`
+    // variable, and the theme editor's first draft follows the system's colour scheme.
+    await page.send('Emulation.setTimezoneOverride', { timezoneId: 'UTC' });
+    await page.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-color-scheme', value: 'dark' }]
+    });
     return page;
   }
 

@@ -257,9 +257,8 @@ export async function launchBrowser(): Promise<Browser> {
     {
       stdio: 'ignore',
       detached: process.platform !== 'win32',
-      // And the zone, for the same reason one step on: a capture should not depend on where it was
-      // taken. `--lang` does not cover this, because `Intl` reads the process timezone.
-      env: { ...process.env, TZ: 'UTC', LANG: 'en_US.UTF-8' }
+      // `CdpPage.open` pins the time zone, because Chrome on Windows ignores `TZ`.
+      env: { ...process.env, LANG: 'en_US.UTF-8' }
     }
   );
 

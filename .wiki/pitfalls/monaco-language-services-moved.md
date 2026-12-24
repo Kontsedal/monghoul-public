@@ -2,7 +2,7 @@
 title: monaco.languages.typescript typechecks and is always undefined: use the top-level export
 type: pitfall
 covers:
-  - src/renderer/editor/monacoSetup.ts @108a94fd99d9
+  - src/renderer/editor/monacoSetup.ts @42a94ff41cad
   - src/renderer/editor/mongodb/stageEditor.tsx @9336609eeccf
   - src/renderer/editor/mongodb/queryEditor.tsx @6783d1b311ee
   - src/renderer/editor/mongodb/useIntellisenseReadiness.ts @68e9b4f37762
@@ -10,7 +10,7 @@ covers:
 edges:
   - {type: related, target: vite-monaco-optimize-chunk.md}
   - {type: related, target: ../modules/editor.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 
