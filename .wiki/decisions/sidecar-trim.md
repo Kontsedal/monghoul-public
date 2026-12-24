@@ -75,10 +75,7 @@ and Bun's message.
 
 ## The macOS builds
 
-`--trim` works with `--compile-executable-path`, which the Mac App Store build uses, and leaves the
-renamed ICU imports of `scripts/release/mas-icu.ts` alone. Smoke-test that build on a Mac
-(`bun run release:mas`). On macOS Bun uses the system's ICU and the store build uses its own, so the trim
-removes no locale data there.
+On macOS Bun uses the ICU library of the system, so the trim removes no locale data there.
 
 ## The AppImage
 

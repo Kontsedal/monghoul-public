@@ -96,18 +96,17 @@ export in JSON, CSV and Excel, a cluster monitor, and user and role management.
 
 | Platform | How |
 |---|---|
-| Windows 10 or 11, x64 | `winget install Monghoul.Monghoul`, the [Microsoft Store](https://apps.microsoft.com/detail/9nls7c6vsg5s), or the `.exe` or `.msi` from [Releases](https://github.com/Kontsedal/monghoul-public/releases/latest) |
-| macOS, Apple silicon or Intel | The `.dmg` for your chip from [Releases](https://github.com/Kontsedal/monghoul-public/releases/latest), or the [Mac App Store](https://apps.apple.com/app/monghoul/id6832919852) |
+| Windows 10 or 11, x64 | `winget install Monghoul.Monghoul`, or the `.exe` or `.msi` from [Releases](https://github.com/Kontsedal/monghoul-public/releases/latest) |
+| macOS, Apple silicon or Intel | The `.dmg` for your chip from [Releases](https://github.com/Kontsedal/monghoul-public/releases/latest) |
 | Linux, x64 | The `.AppImage`, `.deb` or `.rpm` from [Releases](https://github.com/Kontsedal/monghoul-public/releases/latest) |
 
 On Linux, install a package with `sudo apt install ./Monghoul_<version>_amd64.deb` or
 `sudo dnf install ./Monghoul-<version>-1.x86_64.rpm`. To run the AppImage, make it executable with
 `chmod +x` first.
 
-- **Updates.** The app checks Releases for a new version and offers to install it. A store install
-  gets its updates from the store.
+- **Updates.** The app checks Releases for a new version and offers to install it.
 - **Windows warning.** The Windows installers are not code-signed yet, so SmartScreen asks you to
-  confirm the first run. The Microsoft Store build and winget avoid the warning.
+  confirm the first run. An install with winget avoids the warning.
 - **macOS.** The `.dmg` builds are signed with a Developer ID and notarized by Apple.
 - **Verify a download.** From 3.0.0, each release has a `SHA256SUMS` file, SBOMs and a build
   attestation for every file. [`SECURITY.md`](SECURITY.md#check-a-download) shows the commands.

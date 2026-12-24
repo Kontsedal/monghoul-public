@@ -24178,10 +24178,10 @@ The type declarations of these packages are embedded into Bun's binary. `bun bui
 - Credit to [@kipply](https://github.com/kipply) for the name "Bun"!
 ```
 
-### ICU (Mac App Store build only)
+### ICU
 
-The Mac App Store build links ICU 78.3 (https://github.com/unicode-org/icu) into
-`libmonghoul-icu.dylib`, which `scripts/release/mas-icu.ts` builds. The other builds do not carry it.
+The Bun runtime in the app links data of ICU (https://github.com/unicode-org/icu), as its table above
+lists. This is the licence of ICU:
 
 ```
 UNICODE LICENSE V3

@@ -63,8 +63,6 @@
     "release:verify": "bun run scripts/release/release-verify.ts",
     "release:draft": "bun run scripts/release/release-draft.ts",
     "release:next": "bun run scripts/release/release-next.ts",
-    "release:mas": "bun run scripts/release/mas-pack.ts",
-    "release:store": "bun run scripts/release/release-build.ts --target win-x64 && bun run scripts/release/msstore-pack.ts",
     "release:winget": "bun run scripts/release/winget-submit.ts",
     "bump": "bun run scripts/release/bump-version.ts",
     "icons": "bun run scripts/release/generate-icons.ts",

@@ -131,7 +131,7 @@ final release becomes the latest release, and the job waits until
 `https://github.com/Kontsedal/monghoul-public/releases/latest/download/latest.json` names it. A
 release candidate is never the latest, and the job checks that the updater URL does not serve it.
 
-### 5. Open the next version, and do the stores
+### 5. Open the next version, and do the package managers
 
 ```bash
 git switch main && git pull
@@ -141,37 +141,25 @@ bun run release:next                    # 3.1.1; or: bun run release:next -- --n
 It sets line 1 of `WORKING_VERSION.txt`, starts the next release log and commits both. Push them
 in a pull request.
 
-The stores need the published release and are not automatic:
+The package managers need the published release, and only winget is automatic:
 
 | Where | How |
 |---|---|
 | winget | The `distribute` job. By hand: `bun run release:winget`. |
-| Mac App Store | `bun run scripts/release/mas-icu.ts --arch universal` once per Bun version, then `bun run release:mas -- --build-number <n> --profile <path>`. Upload with Transporter. See "The Mac App Store profile" below. |
-| Microsoft Store | `bun run release:store` on Windows. Upload the `.msix` in Partner Center. |
 | Flathub, Homebrew, AUR | `packaging/README.md`. The cask, the `PKGBUILD` and the Flathub manifest name a version and its checksums, which exist only once the release is published. Bring the one you submit up to it, as "On every release" there says. |
 
 #### Texts outside this repository
 
-A store or a package manager keeps its own copy of the app's description. Nothing copies a change
+A package manager keeps its own copy of the app's description. Nothing copies a change
 in `packaging/` to it, so when a description changes, update each published copy by hand:
 
 | Where | What to update |
 |---|---|
 | winget, `microsoft/winget-pkgs` | The locale manifest, from `winget/winget-locale.en-US.yaml`: `License`, `LicenseUrl`, `ShortDescription`, `Description` and `Tags`, and no `PurchaseUrl`. The `distribute` job keeps what winget already has. The published 2.3.0 manifest still has the paid version's `License` value and a `PurchaseUrl`. |
-| Microsoft Store, Partner Center | The Store listing's description and screenshots. `AppxManifest.xml` carries only the short description. |
-| Mac App Store, App Store Connect | The description, the promotional text, the keywords and the screenshots. |
 | Homebrew, AUR, Flathub | Each one once it is submitted: the cask's `desc`, the `pkgdesc` of the `PKGBUILD` and its `.SRCINFO`, and the AppStream file in `flathub/com.monghoul.app`. |
 
 The deb, the rpm and the AppImage ship the AppStream file and the desktop entry of `src-tauri/`, so
 a release carries those changes by itself.
-
-#### The Mac App Store profile
-
-The Mac App Store build embeds a provisioning profile for `com.monghoul.app`. The profile is not
-in the repository, and `.gitignore` refuses any `*.provisionprofile`. Download it from the Apple
-developer portal, keep it outside the repository with the signing certificates, and pass its path:
-`--profile <path>`, or the `MAS_PROVISIONING_PROFILE` environment variable. `release:mas` stops
-before the build when it has neither. A `--local` build needs no profile.
 
 ### Checklist
 
@@ -200,8 +188,6 @@ The run:
 After the release:
 
 - [ ] A final release: `bun run release:next`, pushed in a pull request.
-- [ ] Mac App Store: `bun run release:mas -- --profile <path>`, uploaded with Transporter.
-- [ ] Microsoft Store: `bun run release:store`, uploaded in Partner Center.
 - [ ] Flathub, Homebrew and AUR: the version and checksums of each one you submit, as
       `packaging/README.md` says.
 - [ ] The site shows the new version and its download sizes.
@@ -265,8 +251,7 @@ on Windows, and `3.0.0-rc.3` ran on Windows and macOS. Points 11 to 14 are still
     ([webview-content-security-policy](.wiki/decisions/webview-content-security-policy.md)).
 13. The trimmed sidecar passes its smoke test, the user-script stage included, on macOS arm64,
     macOS x64 and Linux. The installed app on each opens a MongoDB tab, runs a query and exports a
-    file. The Mac App Store build (`bun run release:mas`) is trimmed too: run its sidecar on a Mac
-    once, with a query that formats a German date. See `.wiki/decisions/sidecar-trim.md`.
+    file. See `.wiki/decisions/sidecar-trim.md`.
 14. A person walks the window steps of [`docs/first-run.md`](docs/first-run.md), steps 3 and 4, in
     the installed app on one system, from a fresh clone's SQLite demo. Nobody has walked them yet.
 15. The installed app shows the release notes after the update from 2.3.0, loads a remote image in
@@ -577,20 +562,15 @@ download and install them. Only new versions need the membership.
 4. Delete these secrets from the `release-signing` environment: `APPLE_CERTIFICATE`,
    `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY`
    and `APPLE_API_KEY_CONTENT`. Remove them from the "Environments" table on this page.
-5. Stop the Mac App Store pack. Remove its row from "Open the next version, and do the stores".
-6. Edit each file that says the macOS build is signed, notarized or in the Mac App Store:
+5. Edit each file that says the macOS build is signed or notarized:
    - `README.md`: the macOS row of the install table and the "macOS" note. The text to paste is
      below.
-   - `SECURITY.md`: "Supported versions" (the Mac App Store) and "Check a download" (Developer ID
-     and notarization).
+   - `SECURITY.md`: "Check a download" (Developer ID and notarization).
    - `docs/security-model.md`: "Updates", the line about signed and notarized `.dmg` builds.
    - `packaging/README.md`, "Homebrew cask", and `packaging/homebrew/monghoul.rb`: the official
      cask is not possible any more (see below).
-   - This page, "Checklist": the Mac App Store line.
-   - `FEATURES.md`: the two lines about the Mac App Store build.
-   - `legal/PRIVACY_POLICY.md`, section 1.6: remove it when the store listing is gone.
    - `.wiki/guides/releasing.md`, and the monghoul.com download page and docs.
-7. Post the notice: a "Before you update" bullet in the release log of the first `adhoc` release,
+6. Post the notice: a "Before you update" bullet in the release log of the first `adhoc` release,
    and a pinned Discussions post. Say what users see, as below.
 
 ### What users see
@@ -629,10 +609,6 @@ xattr -dr com.apple.quarantine /Applications/Monghoul.app
 ### What stops for good
 
 - Notarization, and the Apple secrets of the `release-signing` environment.
-- The Mac App Store build: `scripts/release/mas-pack.ts`, `scripts/release/mas-icu.ts` and `release:mas`,
-  `src-tauri/tauri.appstore.conf.json`, `src-tauri/entitlements/`, the `mas` cargo feature and its
-  code, and the provisioning profile kept outside the repository. Installed store copies keep
-  their own keychain entry, and no new store version ships.
 - An official Homebrew cask. A cask in `homebrew/cask` must pass Homebrew's Gatekeeper checks
   ([Acceptable Casks](https://docs.brew.sh/Acceptable-Casks)). A cask in our own tap is still
   possible, and its users open the app as a new download.

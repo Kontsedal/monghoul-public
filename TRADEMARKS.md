@@ -39,8 +39,8 @@ and its connection test says when a server's version is outside 7.2 to 8.x.
   PostgreSQL Community Association of Canada, and used with their permission.
 - Valkey is a trademark of LF Projects, LLC.
 
-Apple, macOS and the Mac App Store, Microsoft, Windows and the Microsoft Store, and Linux belong to
-their owners too. The project uses them only to say where the app runs and where to get it.
+Apple, macOS, Microsoft, Windows and Linux belong to their owners too. The project uses them only to
+say where the app runs.
 
 ## Questions
 
