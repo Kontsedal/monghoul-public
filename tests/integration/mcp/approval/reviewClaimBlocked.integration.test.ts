@@ -184,9 +184,13 @@ async function heldSql(tool: 'query_execute' | 'query_explain', text: string): P
   };
 }
 
+/** The app may be writing the file meanwhile, so each connection here waits for its lock. */
+const WAIT_FOR_LOCK = 'PRAGMA busy_timeout = 5000';
+
 const totalOf = () => {
   const db = new Database(file, { readonly: true });
   try {
+    db.run(WAIT_FOR_LOCK);
     return (db.query('SELECT total FROM orders WHERE id = 1').get() as { total: number }).total;
   } finally {
     db.close();
@@ -263,6 +267,7 @@ describe('a review claimed after its tool was switched off', () => {
     expect(totalOf()).toBe(6);
     // Back as it was for the other cases.
     const db = new Database(file);
+    db.run(WAIT_FOR_LOCK);
     db.run('UPDATE orders SET total = 5 WHERE id = 1');
     db.close();
   });
