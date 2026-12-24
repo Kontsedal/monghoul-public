@@ -90,8 +90,7 @@ The decision and its measurements are in
 - **The root key** is 32 random bytes in the macOS Keychain, Windows Credential Manager or the
   Secret Service (`src-tauri/src/secret_key.rs`). The shell waits 30 seconds for it at most and
   passes it in `MONGHOUL_SECRET_KEY`, which the sidecar deletes when `secretKeyEnv.ts` loads. A
-  release build reads only the credential store. The Mac App Store build keeps its own entry,
-  `db-secret-key-macappstore`.
+  release build reads only the credential store.
 - **The envelope** is AES-256-GCM with a new IV each time. Its additional data names the field and
   the row, so a ciphertext cannot move to another field (`src/sidecar/platform/secrets/fieldEncryption.ts`).
 - **What is encrypted**: each saved credential of a connection, the OIDC refresh token and the MCP
@@ -319,7 +318,6 @@ flowchart LR
   holds a `.sig` for the updater files only, and any other `.sig` stops it.
 - A user checks a download with `SHA256SUMS` and the build attestation, not with a `.sig`
   ([`SECURITY.md`](../SECURITY.md#check-a-download)).
-- The Mac App Store build has no updater, and a Microsoft Store install does not check.
 - The macOS `.dmg` builds are signed and notarized. The Windows installers are not code-signed.
 - A dependency version must be at least 7 days old before the project takes it, so a compromised
   release has a week to be found first. `bunfig.toml`, Dependabot's `cooldown` and the

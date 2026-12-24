@@ -8,7 +8,7 @@ This document defines Monghoul's user-visible product behavior. It is the featur
 
 Monghoul connects to MongoDB, PostgreSQL, ClickHouse, SQLite, and Redis with Valkey. Sections 1 to 19 describe MongoDB and the parts of the app that every engine shares. Section 20 says how the app is licensed and distributed. Sections 21 to 23 describe the other engines, and each has its own file in `docs/features/`: PostgreSQL and ClickHouse (21), SQLite (22), and Redis and Valkey (23).
 
-A requirement applies to every build on every platform, unless it names a platform, a store build or an engine. Internal architecture, libraries, storage choices, component names, and performance techniques are out of scope.
+A requirement applies to every build on every platform, unless it names a platform or an engine. Internal architecture, libraries, storage choices, component names, and performance techniques are out of scope.
 
 A reference such as §5.6 names a numbered section of this file or of a file in `docs/features/`. A unit test, `tests/rules/repo/featuresReferences.unit.test.ts`, checks that each one names a heading that exists.
 
@@ -2084,7 +2084,7 @@ Assistive technology:
 - When an upgrade step failed, the message says the step was rolled back. After a failed upgrade, or one that ran past ten minutes, it says that starting again tries again, and gives numbered steps to restore the backup and go back to the version that wrote it. When the ten minutes ran out during the copy or the backup, no step had changed the data, so it gives no restore steps. When a later version upgraded the data, it names that version and gives the steps to go back to this one. The message follows the system light or dark setting.
 - There is no retry action on that screen. The application has to be started again.
 - A failure above the whole interface shows a bare message that the application could not start, with a single Reload action. It carries no diagnostics export, so that the recovery screen itself cannot fail to load.
-- Only one copy of the application runs at a time. Starting a second copy focuses the window already open rather than opening another window. A link the second launch carried does nothing (§19.7). The Mac App Store build gets the same from macOS rather than from the app.
+- Only one copy of the application runs at a time. Starting a second copy focuses the window already open rather than opening another window. A link the second launch carried does nothing (§19.7).
 - Closing the application stops its local service, cancels running operations, closes database connections and SSH tunnels, and flushes its logs. Cleanup is given one and a half seconds; beyond that the application exits anyway.
 - The local service shuts itself down if the application it belongs to is gone, so a crash leaves no background process behind.
 - An unexpected background failure inside the local service is reported as an error notification that says the application is still running, rather than closing anything.
@@ -2099,8 +2099,8 @@ Assistive technology:
 - Installing an update restarts the application when it completes.
 - Updates can also be checked for on demand from the application menu, which shows the installed version beside the action. The action reports checking, up to date, an available version to install, an install in progress, a failed install, or a failed check. Up to date and a failed check clear themselves after a few seconds. An available update stays, and so does a failed install, whose action installs again. A check that finds a different version clears the failed install.
 - A manual check made while the startup check is still running joins it rather than starting a second one.
-- **Where a package manager owns the installation, the application does not check for updates at all.** This covers the Flatpak build, whose files are read-only and whose version is moved by `flatpak update`. Neither the startup check nor the on-demand one runs, no banner appears, and the application menu says that updates come from Flatpak and offers no action. The store builds below check nothing either. Every other installation, which is the Windows installer, the macOS disk image, the Linux packages and the AppImage, checks for updates.
-- The Microsoft Store and Mac App Store builds get their updates from the store. They show no update action and no status line in the application menu, and no automatic updates setting in Preferences. The app treats a Snap install the same way.
+- **Where a package manager owns the installation, the application does not check for updates at all.** This covers the Flatpak build, whose files are read-only and whose version is moved by `flatpak update`. Neither the startup check nor the on-demand one runs, no banner appears, and the application menu says that updates come from Flatpak and offers no action. Every other installation, which is the Windows installer, the macOS disk image, the Linux packages and the AppImage, checks for updates.
+- An install that a store updates, such as a Snap, checks nothing either. It shows no update action and no status line in the application menu, and no automatic updates setting in Preferences.
 - Failed update checks are reported only on the control that asked — no notification and no dialog. A check that cannot reach the network reports a failed check.
 - The first launch after an update opens the release notes as a note tab. The app's local service reads them from GitHub's public releases API, with no credential, a time limit and a size cap, and the window itself connects to nothing but the app. When the update skipped versions, the tab holds the notes of every release after the previous version up to the installed one, newest first, each under its own heading. A final release's notes cover its release candidates, so candidates are left out when their final release is in the range. Past twenty releases, the tab links to the releases page for the older ones.
 - The notes are not shown again once they opened. If they cannot be fetched, the installed version is not published yet, or the tab cannot open, nothing is recorded and it is tried again on the next launch. A genuine first installation shows none, and so does a change to an older version.
@@ -2182,7 +2182,6 @@ Assistive technology:
 
 - Monghoul is free and open source, under the Apache License 2.0 in `LICENSE`. Every feature in this document is in every build.
 - The application has no account, no licence key, no trial and no in-app purchase, and it makes no licence check on the network.
-- The Microsoft Store and Mac App Store builds come from the same source with the same features. A store delivers their updates, so they have no update action of their own (§19.2).
 - A build made from the source code sends no telemetry, because it has no analytics token (§19.8).
 
 ---

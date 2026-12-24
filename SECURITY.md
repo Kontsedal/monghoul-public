@@ -5,8 +5,7 @@
 Only the latest release line gets security fixes. When 3.1.0 is the newest release, a fix ships
 as 3.1.1, and 3.0.x gets none. The in-app updater offers each new release, so keep it on.
 
-Release candidates (`-rc.N`) are previews and get no fixes of their own. The builds in the Mac
-App Store and the Microsoft Store follow the same version line as the GitHub releases.
+Release candidates (`-rc.N`) are previews and get no fixes of their own.
 
 ## Report a vulnerability
 

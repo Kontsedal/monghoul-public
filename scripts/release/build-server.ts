@@ -177,14 +177,10 @@ async function buildTarget(key: string, harness: Harness | null = null) {
   const isReleaseBuild = Boolean(process.env['CI']) || process.argv.includes('--release');
 
   // `--minify` and no `--bytecode`: see `.wiki/decisions/boot-critical-path.md`.
-  // MONGHOUL_BUN_EXECUTABLE: a runtime to embed instead, such as `mas-icu.ts`'s patched one.
-  const runtime = process.env['MONGHOUL_BUN_EXECUTABLE'];
-  if (runtime) console.log(`  -> Runtime: ${runtime}`);
   const args = [
     'build',
     '--compile',
     `--target=${target.bun}`,
-    ...(runtime ? [`--compile-executable-path=${runtime}`] : []),
     '--minify',
     ...trimFlags(process.argv),
     ...defineArgs,

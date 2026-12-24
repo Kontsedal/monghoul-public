@@ -42,8 +42,6 @@ body:
         - Installer from GitHub Releases (.exe, .msi, .dmg)
         - Linux package (.AppImage, .deb, .rpm)
         - winget
-        - Microsoft Store
-        - Mac App Store
         - Built from source
     validations:
       required: true

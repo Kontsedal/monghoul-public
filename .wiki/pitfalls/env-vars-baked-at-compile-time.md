@@ -71,5 +71,4 @@ dead feature in the binary. A local build does not reproduce it, because it load
 
 `MIXPANEL_TOKEN`, the one key, is optional, so the script requires none. If you add a key that a
 shipped binary cannot do without, make the build exit non-zero when it is missing. Key that check
-off `--release`, which every release entry point passes (`scripts/release/release-build.ts` and
-`scripts/release/mas-pack.ts`), not off `CI` alone, or the local release path ships without it.
+off `--release`, which `scripts/release/release-build.ts` passes, not off `CI` alone, or the local release path ships without it.

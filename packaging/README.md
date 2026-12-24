@@ -1,14 +1,12 @@
 # Packaging
 
-This folder holds what the app needs to reach users outside the GitHub release: the Microsoft
-Store package, the Docker build for Linux, and the definitions for the package managers.
+This folder holds what the app needs to reach users outside the GitHub release: the Docker
+build for Linux, and the definitions for the package managers.
 [`RELEASING.md`](../RELEASING.md) is the release itself. This page says what each file is for,
 which command uses it, and when.
 
 | Path | What it is | Used by | When |
 |---|---|---|---|
-| `msstore/AppxManifest.xml` | The Microsoft Store package manifest, with `{{…}}` values to fill | `scripts/release/msstore-pack.ts` | `bun run release:store`, after a release |
-| `msstore/identity.json` | The package identity from Partner Center | `scripts/release/msstore-pack.ts` | the same |
 | `linux-build/Dockerfile` | The Linux build machine, Ubuntu 22.04 | `linux-build/build.sh` | a release by hand |
 | `linux-build/build.sh` | Builds the deb, rpm and AppImage in that machine | `bun run release:linux:docker` | a release by hand |
 | `winget/winget-locale.en-US.yaml` | The winget description of the package | a person, by hand | a first submission, or a change of the description |
@@ -17,79 +15,18 @@ which command uses it, and when.
 | `flathub/` | The Flathub manifest and the three files it installs | a person, by hand | not submitted |
 | `appimagehub/Monghoul` | The AppImageHub entry: the repository's address | a person, by hand | not submitted |
 
-The Mac App Store build has no file here. Its parts are listed under "Mac App Store" below.
-
 ## Signing
 
 | Build | Signed by | Where |
 |---|---|---|
 | macOS `.dmg` and app | A Developer ID certificate, then notarised by Apple with the ticket stapled | the `build` job of `.github/workflows/release.yml`, with `MAC_SIGNING: developer-id` |
-| Mac App Store package | The Mac App Store certificates | `scripts/release/mas-pack.ts`, on a Mac |
 | Windows installer | No code signature | the `build` job |
-| Microsoft Store package | Microsoft, after the upload | Partner Center |
 | Linux deb, rpm and AppImage | No package signature | the `build` job, or `linux-build/` |
 | The updater file of each platform | The updater key, as a `.sig` beside the file | the `sign-updates` job |
 
 Every installed app checks the updater signature before it installs an update.
 [`RELEASING.md`](../RELEASING.md) has "The updater key", "Windows code signing" and "When the
 Apple membership ends".
-
-## Microsoft Store
-
-```bash
-bun run release:store
-```
-
-Run it on Windows with the Windows SDK installed. It builds the Windows target with
-`scripts/release/release-build.ts`, and then `scripts/release/msstore-pack.ts` packs it:
-
-1. It copies what the NSIS installer puts in its install folder: the app, the sidecar and the
-   bundled resources.
-2. It makes the Store images, and fills `AppxManifest.xml` with the version and with the identity
-   from `identity.json`.
-3. It runs `makepri` and `makeappx`, and writes the `.msix` to
-   `src-tauri/target/release/bundle/msix/`.
-
-Upload the `.msix` in Partner Center. The script signs nothing, because Microsoft signs the package.
-`--spike` packs with a placeholder identity, for a test install in developer mode. The Store refuses
-that package.
-
-The values in `identity.json` come from Partner Center, under Product management and Product
-identity. They are not secret, because every installed package shows them in its manifest.
-
-A Store install keeps its data in the package's own folder (`src-tauri/src/msix.rs`). It starts with
-no connections, and an uninstall deletes its data. The Store delivers its updates, so the app's own
-updater stays off.
-
-## Mac App Store
-
-```bash
-bun run scripts/release/mas-icu.ts --arch universal     # once for each Bun version
-bun run release:mas -- --build-number <n> --profile <path>
-```
-
-The parts of this build:
-
-| File | What it does |
-|---|---|
-| `scripts/release/mas-icu.ts` | Builds the ICU library and a Bun runtime that does not call Apple's ICU, which App Review refuses. The output goes to `~/.cache/monghoul-mas-icu/`. |
-| `scripts/release/mas-pack.ts` | Builds the sidecar with that runtime, runs `tauri build` with the `mas` feature, signs the sidecar and the app, and packs a signed `.pkg`. `release:mas` runs it. |
-| `src-tauri/tauri.appstore.conf.json` | The Tauri settings of the store build. |
-| `src-tauri/entitlements/mas.app.plist` | The app's sandbox entitlements. |
-| `src-tauri/entitlements/mas.sidecar.plist` | The sidecar's entitlements: the sandbox, inherited from the app. |
-| `src-tauri/src/mas.rs` | The `mas` cargo feature. It leaves the updater out, and tells the sidecar that the store delivers updates. |
-
-**The provisioning profile is not in the repository**, and `.gitignore` refuses any
-`*.provisionprofile`. Download it from the Apple developer portal and keep it outside the
-repository, with the signing certificates. Pass its path with `--profile <path>`, or set
-`MAS_PROVISIONING_PROFILE`. The two signing identities come from `MAS_APP_IDENTITY` and
-`MAS_INSTALLER_IDENTITY`. `release:mas` stops before the build when it has no profile.
-
-`--local --arch arm64` builds a sandboxed app signed with the Developer ID, which runs on this Mac.
-It needs no profile and makes no package. Upload a store package with Apple's Transporter app.
-
-The store build prints a few date formats differently, for example Japanese, Chinese and Arabic
-dates. It uses ICU's own patterns in place of Apple's.
 
 ## Linux, built in Docker
 

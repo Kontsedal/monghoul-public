@@ -63,8 +63,8 @@ app.
    `vX.Y.Z` and push the tag. The tag starts `release.yml`, which builds each leg, signs the updates and
    makes a draft.
 4. Check the draft and approve its publication.
-5. `bun run release:next`, after a final release. Then the stores: `release:winget`, `release:mas` and
-   `release:store`.
+5. `bun run release:next`, after a final release. The release submits
+   the winget update; `release:winget` does it by hand.
 
 With no GitHub Actions, the same scripts run by hand, from step 3 on:
 

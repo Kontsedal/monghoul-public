@@ -9,13 +9,8 @@ covers:
   - src-tauri/src/secret_key.rs @c5158bac2e77
   - src-tauri/src/lib.rs @609f6ddcc735
   - src-tauri/src/tests_mas.rs @a92b53300aa6
-  - src-tauri/entitlements/mas.app.plist @c3d328a95e58
-  - src-tauri/entitlements/mas.sidecar.plist @c89af0cd7c5f
-  - src-tauri/tauri.appstore.conf.json @487baf1318e7
   - src/shared/installChannel.ts @8d81ea9e8c1d
   - src/renderer/features/modals/system/connectionModal/sqlite/sqliteForm.controller.ts @435771ba058d
-  - scripts/release/mas-pack.ts @3ed5b58e3332
-  - scripts/release/mas-icu.ts @5b9151e763a4
 edges:
   - {type: part-of, target: tauri-shell.md}
   - {type: related, target: ../flows/dialog-grant.md}
@@ -27,9 +22,9 @@ confidence: high
 
 # The Mac App Store build
 
-The Mac App Store delivers its own build of Monghoul. It comes from the same source with the cargo
-feature `mas`, and it runs in the App Sandbox of macOS, which limits the files that an app can open.
-Read this page when you change a file dialog, a path that a connection saves, or the store package.
+Monghoul is no longer released in the Mac App Store, and the scripts that packed it are gone. The code
+of that build is still here, behind the cargo feature `mas`. It ran in the App Sandbox of macOS, which limits the files that an app can open.
+Read this page when you meet that code in a file dialog or in a path that a connection saves.
 
 The trap: a picked file opens in the store build until the app quits, and then no longer. A new
 feature that saves a path must keep a bookmark of it, and the website build does not show the fault.
@@ -84,19 +79,6 @@ bookmark of each one, which macOS accepts at the next start.
 
 Only the `mas` feature builds the bookmark code and links `objc2` and `objc2-foundation`. In every
 other build `remember` and `restore` do nothing.
-
-## Build and sign the package
-
-`bun run release:mas` runs `mas-pack.ts` on a Mac. Its header lists the steps, the certificates and
-the options. These facts explain its shape:
-
-- **Tauri does not sign the app.** Its bundler would give the sidecar the entitlements of the app, and a
-  helper that inherits the sandbox may carry only `app-sandbox` and `inherit`.
-- **The sidecar needs a patched Bun runtime.** App Review refuses the system library `libicucore`, which
-  Bun links on macOS. Run `mas-icu.ts` first: it makes the runtime and the ICU library that replaces
-  it.
-- **`--local` makes a sandboxed app without the store certificates**, signed with a Developer ID. Use it
-  to try a change in the sandbox.
 
 ## How to change the common things
 
