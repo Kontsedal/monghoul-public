@@ -2,7 +2,7 @@
 title: Dependency overrides, and how an advisory is triaged
 type: decision
 covers:
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
   - patches/mongodb@7.10.1.patch @02b07059c4da
   - scripts/lib/release/pngToIco.ts @f9054c7444af
   - .github/workflows/audit.yml @1b0d41db4d09
@@ -14,7 +14,7 @@ edges:
   - {type: related, target: gates-cover-the-whole-repo.md}
   - {type: related, target: ../modules/postgresql-parser.md}
   - {type: related, target: ../pitfalls/npm-and-npx-cannot-run-from-this-root.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 

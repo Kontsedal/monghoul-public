@@ -2,13 +2,13 @@
 title: npm and npx cannot run from this repo root
 type: pitfall
 covers:
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
   - scripts/release/build-server.ts @feb72eb60d07
 edges:
   - {type: documented-in, target: ../guides/releasing.md}
   - {type: related, target: env-vars-baked-at-compile-time.md}
   - {type: related, target: ../decisions/dependency-overrides.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 

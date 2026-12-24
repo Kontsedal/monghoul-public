@@ -3,12 +3,12 @@ title: vitest picks the minimal reporter in an agent shell, and it hides console
 type: pitfall
 covers:
   - vitest.config.ts @6da8b8673df1
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
 edges:
   - {type: related, target: tests-that-cannot-fail.md}
   - {type: related, target: flaky-not-broken.md}
   - {type: documented-in, target: ../guides/client-architecture.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: medium
 ---
 

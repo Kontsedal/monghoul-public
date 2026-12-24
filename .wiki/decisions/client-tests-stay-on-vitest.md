@@ -3,10 +3,10 @@ title: The client tests stay on Vitest, measured against bun test
 type: decision
 covers:
   - vitest.config.ts @6da8b8673df1
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
 edges:
   - {type: related, target: ../guides/testing.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 
