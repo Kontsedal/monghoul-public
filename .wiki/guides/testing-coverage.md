@@ -7,7 +7,7 @@ covers:
   - scripts/checks/server-coverage.ts @68ad62efcb91
   - scripts/lib/serverCoverage.ts @15ea5b301919
   - scripts/lib/coverageBadge.ts @a52b430407b3
-  - .github/workflows/coverage.yml @0659320dd197
+  - .github/workflows/coverage.yml @383811019289
 edges:
   - {type: part-of, target: testing.md}
 last_verified: 2026-12-24
