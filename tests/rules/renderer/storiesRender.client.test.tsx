@@ -79,6 +79,12 @@ vi.mock('@renderer/editor/lazy', async () => {
     warmEditorChunks: () => {}
   };
 });
+// `app.tsx` also loads Monaco's languages at idle. On a slow runner that load outlived this file,
+// and vitest exited 1 on it with every test green.
+vi.mock('@renderer/editor/monacoSetup', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@renderer/editor/monacoSetup')>()),
+  warmMonacoLanguages: () => {}
+}));
 
 /** A scene's wait under the full suite's load, not alone. See the TreeView case. */
 const SCENE_UNDER_LOAD_MS = 5000;

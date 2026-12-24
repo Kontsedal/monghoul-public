@@ -5,7 +5,7 @@ import { MongoClientFactory } from '@sidecar/providers/mongodb/client/mongoClien
 import { splitUriCredential } from '@sidecar/providers/profile/secretRules';
 import { applyStoredPassword } from '@sidecar/providers/profile/sessionPasswords';
 import { rejection } from '@tests/helpers/rejection';
-import { getContainerIp, isServiceUp, TEST_PORTS } from '@tests/helpers/servers/docker';
+import { isServiceUp, TEST_PORTS } from '@tests/helpers/servers/docker';
 
 /**
  * A connection through a SOCKS5 proxy.
@@ -15,22 +15,21 @@ import { getContainerIp, isServiceUp, TEST_PORTS } from '@tests/helpers/servers/
  * credential the app takes out of the stored URI and puts back to connect, with a rule of its own
  * (`URI_OPTION_SECRETS`), so it has to be driven against a server.
  *
- * **The target MongoDB has no host port.** `mongodb-ssh-only` is reachable only from inside the
- * Docker network, so the proxy is the only route to it and a proxied test cannot pass by
- * accident. The last case here proves that: with the proxy options removed, the same connection
- * cannot reach the server at all.
+ * **The target is named by its Docker service name.** Only the Docker network resolves
+ * `mongodb-ssh-only`, and the driver leaves the lookup to the proxy, so a proxied test cannot pass
+ * by accident. The container's address would not do: a Linux host reaches it with no proxy. The
+ * last case here proves the rule: with the proxy options removed, the same connection cannot reach
+ * the server at all.
  */
 const PROXY_PORT = TEST_PORTS.SOCKS_PROXY;
+const TARGET = 'mongodb-ssh-only:27017';
 const SERVICE_UP = await isServiceUp(PROXY_PORT);
 
 describe.skipIf(!SERVICE_UP)('SOCKS5 proxy connections', () => {
   let clientFactory: MongoClientFactory;
-  let target: string;
 
   beforeAll(() => {
     clientFactory = new MongoClientFactory(new SSHTunnelService());
-    // The container's address on the test bridge. There is no mapped port to use instead.
-    target = `${getContainerIp('monghoul-test-ssh-only')}:27017`;
   });
 
   /**
@@ -41,7 +40,7 @@ describe.skipIf(!SERVICE_UP)('SOCKS5 proxy connections', () => {
   const connection = (options: string, timeout?: number): ConnectionData => ({
     id: 'socks',
     name: 'Proxied',
-    uri: `mongodb://${target}/shop?${options}`,
+    uri: `mongodb://${TARGET}/shop?${options}`,
     authMethod: 'none',
     ...(timeout ? { timeout } : {})
   });
@@ -107,6 +106,7 @@ describe.skipIf(!SERVICE_UP)('SOCKS5 proxy connections', () => {
     const client = await clientFactory.createClient(connection('readPreference=primary', 5000));
     const error = await rejection(client.db('shop').command({ ping: 1 }));
     await client.close().catch(() => {});
-    expect(error.message).toContain('Server selection timed out');
+    expect(error.name).toBe('MongoServerSelectionError');
+    expect(error.message).toContain('mongodb-ssh-only');
   }, 30000);
 });

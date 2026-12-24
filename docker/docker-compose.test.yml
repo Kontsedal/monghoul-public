@@ -189,8 +189,8 @@ services:
     networks:
       - monghoul-test
 
-  # A SOCKS5 proxy in front of `mongodb-ssh-only`, which has no host port. So a proxied test
-  # cannot pass by accident: the only route to that server is through this container.
+  # A SOCKS5 proxy in front of `mongodb-ssh-only`. A proxied test names that service, and only the
+  # Docker network resolves the name, so the test cannot pass by accident without this container.
   socks-proxy:
     build:
       context: ./socks-proxy
