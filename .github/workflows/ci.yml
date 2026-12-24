@@ -12,7 +12,8 @@ name: CI
 #
 # `ci-gate` at the end is the one required status check for `main`. It fails when any job failed
 # or was cancelled, and it counts a skipped job (a path filter that found nothing) as passed, so the
-# ruleset names one check that does not change when a job is added.
+# ruleset names one check that does not change when a job is added. The jobs that only warn are
+# named there.
 #
 # No job here reads a secret, and nothing runs on `pull_request_target`: a pull request from a
 # fork runs with a read-only token. The workflow token is read-only for every job.
@@ -710,22 +711,13 @@ jobs:
             os: windows-latest
             target: win-x64
             binary: postgresql-harness-x86_64-pc-windows-msvc.exe
-          - name: macos-arm64
-            os: macos-latest
-            target: mac-arm64
-            binary: postgresql-harness-aarch64-apple-darwin
-          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
-          - name: macos-x64
-            os: macos-15-intel
-            target: mac-x64
-            binary: postgresql-harness-x86_64-apple-darwin
     defaults:
       run:
         shell: bash
-    env:
+    env: &postgres-packaged-env
       PACKAGED_TARGET: ${{ matrix.target }}
       PACKAGED_BINARY: ${{ matrix.binary }}
-    steps:
+    steps: &postgres-packaged-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -773,6 +765,34 @@ jobs:
           HARNESS_POSTGRESQL_USER: monghoul_writer
           HARNESS_POSTGRESQL_PASSWORD: monghoul-fixture-writer
         run: bash run-harness.sh "./$PACKAGED_BINARY"
+
+  # The macOS targets of the same harness: `CI gate` only warns about them on a pull request.
+  postgres-packaged-macos:
+    name: PostgreSQL harness (${{ matrix.name }})
+    permissions:
+      contents: read
+    needs: postgres-changes
+    if: ${{ !cancelled() && (inputs.postgres_packaged || needs.postgres-changes.outputs.driver == 'true') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-latest
+            target: mac-arm64
+            binary: postgresql-harness-aarch64-apple-darwin
+          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
+          - name: macos-x64
+            os: macos-15-intel
+            target: mac-x64
+            binary: postgresql-harness-x86_64-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    env: *postgres-packaged-env
+    steps: *postgres-packaged-steps
 
   # ---------------------------------------------------------------------------
   # ClickHouse. `clickhouse` runs the live suites on ClickHouse 26.3 and 26.8, then the Linux
@@ -893,19 +913,10 @@ jobs:
             os: windows-latest
             target: win-x64
             binary: clickhouse-harness-x86_64-pc-windows-msvc.exe
-          - name: macos-arm64
-            os: macos-latest
-            target: mac-arm64
-            binary: clickhouse-harness-aarch64-apple-darwin
-          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
-          - name: macos-x64
-            os: macos-15-intel
-            target: mac-x64
-            binary: clickhouse-harness-x86_64-apple-darwin
     defaults:
       run:
         shell: bash
-    env:
+    env: &clickhouse-packaged-env
       PACKAGED_TARGET: ${{ matrix.target }}
       PACKAGED_BINARY: ${{ matrix.binary }}
       HARNESS_CLICKHOUSE_REQUIRED: '1'
@@ -913,7 +924,7 @@ jobs:
       HARNESS_CLICKHOUSE_PASSWORD: monghoul-fixture-writer
       HARNESS_CLICKHOUSE_READONLY_USER: monghoul_readonly
       HARNESS_CLICKHOUSE_READONLY_PASSWORD: monghoul-fixture-readonly
-    steps:
+    steps: &clickhouse-packaged-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -960,6 +971,34 @@ jobs:
           HARNESS_CLICKHOUSE_NEED_BLOCK=1 HARNESS_CLICKHOUSE_HOST=localhost HARNESS_CLICKHOUSE_PORT=28369 HARNESS_CLICKHOUSE_CA=ca.crt HARNESS_CLICKHOUSE_OTHER_CA=other-ca.crt bash run-harness.sh "./$PACKAGED_BINARY" || code=1
           kill "$reply" || true
           exit "$code"
+
+  # The macOS targets of the same harness: `CI gate` only warns about them on a pull request.
+  clickhouse-packaged-macos:
+    name: ClickHouse harness (${{ matrix.name }})
+    permissions:
+      contents: read
+    needs: clickhouse-changes
+    if: ${{ !cancelled() && (inputs.clickhouse_packaged || needs.clickhouse-changes.outputs.transport == 'true') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-latest
+            target: mac-arm64
+            binary: clickhouse-harness-aarch64-apple-darwin
+          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
+          - name: macos-x64
+            os: macos-15-intel
+            target: mac-x64
+            binary: clickhouse-harness-x86_64-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    env: *clickhouse-packaged-env
+    steps: *clickhouse-packaged-steps
 
   redis:
     name: Redis suites and the Linux harness
@@ -1079,19 +1118,10 @@ jobs:
             os: windows-latest
             target: win-x64
             binary: redis-harness-x86_64-pc-windows-msvc.exe
-          - name: macos-arm64
-            os: macos-latest
-            target: mac-arm64
-            binary: redis-harness-aarch64-apple-darwin
-          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
-          - name: macos-x64
-            os: macos-15-intel
-            target: mac-x64
-            binary: redis-harness-x86_64-apple-darwin
     defaults:
       run:
         shell: bash
-    env:
+    env: &redis-packaged-env
       PACKAGED_TARGET: ${{ matrix.target }}
       PACKAGED_BINARY: ${{ matrix.binary }}
       HARNESS_REDIS_REQUIRED: '1'
@@ -1099,7 +1129,7 @@ jobs:
       HARNESS_REDIS_PASSWORD: monghoul-fixture-admin
       HARNESS_REDIS_READER_USER: monghoul_reader
       HARNESS_REDIS_READER_PASSWORD: monghoul-fixture-reader
-    steps:
+    steps: &redis-packaged-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -1154,6 +1184,34 @@ jobs:
           HARNESS_REDIS_PORT=28468 HARNESS_REDIS_TLS_PORT=28469 HARNESS_REDIS_CA=ca.crt HARNESS_REDIS_OTHER_CA=other-ca.crt bash run-harness.sh "./$PACKAGED_BINARY" || code=1
           kill "$reply" || true
           exit "$code"
+
+  # The macOS targets of the same harness: `CI gate` only warns about them on a pull request.
+  redis-packaged-macos:
+    name: Redis harness (${{ matrix.name }})
+    permissions:
+      contents: read
+    needs: redis-changes
+    if: ${{ !cancelled() && (inputs.redis_packaged || needs.redis-changes.outputs.transport == 'true') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-latest
+            target: mac-arm64
+            binary: redis-harness-aarch64-apple-darwin
+          # An Intel runner, so the x64 binary runs natively, not under Rosetta.
+          - name: macos-x64
+            os: macos-15-intel
+            target: mac-x64
+            binary: redis-harness-x86_64-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    env: *redis-packaged-env
+    steps: *redis-packaged-steps
 
   # ---------------------------------------------------------------------------
   # A browser journey: the built renderer under the app's Content Security Policy, in headless
@@ -1248,9 +1306,13 @@ jobs:
   # ---------------------------------------------------------------------------
   # The one required check for `main`. It needs every job above, so add a new job to `needs`.
   # `always()` makes it run when a job fails or the run is cancelled, and then it fails too. Only
-  # the eight path-filtered jobs may be skipped: `rust-linux` and the packaged-harness jobs skip
-  # when their path filter finds no change, and the `*-changes` jobs skip on a push. Every other
-  # job must succeed, so name a new job in `REQUIRED` or `OPTIONAL` below as well.
+  # the path-filtered jobs may be skipped: `rust-linux` and the packaged-harness jobs skip when their
+  # path filter finds no change, and the `*-changes` jobs skip on a push. Every other job must
+  # succeed, so name a new job in `REQUIRED` or `OPTIONAL` below as well.
+  #
+  # The macOS harness jobs only warn on a pull request: GitHub often has no free macOS runner, and
+  # a job that gets none ends as cancelled. On a dispatch they fail the gate, and RELEASING.md asks
+  # for that run before a tag.
   # ---------------------------------------------------------------------------
   ci-gate:
     name: CI gate
@@ -1269,12 +1331,15 @@ jobs:
       - postgres
       - postgres-changes
       - postgres-packaged
+      - postgres-packaged-macos
       - clickhouse
       - clickhouse-changes
       - clickhouse-packaged
+      - clickhouse-packaged-macos
       - redis
       - redis-changes
       - redis-packaged
+      - redis-packaged-macos
       - browser-journey
       - visual
     runs-on: ubuntu-24.04
@@ -1284,12 +1349,20 @@ jobs:
         env:
           REQUIRED: ${{ needs.checks.result }} ${{ needs.rust.result }} ${{ needs.server-unit.result }} ${{ needs.client.result }} ${{ needs.server-integration.result }} ${{ needs.server-integration-enterprise.result }} ${{ needs.client-integration.result }} ${{ needs.postgres.result }} ${{ needs.clickhouse.result }} ${{ needs.redis.result }}
           OPTIONAL: ${{ needs.rust-changes.result }} ${{ needs.rust-linux.result }} ${{ needs.postgres-changes.result }} ${{ needs.postgres-packaged.result }} ${{ needs.clickhouse-changes.result }} ${{ needs.clickhouse-packaged.result }} ${{ needs.redis-changes.result }} ${{ needs.redis-packaged.result }}
+          MACOS: ${{ needs.postgres-packaged-macos.result }} ${{ needs.clickhouse-packaged-macos.result }} ${{ needs.redis-packaged-macos.result }}
+          EVENT: ${{ github.event_name }}
           # Reported, never failing the gate: jobs not yet proven on these runners.
           INFORMATIONAL: ${{ needs.browser-journey.result }} ${{ needs.visual.result }}
         run: |
           echo "Required: $REQUIRED"
           echo "Optional: $OPTIONAL"
+          echo "macOS harness: $MACOS"
           echo "Informational: $INFORMATIONAL"
+          if [ "$EVENT" = pull_request ]; then
+            INFORMATIONAL="$INFORMATIONAL $MACOS"
+          else
+            OPTIONAL="$OPTIONAL $MACOS"
+          fi
           for result in $INFORMATIONAL; do
             case "$result" in
               success|skipped) ;;
