@@ -137,7 +137,7 @@
     "drizzle-orm": "^0.45.4",
     "echarts": "^6.1.0",
     "echarts-for-react": "^3.1.0",
-    "eventsource": "^3.0.7",
+    "eventsource": "^5.1.7",
     "exceljs": "^4.4.0",
     "kerberos": "^7.1.0",
     "libpg-query": "18.3.0",
