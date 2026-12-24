@@ -424,11 +424,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
 
+      # Retried once: a MongoDB image starts twice, and the second start can find the port still taken.
       - name: Start core test services
-        run: >
-          docker compose -f docker/docker-compose.test.yml up -d --build --wait
-          mongodb-plain mongodb-scram mongodb-x509 mongodb-replica mongodb-ssh-only ssh-server
-          socks-proxy
+        run: |
+          up() {
+            docker compose -f docker/docker-compose.test.yml up -d --build --wait \
+              mongodb-plain mongodb-scram mongodb-x509 mongodb-replica mongodb-ssh-only ssh-server \
+              socks-proxy
+          }
+          up || (sleep 5 && up)
 
       # `mongodb-ssh-only` has no port mapping by design — it is reachable only through
       # the tunnel — so it has no entry in TEST_PORTS and nothing to probe here.
@@ -474,11 +478,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
 
+      # Retried once: a MongoDB image starts twice, and the second start can find the port still taken.
       - name: Start enterprise auth services
-        run: >
-          docker compose -f docker/docker-compose.test.yml up -d --build --wait
-          kerberos-kdc mongodb-kerberos ldap-server mongodb-ldap
-          mongodb-oidc mongodb-oidc-idp
+        run: |
+          up() {
+            docker compose -f docker/docker-compose.test.yml up -d --build --wait \
+              kerberos-kdc mongodb-kerberos ldap-server mongodb-ldap \
+              mongodb-oidc mongodb-oidc-idp
+          }
+          up || (sleep 5 && up)
 
       - name: Verify the enterprise auth services are listening
         run: >
@@ -540,8 +548,13 @@ jobs:
 
       # Only the two this suite needs: the bulk of it runs against `mongodb-plain`, and the
       # auth-mode user-management cases connect to `mongodb-scram` on 27018.
+      # Retried once: a MongoDB image starts twice, and the second start can find the port still taken.
       - name: Start test services
-        run: docker compose -f docker/docker-compose.test.yml up -d --build --wait mongodb-plain mongodb-scram
+        run: |
+          up() {
+            docker compose -f docker/docker-compose.test.yml up -d --build --wait mongodb-plain mongodb-scram
+          }
+          up || (sleep 5 && up)
 
       - name: Verify the test services are listening
         run: bun run scripts/fixtures/check-test-services.ts MONGODB_PLAIN MONGODB_SCRAM

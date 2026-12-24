@@ -5,7 +5,7 @@ covers:
   - scripts/checks/import-cycles.ts @f891619daeb3
   - biome.json @53e483deb57b
   - package.json @6f46cb897c4e
-  - .github/workflows/ci.yml @9bbe6fa1936b
+  - .github/workflows/ci.yml @1d598daefd84
 edges:
   - {type: related, target: boot-critical-path.md}
 last_verified: 2026-12-24

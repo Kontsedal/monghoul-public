@@ -132,7 +132,8 @@ a gate, are on [playwright-drives-the-video-harness](../decisions/playwright-dri
 A Chromium the machine already has, which `scripts/lib/browser/cdp.ts` finds, and Windows. The
 baselines were recorded there, and fonts and text rendering differ on Linux. `CdpPage.open` pins
 the time zone to UTC and the system colour scheme to dark, so a picture does not depend on the
-machine's settings. CI runs the check on
+machine's settings. `launchBrowser` turns the coloured text smoothing off, because Chrome chooses it
+for each layer and a popover's text could then come out in two ways. CI runs the check on
 Windows after a merge into `main`, for information only. The script
 uses the Storybook on port 6006 only when it serves this checkout, and else starts its own on a
 free port. Its browser is its own, so it can run beside `bun run shot` or `bun run layout:check`.

@@ -244,6 +244,9 @@ export async function launchBrowser(): Promise<Browser> {
       '--disable-gpu',
       '--hide-scrollbars',
       '--force-color-profile=srgb',
+      // Grey text smoothing only. Chrome draws a popover's text with coloured edges or without them,
+      // depending on when its layer settles, so the same scene could give two pictures.
+      '--disable-lcd-text',
       /* A pinned locale, so stills do not show the capturing machine's language. */
       '--lang=en-US',
       // A headless window still throttles its rAF loop when it believes it is hidden, which

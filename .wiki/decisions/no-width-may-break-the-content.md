@@ -3,7 +3,7 @@ title: No panel width may break the content
 type: decision
 covers:
   - scripts/storybook/layout-check.ts @6bbb7a6f706a
-  - scripts/lib/browser/storybookHarness.ts @3412227b4b63
+  - scripts/lib/browser/storybookHarness.ts @7b8a7de1969b
 edges:
   - {type: related, target: ../guides/story-catalog.md}
   - {type: related, target: ../pitfalls/a-container-query-measures-one-element-and-the-children-obey-another.md}

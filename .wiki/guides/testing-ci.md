@@ -2,7 +2,7 @@
 title: What CI runs, and what each gate checks
 type: guide
 covers:
-  - .github/workflows/ci.yml @9bbe6fa1936b
+  - .github/workflows/ci.yml @1d598daefd84
   - scripts/fixtures/check-test-services.ts @6203649cae4d
 edges:
   - {type: part-of, target: testing.md}

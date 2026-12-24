@@ -2,7 +2,7 @@
 title: A stale capture profile blames Storybook
 type: pitfall
 covers:
-  - scripts/lib/browser/storybookHarness.ts @3412227b4b63
+  - scripts/lib/browser/storybookHarness.ts @7b8a7de1969b
   - scripts/lib/browser/cdp.ts @0eb6b747893c
 edges:
   - {type: related, target: ../guides/releasing.md}

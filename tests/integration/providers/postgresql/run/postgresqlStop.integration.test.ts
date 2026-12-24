@@ -47,7 +47,26 @@ afterEach(async () => {
   for (const contexts of made.splice(0)) await contexts.closeAll();
   await Bun.sleep(50);
   await tunnels.closeAllTunnels();
+  await endLeftRuns();
 });
+
+/**
+ * Ends what a case's runs left on the servers. A client that a stop disconnected leaves its
+ * `pg_sleep(30)` and its transaction open there, and a later suite's CREATE INDEX CONCURRENTLY waits
+ * for that transaction until its lock timeout.
+ */
+async function endLeftRuns(): Promise<void> {
+  const labels = started.splice(0).map(runLabelOf);
+  if (labels.length === 0) return;
+  for (const server of ['pg15', 'pg18'] as const) {
+    await admin(server, (client) =>
+      client.query(
+        'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = ANY($1)',
+        [labels]
+      )
+    );
+  }
+}
 
 function target(
   server: FixtureServer = 'pg18',
@@ -81,10 +100,11 @@ function setup(timings: Partial<LeaseTimings> = {}) {
   return { contexts, leases, reads: new PostgresqlReads(leases) };
 }
 
-// Unique in each process: a client that a stop disconnected leaves its `pg_sleep` on the server
-// until it ends, and `untilActive` must not match the label of an earlier process's run.
+// Unique in each process, so `untilActive` does not match the label of an earlier process's run.
 const RUN = crypto.randomUUID().slice(0, 8);
 let operations = 0;
+/** The operation IDs of the case that runs now. */
+const started: string[] = [];
 let last: PostgresqlReadRun | undefined;
 function readRun(text: string, over: Partial<PostgresqlReadRun> & { server?: FixtureServer } = {}) {
   const { server, ...rest } = over;
@@ -103,6 +123,7 @@ function readRun(text: string, over: Partial<PostgresqlReadRun> & { server?: Fix
     ...rest
   } satisfies PostgresqlReadRun;
   last = run;
+  started.push(run.operationId);
   return run;
 }
 
