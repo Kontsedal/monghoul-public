@@ -116,6 +116,9 @@
     `scripts/lib/release/metainfoRelease.ts`. Do not add one by hand.
   -->
   <releases>
+    <release version="3.0.0" date="2026-12-24">
+      <url type="details">https://github.com/Kontsedal/monghoul-public/releases/tag/v3.0.0</url>
+    </release>
     <release version="2.3.0" date="2026-12-11">
       <url type="details">https://github.com/Kontsedal/monghoul-public/releases/tag/v2.3.0</url>
     </release>
