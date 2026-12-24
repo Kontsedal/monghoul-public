@@ -21,12 +21,19 @@ export function cycloneLicense(license: string): object[] {
 
 export interface BomInput {
   version: string;
+  /** A UUID of this one document. `actions/attest` refuses a CycloneDX file with no serial number. */
+  uuid: string;
   timestamp: string;
   components: readonly Component[];
 }
 
+/** The fields `actions/attest` needs to take a file as CycloneDX, that `bom` does not have. */
+export function missingAttestFields(bom: Record<string, unknown>): string[] {
+  return ['bomFormat', 'serialNumber', 'specVersion'].filter((field) => !bom[field]);
+}
+
 /** One entry per name and version, sorted for a stable file. */
-export function npmBom({ version, timestamp, components }: BomInput): object {
+export function npmBom({ version, uuid, timestamp, components }: BomInput): object {
   const byPurl = new Map<string, { component: Component; usedIn: Set<string> }>();
   for (const component of components) {
     if (component.ecosystem !== 'npm') continue;
@@ -39,6 +46,7 @@ export function npmBom({ version, timestamp, components }: BomInput): object {
   return {
     bomFormat: 'CycloneDX',
     specVersion: '1.6',
+    serialNumber: `urn:uuid:${uuid}`,
     version: 1,
     metadata: {
       timestamp,

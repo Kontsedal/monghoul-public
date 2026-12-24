@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { Component } from '../../notices/render';
-import { cycloneLicense, npmBom, npmPurl } from '../releaseSbom';
+import { cycloneLicense, missingAttestFields, npmBom, npmPurl } from '../releaseSbom';
 
 const npm = (name: string, version: string, license: string, usedIn: string[]): Component => ({
   ecosystem: 'npm',
@@ -14,6 +14,7 @@ const npm = (name: string, version: string, license: string, usedIn: string[]): 
 describe('npmBom', () => {
   const bom = npmBom({
     version: '3.0.0',
+    uuid: '03f192f7-fe3a-4729-b7fd-4be3b1ead41d',
     timestamp: '2026-12-20T00:00:00Z',
     components: [
       npm('react', '19.3.1', 'MIT', ['renderer']),
@@ -29,6 +30,13 @@ describe('npmBom', () => {
     expect(bom.specVersion).toBe('1.6');
     expect(bom.metadata.component).toMatchObject({ name: 'monghoul', version: '3.0.0' });
     expect(bom.metadata.timestamp).toBe('2026-12-20T00:00:00Z');
+  });
+
+  it('has the fields the attest action needs', () => {
+    expect(bom.serialNumber).toBe('urn:uuid:03f192f7-fe3a-4729-b7fd-4be3b1ead41d');
+    expect(missingAttestFields(bom)).toEqual([]);
+    expect(missingAttestFields({ ...bom, serialNumber: undefined })).toEqual(['serialNumber']);
+    expect(missingAttestFields({})).toEqual(['bomFormat', 'serialNumber', 'specVersion']);
   });
 
   it('lists each npm package once, sorted, with its bundles, and no crate', () => {
