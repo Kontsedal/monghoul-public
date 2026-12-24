@@ -51,8 +51,8 @@ hostile code that the user runs as a query, or what the database server itself a
   a simple request that CORS lets through changes nothing. A page can still learn that the port
   is open, from whether a request fails, and it can send requests that cost the sidecar a 401
   each. On macOS and Linux a page on this machine, or one that sends `Origin: null` from a
-  sandboxed frame, can also read the 401: the token is then the only gate, until the origin is
-  measured at the release rehearsal.
+  sandboxed frame, can also read the 401: the token is then the only gate, until the origin there
+  is measured.
 - The `/host/` routes take a second secret, which the sidecar gives the shell and no shell command
   returns, so the renderer never holds it (`src/sidecar/platform/hostRoutes.ts`). With it the shell
   turns a path the user picked in a file dialog into a grant. The import and export routes take a
@@ -76,8 +76,9 @@ hostile code that the user runs as a query, or what the database server itself a
   script and a foreign `fetch` are blocked. It also opens the release notes after an update from a
   stand-in for GitHub, shows a local, a `data:` and a remote image in their preview, loads the
   remote one, and previews a Database Map's export image. Reading the built app shows that Tauri adds no nonce
-  or hash to the policy. The installed app's webviews, WebView2, WKWebView and WebKitGTK, are
-  checked at the release rehearsal. The first 20 violations of each window are written to
+  or hash to the policy. The installed 3.0.0-rc.2 logged no violation in WebView2 on
+  Windows. The logs of WKWebView and WebKitGTK are not read yet. The first 20 violations of each
+  window are written to
   `app.log` (`src/renderer/platform/cspViolations.ts`,
   [webview-content-security-policy](../.wiki/decisions/webview-content-security-policy.md)).
 
@@ -397,7 +398,7 @@ lists each group of events.
   context. Allow is not yet defensible: a withdrawn `fetch` raises the cost only.
 - An assistant reads anything in its scope with no approval.
 - On macOS and Linux the tRPC server takes an origin from this machine, a custom scheme and
-  `null`, until the webview's origin there is measured at the release rehearsal. Its token and the
+  `null`, until the webview's origin there is measured. Its token and the
   `Host` check are the gate for those.
 - The MCP server still takes its token in `?token=`, so an AI client set up by an earlier
   version keeps working. Every snippet the app gives sends it in a header, and neither form is

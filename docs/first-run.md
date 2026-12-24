@@ -10,8 +10,8 @@ was run on a fresh clone with no `node_modules`, at commit `233edb547`. The mach
 26.8.1. The times below come from that run. Bun's package cache on that machine was not empty, so
 an install on a new machine can take longer. Nobody has walked steps 3 and 4 in the app's window
 for this page yet. Beside each window step is the automated check that covers it, or "not checked
-by a test". The window steps are walked by hand at the release rehearsal, and this paragraph
-changes then ([`RELEASING.md`](../RELEASING.md#after-the-rehearsal)).
+by a test". This paragraph changes when somebody walks them
+([`RELEASING.md`](../RELEASING.md#after-the-rehearsal)).
 
 ## 1. Install
 
