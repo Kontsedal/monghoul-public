@@ -8,6 +8,7 @@
  * bun run release:assemble -- v3.0.0 --dir dist/release --pub-date 2026-12-20T10:00:00Z
  * ```
  */
+import { randomUUID } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { npmComponent, shippedPackageDirs } from '../lib/notices/npmBundle';
@@ -24,7 +25,7 @@ import {
 } from '../lib/release/releaseDraft';
 import { hashFile, readReleaseFolder } from '../lib/release/releaseFolder';
 import { buildManifest, releaseSummary, sha256sums } from '../lib/release/releaseManifest';
-import { npmBom } from '../lib/release/releaseSbom';
+import { missingAttestFields, npmBom } from '../lib/release/releaseSbom';
 import { verifyRelease } from '../lib/release/releaseVerify';
 
 const ROOT = join(import.meta.dir, '..', '..');
@@ -46,7 +47,8 @@ async function writeNpmSbom(path: string, version: string, timestamp: string): P
     components.push(npmComponent(ROOT, dir, bundles));
   }
   if (components.length === 0) fail('The npm SBOM found no shipped package.');
-  writeFileSync(path, `${JSON.stringify(npmBom({ version, timestamp, components }), null, 2)}\n`);
+  const bom = npmBom({ version, uuid: randomUUID(), timestamp, components });
+  writeFileSync(path, `${JSON.stringify(bom, null, 2)}\n`);
   console.log(`  ${components.length} npm packages`);
 }
 
@@ -92,6 +94,11 @@ async function main(): Promise<void> {
   const sboms = sbomAssets(version);
   await writeNpmSbom(join(dir, sboms.npm), version, pubDate);
   await writeCargoSbom(join(dir, sboms.cargo));
+  // The attest action would refuse such a file only later, in the job that holds the write token.
+  for (const name of Object.values(sboms)) {
+    const missing = missingAttestFields(JSON.parse(readFileSync(join(dir, name), 'utf8')));
+    if (missing.length > 0) fail(`${name} cannot be attested: it has no ${missing.join(', ')}.`);
+  }
 
   console.log(`\n📝 ${MANIFEST}`);
   const signatures: Record<string, string> = {};
