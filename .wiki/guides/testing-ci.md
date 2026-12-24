@@ -2,7 +2,7 @@
 title: What CI runs, and what each gate checks
 type: guide
 covers:
-  - .github/workflows/ci.yml @1d598daefd84
+  - .github/workflows/ci.yml @fd19ec07cddd
   - scripts/fixtures/check-test-services.ts @6203649cae4d
 edges:
   - {type: part-of, target: testing.md}
@@ -55,7 +55,7 @@ build the shipped artifact.
 | `redis`, `redis-changes`, `redis-packaged`, `redis-packaged-macos` | the same jobs for the Redis fixture (`bun run test:redis`, the Redis harness) | Redis |
 | `browser-journey` | `bun run csp:check -- --channel chrome`: the built renderer under the app's policy, in the runner's Chrome. Listed as `INFORMATIONAL` in `CI gate`: a failure warns, and uploads screenshots | no |
 | `visual` | `bun run visual:check` on `windows-2025`, after a merge or on a dispatch with `visual_check`. Listed as `INFORMATIONAL` in `CI gate`; it uploads the captures and diffs | no |
-| `ci-gate` | `CI gate`, the one required check. A required job must pass; an optional job (`rust-linux`, the `*-changes` and the `*-packaged` jobs) may be skipped; `browser-journey` and `visual` only warn, and so do the `*-packaged-macos` jobs on a pull request | no |
+| `ci-gate` | `CI gate`, the one required check. A required job must pass; an optional job (`rust-linux`, the `*-changes` and the `*-packaged` jobs) may be skipped; `browser-journey` and `visual` only warn; it does not wait for the `*-packaged-macos` jobs | no |
 
 The `postgres` job builds the Linux harness with `build-server.ts --postgresql-harness`, moves it
 out of the checkout, deletes `node_modules`, and runs it through `run-harness.sh` against 18, 15 with verified
@@ -71,9 +71,10 @@ a build of the pinned source on Intel, because Homebrew has no built packages fo
 Redis script does the same. Each job builds its harness natively, deletes `node_modules`, and runs the harness
 from outside the checkout with `HARNESS_POSTGRESQL_USER` and `HARNESS_POSTGRESQL_PASSWORD`.
 
-GitHub often has no free macOS runner, and a job that gets none ends as cancelled. So the macOS
-harness jobs only warn on a pull request. On a dispatch they fail `CI gate`, and `RELEASING.md` asks
-for that run on the commit before its tag.
+GitHub often has no free macOS runner. A job then waits up to half an hour and ends as cancelled, and
+`timeout-minutes` counts only from the start of a job. So `CI gate` does not wait for the macOS harness
+jobs. They show on the pull request, and `RELEASING.md` asks for a run in which every job passed on the
+commit before its tag.
 
 What the names of these steps do not say:
 
