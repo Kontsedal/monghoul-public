@@ -35,8 +35,8 @@ for key in "$here"/*.key "$here"/../../../docker/*/certs/server.key; do
   [ -f "$key" ] || continue
   keys=$((keys + 1))
   case "$key" in
-    *clickhouse*) clickhouse_key=1 ;;
-    *postgresql*) postgresql_key=1 ;;
+    */clickhouse-server.key | */docker/clickhouse/certs/server.key) clickhouse_key=1 ;;
+    */postgresql-server.key | */docker/postgresql/certs/server.key) postgresql_key=1 ;;
   esac
   while IFS= read -r line || [ -n "$line" ]; do
     line="${line%$'\r'}"
