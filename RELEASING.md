@@ -677,6 +677,9 @@ The "macOS" note under the table:
 - **macOS: the DMG step fails with "AppleEvent timed out (-1712)"**: an older Monghoul disk image
   is still mounted. Eject it (`hdiutil info`, then `hdiutil detach`).
 - **Linux: "failed to run linuxdeploy"**: read the line above it. The `.desktop` file must say
-  `Icon=monghoul`. The build sets `APPIMAGE_EXTRACT_AND_RUN=1` and `NO_STRIP=true`.
+  `Icon=monghoul`. The build sets `APPIMAGE_EXTRACT_AND_RUN=1` and `NO_STRIP=true`. To see the
+  reason, run `bun x tauri bundle --bundles appimage --verbose` after the build. "Failed to run ldd"
+  means that `patchelf` broke a program: the build sets `PATCHELF` to the system's, because the
+  0.18.0 inside linuxdeploy breaks the trimmed sidecar.
 - **The macOS smoke test exits with no code and no output**: it ran an unsigned copy of the
   sidecar. It must run the one inside `Monghoul.app`.

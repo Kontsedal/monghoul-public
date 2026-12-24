@@ -43,8 +43,9 @@ import {
   MAC_RUST_TARGETS,
   macAppChecks,
   missingSigningEnv,
-  packedSidecar,
+  packedSidecars,
   parseMacSigning,
+  patchelfProblem,
   planCollect,
   tauriBundles,
   tauriSigningArgs
@@ -120,6 +121,15 @@ function fixCachedAppRun(): boolean {
   return true;
 }
 
+/** The system's `patchelf`, which linuxdeploy takes from `PATCHELF`. Stops on one that cannot do it. */
+function systemPatchelf(): string {
+  const path = Bun.which('patchelf');
+  const version = path ? Bun.spawnSync([path, '--version']).stdout.toString() : '';
+  const problem = patchelfProblem(path, version);
+  if (!path || problem) fail(problem ?? 'patchelf is missing.');
+  return path;
+}
+
 async function main(): Promise<void> {
   const target = (arg('--target') ?? hostTarget()) as BuildTarget;
   if (!BUILD_TARGETS.includes(target))
@@ -158,6 +168,7 @@ async function main(): Promise<void> {
   };
 
   const signing = target.startsWith('mac-') ? `, macOS signing ${macSigning}` : '';
+  const appImageEnv: Env = target === 'linux-x64' ? { PATCHELF: systemPatchelf() } : {};
   console.log(`\n🚀 Building ${version} for ${target}${signing}\n`);
   const rustTarget = MAC_RUST_TARGETS[target];
   if (rustTarget) await ensureRustTarget(rustTarget);
@@ -167,7 +178,7 @@ async function main(): Promise<void> {
   await run(['bun', 'run', 'scripts/release/build-server.ts', target, '--release'], env);
 
   // No FUSE for linuxdeploy; stripping breaks the Bun sidecar.
-  const tauriEnv = { ...env, APPIMAGE_EXTRACT_AND_RUN: '1', NO_STRIP: 'true' };
+  const tauriEnv = { ...env, ...appImageEnv, APPIMAGE_EXTRACT_AND_RUN: '1', NO_STRIP: 'true' };
   const tauri = ['bun', 'x', 'tauri', 'build', '--bundles', tauriBundles(target, version)];
   if (rustTarget) tauri.push('--target', rustTarget);
   tauri.push(...tauriSigningArgs(target, macSigning));
@@ -214,14 +225,11 @@ async function smoke(target: BuildTarget, bundle: string): Promise<void> {
     console.log(`\n⚠️  ${message}`);
     return;
   }
-  console.log('\n🔥 Smoke-testing the packed sidecar...');
-  await run([
-    'bun',
-    'run',
-    'scripts/release/smoke-packaged.ts',
-    '--binary',
-    join(bundle, packedSidecar(target))
-  ]);
+  for (const sidecar of packedSidecars(target)) {
+    const binary = join(bundle, sidecar);
+    console.log(`\n🔥 Smoke-testing ${binary}...`);
+    await run(['bun', 'run', 'scripts/release/smoke-packaged.ts', '--binary', binary]);
+  }
 }
 
 /**

@@ -14,12 +14,13 @@ ENV DEBIAN_FRONTEND=noninteractive
 # `libwebkit2gtk-4.1-dev` is the package that decides this base. It reached 22.04 through
 # jammy-updates rather than the release pocket, so the update lists have to be read first.
 # `unzip` is here because Bun's installer refuses without it, and `xdg-utils` because the
-# AppImage bundler copies xdg-mime and xdg-open into the AppDir and fails without them.
+# AppImage bundler copies xdg-mime and xdg-open into the AppDir and fails without them. `patchelf`
+# is the one the AppImage build uses: see `patchelfProblem` in scripts/lib/release/releaseBuild.ts.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential curl wget file ca-certificates git \
       libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
       libayatana-appindicator3-dev librsvg2-dev \
-      libfuse2 desktop-file-utils appstream \
+      libfuse2 patchelf desktop-file-utils appstream \
       pkg-config python3 unzip xz-utils xdg-utils \
     && rm -rf /var/lib/apt/lists/*
 
@@ -46,6 +47,6 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
 
 # linuxdeploy runs its own AppImage and a container has no /dev/fuse unless it is given one.
 # Extracting instead costs a little time and needs no privileges.
-ENV APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=true
+ENV APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=true PATCHELF=/usr/bin/patchelf
 
 WORKDIR /src

@@ -6,8 +6,9 @@ import {
   legUpdaterAssets,
   macAppChecks,
   missingSigningEnv,
-  packedSidecar,
+  packedSidecars,
   parseMacSigning,
+  patchelfProblem,
   planCollect,
   tauriBundles,
   tauriSigningArgs
@@ -217,11 +218,22 @@ describe('the macOS signing mode', () => {
   });
 });
 
-describe('packedSidecar', () => {
-  it('runs the signed copy inside the macOS app, and the copy beside the exe elsewhere', () => {
-    expect(packedSidecar('mac-x64')).toBe('macos/Monghoul.app/Contents/MacOS/server');
-    expect(packedSidecar('win-x64')).toBe('../server.exe');
-    expect(packedSidecar('linux-x64')).toBe('../server');
+describe('packedSidecars', () => {
+  it('runs the signed copy of the macOS app, and also the copy inside the AppImage', () => {
+    expect(packedSidecars('mac-x64')).toEqual(['macos/Monghoul.app/Contents/MacOS/server']);
+    expect(packedSidecars('win-x64')).toEqual(['../server.exe']);
+    expect(packedSidecars('linux-x64')).toEqual([
+      '../server',
+      'appimage/Monghoul.AppDir/usr/bin/server'
+    ]);
+  });
+});
+
+describe('patchelfProblem', () => {
+  it('takes the one of Ubuntu 22.04, and refuses 0.18 and none', () => {
+    expect(patchelfProblem('/usr/bin/patchelf', 'patchelf 0.14.3\n')).toBeNull();
+    expect(patchelfProblem('/usr/bin/patchelf', 'patchelf 0.18.0\n')).toContain('patchelf 0.18.0');
+    expect(patchelfProblem(null, '')).toContain('apt-get install patchelf');
   });
 });
 
