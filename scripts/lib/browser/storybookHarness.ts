@@ -244,6 +244,9 @@ export async function launchBrowser(): Promise<Browser> {
       '--disable-gpu',
       '--hide-scrollbars',
       '--force-color-profile=srgb',
+      // Grey text smoothing only. Chrome draws a popover's text with coloured edges or without them,
+      // depending on when its layer settles, so the same scene could give two pictures.
+      '--disable-lcd-text',
       /* A pinned locale, so stills do not show the capturing machine's language. */
       '--lang=en-US',
       // A headless window still throttles its rAF loop when it believes it is hidden, which
@@ -257,9 +260,8 @@ export async function launchBrowser(): Promise<Browser> {
     {
       stdio: 'ignore',
       detached: process.platform !== 'win32',
-      // And the zone, for the same reason one step on: a capture should not depend on where it was
-      // taken. `--lang` does not cover this, because `Intl` reads the process timezone.
-      env: { ...process.env, TZ: 'UTC', LANG: 'en_US.UTF-8' }
+      // `CdpPage.open` pins the time zone, because Chrome on Windows ignores `TZ`.
+      env: { ...process.env, LANG: 'en_US.UTF-8' }
     }
   );
 

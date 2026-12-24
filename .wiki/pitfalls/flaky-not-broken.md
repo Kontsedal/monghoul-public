@@ -2,7 +2,7 @@
 title: A transient failure costs more to "fix" than to re-run
 type: pitfall
 covers:
-  - .github/workflows/ci.yml @9bbe6fa1936b
+  - .github/workflows/ci.yml @1d598daefd84
   - docker/docker-compose.test.yml @e98dcb7749d3
   - src/renderer/editor/mongodb/completion/completionTelemetry.ts @3920b3e23b0d
 edges:
@@ -23,11 +23,15 @@ before you change code for it. Before you write a mitigation, ask what it costs 
 A `bun install` flake of one run in ten costs minutes a week, and an apt step added against it can
 hang for many minutes in every job.
 
-## The OpenLDAP container's bootstrap
+## A container that fails its first start
+
+The MongoDB image runs `mongod` once to set the server up, stops it and starts it again. The second
+start can find the port still taken, and the container exits with 48. The CI steps that start these
+services try once more after 5 seconds, which costs a green run nothing.
 
 `monghoul-test-ldap-server` can exit 1 with `Add bootstrap schemas…
 /container/run/startup/slapd failed with status 255`, which kills the `Server integration tests
-(Kerberos, LDAP)` job in `Start enterprise auth services` before a test runs. Re-run the job. The
+(Kerberos, LDAP)` job in `Start enterprise auth services` when the second try fails too. Re-run the job. The
 image is pinned: `docker/ldap-server` builds from `osixia/openldap:1.5.0`, so a new upstream
 version does not explain a recurrence.
 
@@ -61,6 +65,13 @@ does not skip hundreds of other tests. A worker that dies takes its file's remai
   "Rules that a gate enforces"), and nothing may read the tree while it writes. `bun run check:ci`
   checks without a write.
 - A red with a large `skipped` count is not a test result. Re-run it alone before you read it.
+
+## A test that leaves a statement on the server
+
+A client that disconnects does not end its statement. A `pg_sleep(30)` runs on, and its transaction
+stays open for 30 seconds. A `CREATE INDEX CONCURRENTLY` in a later file waits for that transaction
+and fails on its lock timeout, but only when it runs inside those 30 seconds. So a case that drops a
+client ends the server's side too, as `endLeftRuns` does in `postgresqlStop.integration.test.ts`.
 
 ## A wait that only the full suite breaks
 

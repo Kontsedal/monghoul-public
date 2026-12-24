@@ -49,8 +49,13 @@ jobs:
         run: bun install --frozen-lockfile || (sleep 5 && bun install --frozen-lockfile)
 
       # Every service, as `bun run test:docker:up` starts them: the floors were measured with all.
+      # Retried once: a MongoDB image starts twice, and the second start can find the port still taken.
       - name: Start the test services
-        run: docker compose -f docker/docker-compose.test.yml up -d --build --wait
+        run: |
+          up() {
+            docker compose -f docker/docker-compose.test.yml up -d --build --wait
+          }
+          up || (sleep 5 && up)
 
       - name: Verify the test services are listening
         run: bun run scripts/fixtures/check-test-services.ts

@@ -3,12 +3,12 @@ title: "Monaco and Vite: one worker path for dev and one for the build, and chun
 type: pitfall
 covers:
   - vite.config.ts @04af1035ded1
-  - src/renderer/editor/monacoSetup.ts @108a94fd99d9
+  - src/renderer/editor/monacoSetup.ts @42a94ff41cad
   - scripts/checks/boot-budget.ts @eebe5b0f3430
 edges:
   - {type: related, target: bun-bson-v8-snapshot.md}
   - {type: related, target: ../decisions/boot-critical-path.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 

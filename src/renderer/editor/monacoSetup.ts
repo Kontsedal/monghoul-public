@@ -1,4 +1,5 @@
 import { loader } from '@monaco-editor/react';
+import { remeasureWhenFontsLoad } from '@renderer/editor/fontRemeasure';
 import { shouldSuppressMonacoError } from '@renderer/editor/monacoErrorFilter';
 import { claimEscapeWhileWidgetOpen } from '@renderer/editor/widgetEscapeClaim';
 import * as monaco from 'monaco-editor';
@@ -72,6 +73,8 @@ export function warmMonacoLanguages(): void {
 }
 
 if (typeof window !== 'undefined') {
+  remeasureWhenFontsLoad(document.fonts, () => monaco.editor.remeasureFonts());
+
   // Catch Monaco disposal errors that fire from pending animation frames after
   // an editor has been disposed (e.g., during tab or stage drag-and-drop reordering).
   // These are harmless — the editor is being recreated anyway.

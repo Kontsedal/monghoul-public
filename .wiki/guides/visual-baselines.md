@@ -6,12 +6,13 @@ covers:
   - scripts/lib/browser/pixelDiff.ts @92af4ccc2a55
   - tests/visual/set.ts @4551c9f4b3f8
   - tests/visual/baselines/
+  - scripts/lib/browser/cdp.ts @0eb6b747893c
 edges:
   - {type: uses, target: story-catalog.md}
   - {type: related, target: ../decisions/playwright-drives-the-video-harness.md}
   - {type: related, target: ../decisions/no-width-may-break-the-content.md}
   - {type: related, target: scene-stills.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 # Visual baselines
@@ -129,7 +130,10 @@ a gate, are on [playwright-drives-the-video-harness](../decisions/playwright-dri
 ## Requirements
 
 A Chromium the machine already has, which `scripts/lib/browser/cdp.ts` finds, and Windows. The
-baselines were recorded there, and fonts and text rendering differ on Linux. CI runs the check on
+baselines were recorded there, and fonts and text rendering differ on Linux. `CdpPage.open` pins
+the time zone to UTC and the system colour scheme to dark, so a picture does not depend on the
+machine's settings. `launchBrowser` turns the coloured text smoothing off, because Chrome chooses it
+for each layer and a popover's text could then come out in two ways. CI runs the check on
 Windows after a merge into `main`, for information only. The script
 uses the Storybook on port 6006 only when it serves this checkout, and else starts its own on a
 free port. Its browser is its own, so it can run beside `bun run shot` or `bun run layout:check`.
