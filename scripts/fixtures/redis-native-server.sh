@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Starts a native Redis server with the fixture's users and seed, for CI's macOS Redis harness
-# targets, because the macOS runners have no Docker. It takes `redis-server` from the path, or
-# installs Homebrew's on macOS, and starts it on 127.0.0.1:6379 with the fixture's ACL file and
+# targets, because the macOS runners have no Docker. It takes `redis-server` from the path. With
+# none there, an arm64 Mac installs Homebrew's, and an Intel Mac builds the fixture's version from
+# the pinned source, because Homebrew has no built packages for it. The script then starts it on 127.0.0.1:6379 with the fixture's ACL file and
 # DEBUG on, and TLS on 6380 with the fixture's certificate when the build has TLS. A build with no
 # TLS runs plain only. The work folder's `tls` file says which (yes or no), so the harness step
 # can ask for 15 checks or 13. Then it loads `seed.redis` and `seed-redis74.redis` (no module
-# seed: a Homebrew build has no JSON module).
+# seed: neither build has the JSON module).
 #
 #   bash scripts/fixtures/redis-native-server.sh <work folder> <checkout>
 #
@@ -15,10 +16,40 @@ set -euo pipefail
 work="$(mkdir -p "$1" && cd "$1" && pwd)"
 root="$(cd "$2" && pwd)"
 cd "$work"
+# Redis from the pinned source, on the path of this script. An Intel Mac links the OpenSSL that the
+# runner image has. Linux takes the system's, so the build can be checked in a container.
+build_redis() {
+  local version=8.10.3 dir openssl=()
+  local sha256=edde778f6bdee7581e42fc139ca9e07e2822212092f7501f99989656e3629d02
+  dir="$work/redis-$version"
+  curl -fsSL --retry 3 -o redis.tar.gz "https://download.redis.io/releases/redis-$version.tar.gz"
+  echo "$sha256  redis.tar.gz" | shasum -a 256 -c -
+  tar -xzf redis.tar.gz
+  if [ "$(uname -s)" = Darwin ]; then
+    for name in openssl@3 openssl@1.1; do
+      if [ -f "$(brew --prefix)/opt/$name/include/openssl/ssl.h" ]; then
+        openssl=("OPENSSL_PREFIX=$(brew --prefix)/opt/$name")
+        break
+      fi
+    done
+    if [ "${#openssl[@]}" -eq 0 ]; then
+      echo "redis-native-server: the runner has no OpenSSL headers" >&2
+      exit 1
+    fi
+  fi
+  # `src` alone: the top-level make also builds the modules, which the seed does not need.
+  if ! make -C "$dir/src" -j "$(getconf _NPROCESSORS_ONLN)" BUILD_TLS=yes MALLOC=libc \
+    ${openssl[@]+"${openssl[@]}"} > build.log 2>&1; then
+    echo "redis-native-server: the build failed" >&2
+    tail -40 build.log >&2
+    exit 1
+  fi
+  PATH="$dir/src:$PATH"
+}
 if ! command -v redis-server >/dev/null 2>&1; then
-  case "$(uname -s)" in
-    Darwin) brew install redis >/dev/null ;;
-    *) echo "redis-native-server: no redis-server on the path, and only macOS installs one" >&2; exit 1 ;;
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) brew install redis >/dev/null ;;
+    *) build_redis ;;
   esac
 fi
 cp "$root/docker/redis/users.acl" "$root/docker/redis/certs/server.crt" \
@@ -32,7 +63,7 @@ if start --tls-port 6380 --tls-cert-file "$work/server.crt" --tls-key-file "$wor
   --tls-ca-cert-file "$work/ca.crt" --tls-auth-clients optional 2>tls-start.log; then
   echo yes > tls
 elif [ "$(uname -s)" = Darwin ]; then
-  # Homebrew's Redis has TLS: a TLS start that fails on macOS is a failure, not a plain run.
+  # Both macOS builds have TLS: a TLS start that fails on macOS is a failure, not a plain run.
   echo "redis-native-server: the TLS start failed" >&2
   cat tls-start.log server.log >&2 || true
   exit 1

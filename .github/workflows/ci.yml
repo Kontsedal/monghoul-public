@@ -680,7 +680,7 @@ jobs:
         run: |
           if git diff --name-only "$BASE_SHA...HEAD" \
             | grep -v '/__tests__/' \
-            | grep -qE '^(package\.json|bun\.lock|bunfig\.toml|patches/|src/sidecar/providers/postgresql/|src/shared/|scripts/harness/postgresql/|scripts/release/build-server\.ts|tests/fixtures/postgresql/|docker/postgresql/|\.github/workflows/(ci|release)\.yml)'; then
+            | grep -qE '^(package\.json|bun\.lock|bunfig\.toml|patches/|src/sidecar/providers/postgresql/|src/shared/|scripts/harness/postgresql/|scripts/fixtures/postgresql-native-server\.sh|scripts/release/build-server\.ts|tests/fixtures/postgresql/|docker/postgresql/|\.github/workflows/(ci|release)\.yml)'; then
             echo "driver=true" >> "$GITHUB_OUTPUT"
           else
             echo "driver=false" >> "$GITHUB_OUTPUT"
@@ -748,20 +748,7 @@ jobs:
 
       - name: Start PostgreSQL (macOS)
         if: runner.os == 'macOS'
-        run: |
-          brew install postgresql@18
-          PGBIN="$(brew --prefix postgresql@18)/bin"
-          brew services start postgresql@18
-          for i in $(seq 1 60); do "$PGBIN/pg_isready" -h 127.0.0.1 && break; sleep 1; done
-          "$PGBIN/psql" -h 127.0.0.1 -d postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE monghoul_provider_test'
-          "$PGBIN/psql" -h 127.0.0.1 -d monghoul_provider_test -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/postgresql-harness/seed.sql"
-          # Homebrew's initdb trusts TCP; the harness must log in with SCRAM, as Windows and the
-          # fixture do. The socket keeps trust for the setup above.
-          PGDATA="$(brew --prefix)/var/postgresql@18"
-          test -f "$PGDATA/pg_hba.conf"
-          sed -i '' -E 's/^(host[[:space:]].*)trust$/\1scram-sha-256/' "$PGDATA/pg_hba.conf"
-          "$PGBIN/psql" -d postgres -v ON_ERROR_STOP=1 -c 'SELECT pg_reload_conf()'
-          if grep -E '^host[[:space:]].*trust$' "$PGDATA/pg_hba.conf"; then exit 1; fi
+        run: bash "$GITHUB_WORKSPACE/scripts/fixtures/postgresql-native-server.sh" "$RUNNER_TEMP/postgresql" "$RUNNER_TEMP/postgresql-harness/seed.sql"
 
       # The Windows image has PostgreSQL installed and stopped (superuser postgres, password
       # root; PGBIN names its bin folder).
@@ -1071,7 +1058,7 @@ jobs:
 
   # The Redis harness on the other three packaged targets. It runs on a dispatch with
   # `redis_packaged`, or when the pull request changes the client, its packaging, the fixture or
-  # these jobs. macOS: Homebrew's Redis with the fixture's users and seed, TLS when the build has
+  # these jobs. macOS: a native Redis with the fixture's users and seed, TLS when the build has
   # it (`scripts/fixtures/redis-native-server.sh`). Windows has no Redis server, so the harness runs
   # against the reply server over plain TCP and TLS (`scripts/harness/redis/reply-server.ts`).
   redis-packaged:
@@ -1137,7 +1124,7 @@ jobs:
           cp docker/postgresql/certs/server.key "$RUNNER_TEMP/redis-harness/postgresql-server.key"
           rm -rf node_modules
 
-      # TLS when Homebrew's build has it: 15 checks, else 13 (run-harness.sh counts by the variables).
+      # TLS when the build has it: 15 checks, else 13 (run-harness.sh counts by the variables).
       - name: Start Redis and run the harness (macOS)
         if: runner.os == 'macOS'
         working-directory: ${{ runner.temp }}/redis-harness
