@@ -198,11 +198,21 @@ describe.skipIf(!up)('a PostgreSQL draft over the fixture', () => {
 
     // Another window saves revision 3 while this one types.
     const other = { ...(await drafts())[0]!.request, text: 'SELECT 2 -- theirs' };
-    await harness.trpc.providerTabs.updateRequest.mutate({
-      tabId,
-      expectedRequestRevision: 2,
-      request: other
-    });
+    // The typing goes on during that save, so this window always holds unsaved text: with none it
+    // would take revision 3 as its own base, and the next edit would be no conflict.
+    let keys = 0;
+    const type = () => member.onTextChange(`SELECT 3 -- ${keys++}`);
+    type();
+    const typing = setInterval(type, 50);
+    try {
+      await harness.trpc.providerTabs.updateRequest.mutate({
+        tabId,
+        expectedRequestRevision: 2,
+        request: other
+      });
+    } finally {
+      clearInterval(typing);
+    }
     member.onTextChange('SELECT 3 -- mine');
     await waitFor(() => member.state.peek() === 'conflict', {
       label: 'the conflict',
