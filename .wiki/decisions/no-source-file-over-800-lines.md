@@ -5,7 +5,7 @@ covers:
   - scripts/checks/file-size-lint.ts @1de54d73475e
   - scripts/checks/function-size-lint.ts @98e85cd138bc
   - package.json @6f46cb897c4e
-  - .github/workflows/ci.yml @07a2db07a46e
+  - .github/workflows/ci.yml @9bbe6fa1936b
   - AGENTS.md @e742ac8bd11b
   - src/renderer/features/themeEditor/themeEditorPanel.draft.ts @bb2eeb5a26db
 edges:

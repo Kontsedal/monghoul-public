@@ -2,7 +2,7 @@
 title: A transient failure costs more to "fix" than to re-run
 type: pitfall
 covers:
-  - .github/workflows/ci.yml @07a2db07a46e
+  - .github/workflows/ci.yml @9bbe6fa1936b
   - docker/docker-compose.test.yml @e98dcb7749d3
   - src/renderer/editor/mongodb/completion/completionTelemetry.ts @3920b3e23b0d
 edges:

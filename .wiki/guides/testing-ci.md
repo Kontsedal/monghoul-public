@@ -2,7 +2,7 @@
 title: What CI runs, and what each gate checks
 type: guide
 covers:
-  - .github/workflows/ci.yml @07a2db07a46e
+  - .github/workflows/ci.yml @9bbe6fa1936b
   - scripts/fixtures/check-test-services.ts @6203649cae4d
 edges:
   - {type: part-of, target: testing.md}
@@ -50,12 +50,12 @@ build the shipped artifact.
 | `client-integration` | `bun run test:client:integration` from source, the packaged smoke, then the suite again against the compiled Linux sidecar | `mongodb-plain` + `mongodb-scram`, the PostgreSQL fixture and the ClickHouse fixture |
 | `postgres` | the PostgreSQL fixture, `bun run test:postgres`, then the Linux PostgreSQL harness | PostgreSQL 15 and 18, PgBouncer |
 | `postgres-changes` | decides whether the driver changed (pull requests only) | no |
-| `postgres-packaged` | the PostgreSQL harness on Windows x64, macOS arm64 and macOS x64 | no |
-| `clickhouse`, `clickhouse-changes`, `clickhouse-packaged` | the same three jobs for the ClickHouse fixture (`bun run test:clickhouse`, the ClickHouse harness) | ClickHouse |
-| `redis`, `redis-changes`, `redis-packaged` | the same three jobs for the Redis fixture (`bun run test:redis`, the Redis harness) | Redis |
+| `postgres-packaged`, `postgres-packaged-macos` | the PostgreSQL harness on Windows x64, and on macOS arm64 and x64 | no |
+| `clickhouse`, `clickhouse-changes`, `clickhouse-packaged`, `clickhouse-packaged-macos` | the same jobs for the ClickHouse fixture (`bun run test:clickhouse`, the ClickHouse harness) | ClickHouse |
+| `redis`, `redis-changes`, `redis-packaged`, `redis-packaged-macos` | the same jobs for the Redis fixture (`bun run test:redis`, the Redis harness) | Redis |
 | `browser-journey` | `bun run csp:check -- --channel chrome`: the built renderer under the app's policy, in the runner's Chrome. Listed as `INFORMATIONAL` in `CI gate`: a failure warns, and uploads screenshots | no |
 | `visual` | `bun run visual:check` on `windows-2025`, after a merge or on a dispatch with `visual_check`. Listed as `INFORMATIONAL` in `CI gate`; it uploads the captures and diffs | no |
-| `ci-gate` | `CI gate`, the one required check. A required job must pass; an optional job (`rust-linux`, the `*-changes` and the `*-packaged` jobs) may be skipped; `browser-journey` and `visual` only warn | no |
+| `ci-gate` | `CI gate`, the one required check. A required job must pass; an optional job (`rust-linux`, the `*-changes` and the `*-packaged` jobs) may be skipped; `browser-journey` and `visual` only warn, and so do the `*-packaged-macos` jobs on a pull request | no |
 
 The `postgres` job builds the Linux harness with `build-server.ts --postgresql-harness`, moves it
 out of the checkout, deletes `node_modules`, and runs it through `run-harness.sh` against 18, 15 with verified
@@ -70,6 +70,10 @@ PostgreSQL 17, `macos-latest` for arm64 and `macos-15-intel` for x64. On macOS
 a build of the pinned source on Intel, because Homebrew has no built packages for an Intel Mac. The
 Redis script does the same. Each job builds its harness natively, deletes `node_modules`, and runs the harness
 from outside the checkout with `HARNESS_POSTGRESQL_USER` and `HARNESS_POSTGRESQL_PASSWORD`.
+
+GitHub often has no free macOS runner, and a job that gets none ends as cancelled. So the macOS
+harness jobs only warn on a pull request. On a dispatch they fail `CI gate`, and `RELEASING.md` asks
+for that run on the commit before its tag.
 
 What the names of these steps do not say:
 

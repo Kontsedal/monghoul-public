@@ -2,7 +2,7 @@
 title: Releasing Monghoul
 type: guide
 covers:
-  - RELEASING.md @dac5fe7d2c40
+  - RELEASING.md @47c851f8d973
   - WORKING_VERSION.txt @fbdbd31daaa3
   - scripts/release/bump-version.ts @5fb1dc2efc0c
   - scripts/checks/release-log-lint.ts @7d4321e67519
@@ -20,7 +20,7 @@ covers:
 edges:
   - {type: uses, target: release-log-style.md}
   - {type: related, target: ../modules/tauri-shell.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 # Releasing Monghoul
@@ -58,7 +58,8 @@ app.
 1. `bun run lint:release-log X.Y.Z --release`: the log is a finished note.
 2. `bun run release:prepare X.Y.Z`, or `X.Y.Z-rc.N` for a release candidate. It bumps the version and
    commits on `release/X.Y.Z`.
-3. Merge the pull request, tag the merged commit `vX.Y.Z` and push the tag. The tag starts
+3. Merge the pull request. Run `ci.yml` on the merged commit with the three `*_packaged` inputs, because
+   the macOS harness jobs only warn on a pull request. When it passes, tag that commit `vX.Y.Z` and push the tag. The tag starts
    `release.yml`, which builds each leg, signs the updates and makes a draft.
 4. Check the draft and approve its publication.
 5. `bun run release:next`, after a final release. Then the stores: `release:winget`, `release:mas` and
