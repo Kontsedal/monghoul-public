@@ -104,10 +104,14 @@ export function isAdhocSignature(codesignDisplay: string): boolean {
   return /^Signature=adhoc$/m.test(codesignDisplay);
 }
 
-/** On macOS, the signed copy inside the app. */
-export function packedSidecar(target: BuildTarget): string {
-  if (target.startsWith('mac-')) return 'macos/Monghoul.app/Contents/MacOS/server';
-  return target === 'win-x64' ? '../server.exe' : '../server';
+/**
+ * The sidecars a leg smoke-tests, from its bundle folder. On macOS, the signed copy inside the app.
+ * On Linux also the copy inside the AppImage, because linuxdeploy changes that file.
+ */
+export function packedSidecars(target: BuildTarget): string[] {
+  if (target.startsWith('mac-')) return ['macos/Monghoul.app/Contents/MacOS/server'];
+  if (target === 'win-x64') return ['../server.exe'];
+  return ['../server', 'appimage/Monghoul.AppDir/usr/bin/server'];
 }
 
 /** One release file: the bundle subfolder it is in, its file-name ending, and its release name. */
@@ -168,4 +172,17 @@ export function legUpdaterAssets(target: BuildTarget, version: string): string[]
   return Object.entries(UPDATER_PLATFORMS)
     .filter(([, leg]) => leg === target)
     .map(([platform]) => updaterAsset(platform, version));
+}
+
+/**
+ * Why this `patchelf` cannot build the AppImage, or null. linuxdeploy sets a library path in every
+ * program it packs. The `patchelf` 0.18.0 inside it breaks a sidecar built with `--trim`, which
+ * then crashes at start, so `PATCHELF` names the system's.
+ */
+export function patchelfProblem(path: string | null, version: string): string | null {
+  if (!path) return 'The AppImage needs patchelf. Install it: sudo apt-get install patchelf';
+  if (/\b0\.18\./.test(version)) {
+    return `${path} is ${version.trim()}, which breaks the trimmed sidecar. Use the one of Ubuntu 22.04, 0.14.3.`;
+  }
+  return null;
 }

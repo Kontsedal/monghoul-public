@@ -10,7 +10,7 @@ edges:
   - {type: related, target: boot-critical-path.md}
   - {type: related, target: ../guides/testing-packaged.md}
   - {type: tested-by, target: ../../scripts/release/__tests__/sidecarTrim.unit.test.ts}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 
@@ -79,6 +79,13 @@ and Bun's message.
 renamed ICU imports of `scripts/release/mas-icu.ts` alone. Smoke-test that build on a Mac
 (`bun run release:mas`). On macOS Bun uses the system's ICU and the store build uses its own, so the trim
 removes no locale data there.
+
+## The AppImage
+
+linuxdeploy sets a library path in every program of an AppImage with `patchelf`. The 0.18.0 inside it
+breaks a trimmed sidecar: the packed copy crashes at start, and the build stops at `ldd`. The 0.14.3 of
+Ubuntu 22.04 works on the same file, and 0.18.0 works on an untrimmed one. So `scripts/release/release-build.ts`
+sets `PATCHELF` to the system's, and refuses 0.18, and the leg smoke-tests the packed copy too. The deb and the rpm carry the file as it was built.
 
 ## Not chosen
 
