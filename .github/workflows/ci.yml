@@ -66,7 +66,9 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The dependency age check asks crates.io once a second, so a pull request that changes most of
+    # `Cargo.lock` needs over 10 minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
