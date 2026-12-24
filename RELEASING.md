@@ -93,15 +93,16 @@ publish it. A release candidate gets no entry, so a rehearsal some days before c
 
 Merge the pull request when the `CI gate` check passes.
 
-On a pull request the macOS harness jobs only warn, because GitHub often has no free macOS runner.
+`CI gate` does not wait for the macOS harness jobs, because GitHub often has no free macOS runner.
 So run them on the merged commit before you tag it:
 
 ```bash
 gh workflow run ci.yml --ref main -f postgres_packaged=true -f clickhouse_packaged=true -f redis_packaged=true
 ```
 
-On this run they fail `CI gate`. When a job got no runner, `gh run rerun <run id> --failed` starts it
-again. Tag only the commit that this run passed on.
+Every job of this run must pass, not `CI gate` alone: `gh run watch <run id> --exit-status` fails when
+one did not. When a job got no runner, `gh run rerun <run id> --failed` starts it again. Tag only the
+commit that this run passed on.
 
 ### 3. Tag the merged commit
 
@@ -185,7 +186,7 @@ Before the tag:
 - [ ] `bun run lint:release-log X.Y.Z --release` is clean.
 - [ ] `bun run release:prepare X.Y.Z` (or `X.Y.Z-rc.N`) made the `release/...` branch.
 - [ ] The pull request into `main` passed `CI gate` and is merged.
-- [ ] A `ci.yml` run on the merged commit, with the three `*_packaged` inputs, passed `CI gate`.
+- [ ] A `ci.yml` run on the merged commit, with the three `*_packaged` inputs, passed every job.
 - [ ] The tag `vX.Y.Z` is on the merged commit on `main`, and it is pushed.
 
 The run:

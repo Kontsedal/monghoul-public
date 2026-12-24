@@ -4,12 +4,12 @@ type: pitfall
 covers:
   - src-tauri/src/sidecar.rs @b9e2cd6ac3d0
   - src-tauri/tauri.conf.json @0347d34e3322
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
 edges:
   - {type: related, target: ../decisions/tab-strip-signal-channels.md}
   - {type: related, target: env-vars-baked-at-compile-time.md}
   - {type: documented-in, target: ../guides/testing-packaged.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 

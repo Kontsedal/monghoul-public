@@ -4,7 +4,7 @@ type: decision
 covers:
   - scripts/checks/import-cycles.ts @f891619daeb3
   - biome.json @53e483deb57b
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
   - .github/workflows/ci.yml @1d598daefd84
 edges:
   - {type: related, target: boot-critical-path.md}

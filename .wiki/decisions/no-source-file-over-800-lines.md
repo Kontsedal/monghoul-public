@@ -4,7 +4,7 @@ type: decision
 covers:
   - scripts/checks/file-size-lint.ts @1de54d73475e
   - scripts/checks/function-size-lint.ts @98e85cd138bc
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
   - .github/workflows/ci.yml @1d598daefd84
   - AGENTS.md @e742ac8bd11b
   - src/renderer/features/themeEditor/themeEditorPanel.draft.ts @bb2eeb5a26db

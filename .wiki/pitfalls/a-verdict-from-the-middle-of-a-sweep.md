@@ -2,12 +2,12 @@
 title: A dependency verdict from the middle of an upgrade sweep is not a verdict
 type: pitfall
 covers:
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
   - scripts/storybook/storybook-shot.ts @ea100613541f
 edges:
   - {type: related, target: ../guides/testing.md}
   - {type: related, target: flaky-not-broken.md}
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 confidence: high
 ---
 

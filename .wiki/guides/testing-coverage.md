@@ -6,9 +6,11 @@ covers:
   - vitest.integration.config.ts @602500d97535
   - scripts/checks/server-coverage.ts @68ad62efcb91
   - scripts/lib/serverCoverage.ts @15ea5b301919
+  - scripts/lib/coverageBadge.ts @a52b430407b3
+  - .github/workflows/coverage.yml @383811019289
 edges:
   - {type: part-of, target: testing.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-24
 confidence: high
 ---
 
@@ -98,6 +100,14 @@ For example, two client runs give 87.6% and 87.2% of the lines. The lower one is
 take such files from an earlier run. The night's run is `.github/workflows/coverage.yml`. It is not a pull
 request job, because it needs every database fixture in one run and cannot use `--parallel`. A fixture
 that is down fails it.
+
+### The badge
+
+The README's badge is one number: the lines a test ran, over every line of `src/renderer/`,
+`src/sidecar/` and `src/shared/`. The client suite counts for the first folder, and the unit and
+integration suites merged count for the other two. `bun run coverage:badge` prints the number of each
+folder too. The night's run writes it to `coverage.json` on the `badges` branch, and only when every
+suite passed and every floor held. After a red night the badge keeps its last number.
 
 ### Two traps of a coverage run
 

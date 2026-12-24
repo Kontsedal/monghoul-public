@@ -2,7 +2,7 @@
 title: How to add or change a thing
 type: guide
 covers:
-  - package.json @6f46cb897c4e
+  - package.json @f017eefb2a7e
   - bunfig.toml @94f3b9637c0a
   - patches/libpg-query@18.3.0.patch @d2b041932baf
   - scripts/checks/dependency-age.ts @ba3d20691516

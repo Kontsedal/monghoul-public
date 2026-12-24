@@ -54,6 +54,14 @@ async function serverCursorsAfterKill(tag: string): Promise<number> {
   return serverCursors(tag);
 }
 
+/** The driver's own open cursors, once they are back at `count`: it drops one after its kill. */
+async function activeCursorsAfterKill(count: number): Promise<number> {
+  for (let waited = 0; waited < 2000 && activeCursors() !== count; waited += 20) {
+    await Bun.sleep(20);
+  }
+  return activeCursors();
+}
+
 async function within<T>(promise: Promise<T>, ms: number): Promise<T | 'unsettled'> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<'unsettled'>((resolve) => {
@@ -141,7 +149,7 @@ describe('a returned cursor whose map never returns, on a real server', () => {
         expect(outcome.message).toBe((stop.signal.reason as Error).message);
       }
       expect(await serverCursorsAfterKill(tag)).toBe(0);
-      expect(activeCursors()).toBe(before);
+      expect(await activeCursorsAfterKill(before)).toBe(before);
       expect(await noRunningWorker()).toBe(0);
     }, 20_000);
   }
@@ -204,7 +212,7 @@ describe('a returned cursor whose map never returns, on a real server', () => {
     if (outcome === 'unsettled') throw new Error('the run did not settle when its worker exited');
     expect(outcome.status).toBe('error');
     expect(await serverCursorsAfterKill(tag)).toBe(0);
-    expect(activeCursors()).toBe(before);
+    expect(await activeCursorsAfterKill(before)).toBe(before);
   }, 20_000);
 });
 

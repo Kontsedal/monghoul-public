@@ -75,7 +75,12 @@ const EDITS = 'edits';
 const IDS = 'ids';
 const SPARSE = 'sparse';
 
-const REF_ID = new ObjectId();
+/**
+ * Fixed IDs for the searched documents: a random one can hold a searched text, such as `2026`, and
+ * then its column matches too.
+ */
+const fixedId = (last: string) => new ObjectId(`65a1b2c3d4e5f6a7b8c9d0${last}`);
+const REF_ID = fixedId('ff');
 const WHEN = new Date('2026-02-03T04:05:06.000Z');
 /** Before the epoch on purpose: relaxed EJSON writes THIS one as `{$date: {$numberLong}}`. */
 const ANCIENT = new Date('1930-05-05T00:00:00.000Z');
@@ -88,7 +93,7 @@ const ANCIENT = new Date('1930-05-05T00:00:00.000Z');
  * cross-page search needs.
  */
 const VALUE_DOCS = Array.from({ length: 12 }, (_, i) => ({
-  _id: new ObjectId(),
+  _id: fixedId(String(i).padStart(2, '0')),
   label: `row-${String(i).padStart(2, '0')}`,
   marker: i === 11 ? 'zebra' : 'plain',
   count: 40 + i,

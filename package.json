@@ -86,6 +86,7 @@
     "test:redis:up": "bun run scripts/fixtures/redis-fixture.ts up",
     "test:redis:down": "bun run scripts/fixtures/redis-fixture.ts down",
     "coverage:server": "bun run scripts/checks/server-coverage.ts",
+    "coverage:badge": "bun run scripts/checks/coverage-badge.ts",
     "demo:up": "docker-compose -f docker/docker-compose.demo.yml up -d --wait && docker-compose -f docker/docker-compose.demo.yml up -d --wait --force-recreate postgres-demo clickhouse-demo && bun run scripts/fixtures/seed-demo.ts --seed",
     "demo:seed": "bun run scripts/fixtures/seed-demo.ts --seed",
     "demo:sqlite": "bun run scripts/lib/demoSeeds/sqliteDemo.ts",

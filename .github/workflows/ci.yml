@@ -12,8 +12,8 @@ name: CI
 #
 # `ci-gate` at the end is the one required status check for `main`. It fails when any job failed
 # or was cancelled, and it counts a skipped job (a path filter that found nothing) as passed, so the
-# ruleset names one check that does not change when a job is added. The jobs that only warn are
-# named there.
+# ruleset names one check that does not change when a job is added. The jobs that only warn, and the
+# ones it does not wait for, are named there.
 #
 # No job here reads a secret, and nothing runs on `pull_request_target`: a pull request from a
 # fork runs with a read-only token. The workflow token is read-only for every job.
@@ -779,7 +779,7 @@ jobs:
           HARNESS_POSTGRESQL_PASSWORD: monghoul-fixture-writer
         run: bash run-harness.sh "./$PACKAGED_BINARY"
 
-  # The macOS targets of the same harness: `CI gate` only warns about them on a pull request.
+  # The macOS targets of the same harness: `CI gate` does not wait for them.
   postgres-packaged-macos:
     name: PostgreSQL harness (${{ matrix.name }})
     permissions:
@@ -985,7 +985,7 @@ jobs:
           kill "$reply" || true
           exit "$code"
 
-  # The macOS targets of the same harness: `CI gate` only warns about them on a pull request.
+  # The macOS targets of the same harness: `CI gate` does not wait for them.
   clickhouse-packaged-macos:
     name: ClickHouse harness (${{ matrix.name }})
     permissions:
@@ -1198,7 +1198,7 @@ jobs:
           kill "$reply" || true
           exit "$code"
 
-  # The macOS targets of the same harness: `CI gate` only warns about them on a pull request.
+  # The macOS targets of the same harness: `CI gate` does not wait for them.
   redis-packaged-macos:
     name: Redis harness (${{ matrix.name }})
     permissions:
@@ -1317,15 +1317,17 @@ jobs:
           retention-days: 7
 
   # ---------------------------------------------------------------------------
-  # The one required check for `main`. It needs every job above, so add a new job to `needs`.
+  # The one required check for `main`. It needs every job above but the macOS harness jobs, so add a
+  # new job to `needs`.
   # `always()` makes it run when a job fails or the run is cancelled, and then it fails too. Only
   # the path-filtered jobs may be skipped: `rust-linux` and the packaged-harness jobs skip when their
   # path filter finds no change, and the `*-changes` jobs skip on a push. Every other job must
   # succeed, so name a new job in `REQUIRED` or `OPTIONAL` below as well.
   #
-  # The macOS harness jobs only warn on a pull request: GitHub often has no free macOS runner, and
-  # a job that gets none ends as cancelled. On a dispatch they fail the gate, and RELEASING.md asks
-  # for that run before a tag.
+  # The gate does not wait for the macOS harness jobs. GitHub often has no free macOS runner: a job
+  # then waits up to half an hour and ends as cancelled, and `timeout-minutes` counts only from the
+  # start of a job. They still show on the pull request, and RELEASING.md asks for a run in which
+  # they pass before a tag.
   # ---------------------------------------------------------------------------
   ci-gate:
     name: CI gate
@@ -1344,15 +1346,12 @@ jobs:
       - postgres
       - postgres-changes
       - postgres-packaged
-      - postgres-packaged-macos
       - clickhouse
       - clickhouse-changes
       - clickhouse-packaged
-      - clickhouse-packaged-macos
       - redis
       - redis-changes
       - redis-packaged
-      - redis-packaged-macos
       - browser-journey
       - visual
     runs-on: ubuntu-24.04
@@ -1362,20 +1361,12 @@ jobs:
         env:
           REQUIRED: ${{ needs.checks.result }} ${{ needs.rust.result }} ${{ needs.server-unit.result }} ${{ needs.client.result }} ${{ needs.server-integration.result }} ${{ needs.server-integration-enterprise.result }} ${{ needs.client-integration.result }} ${{ needs.postgres.result }} ${{ needs.clickhouse.result }} ${{ needs.redis.result }}
           OPTIONAL: ${{ needs.rust-changes.result }} ${{ needs.rust-linux.result }} ${{ needs.postgres-changes.result }} ${{ needs.postgres-packaged.result }} ${{ needs.clickhouse-changes.result }} ${{ needs.clickhouse-packaged.result }} ${{ needs.redis-changes.result }} ${{ needs.redis-packaged.result }}
-          MACOS: ${{ needs.postgres-packaged-macos.result }} ${{ needs.clickhouse-packaged-macos.result }} ${{ needs.redis-packaged-macos.result }}
-          EVENT: ${{ github.event_name }}
           # Reported, never failing the gate: jobs not yet proven on these runners.
           INFORMATIONAL: ${{ needs.browser-journey.result }} ${{ needs.visual.result }}
         run: |
           echo "Required: $REQUIRED"
           echo "Optional: $OPTIONAL"
-          echo "macOS harness: $MACOS"
           echo "Informational: $INFORMATIONAL"
-          if [ "$EVENT" = pull_request ]; then
-            INFORMATIONAL="$INFORMATIONAL $MACOS"
-          else
-            OPTIONAL="$OPTIONAL $MACOS"
-          fi
           for result in $INFORMATIONAL; do
             case "$result" in
               success|skipped) ;;
