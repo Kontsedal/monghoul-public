@@ -43,7 +43,8 @@ or SQLite. The map of the video pages is [demo-videos](demo-videos.md).
 | `showcase-work` | demo | **Film segment 2**, on `shop`. Ctrl+K into a new tab, then a pipeline of `$match`, `$group` and `$sort` typed in the CODE EDITOR rather than the builder: a nested path disclosed inside `$group`, and `$sort` offering `revenue` — a field that did not exist until the line above invented it. Format-on-save, run, the answer as a chart. Then the monitor carried to the edge so the workspace splits and the monitor reflows from full width into half, the query saved as a favourite, the tab renamed — which renames the favourite with it — and filed into the folder tree. Ends with built-in themes, then a theme grown from one typed brand colour (orange), whose `primary` and `background` swatches are hovered so each pulses where the app uses it, and whose background (charcoal) and accent (lime) are then typed in the editor; then the saturation slider and the editor's font and size (FEATURES.md §3.2, §6, §7, §2.4, §13.1) |
 | `hero-film-one-bug` | demo, postgresql, redis, clickhouse | One order that was paid and still says pending. A person finds it in MongoDB. An assistant asks to read the payment in PostgreSQL, the job in Redis and the job's history in ClickHouse, checks that all 38 failed orders were paid, and asks to write the fix to a write-protected database (FEATURES.md §1.4, §16) |
 
-`hero-film-one-bug` is 1280×720 with `captureScale: 2`, because its film zooms into the take.
+`captureScale: 2` is on every `hero-film-*` scene, because the film moves the camera inside the take.
+For `hero-film-one-bug`,
 `oneBugWorld.ts` plants its data: a `billing` schema, an `ops` database, 38 Redis job keys, and new
 times and statuses on the 50 newest orders of `shop`. `cleanup` takes all of it away. The original
 orders wait in the system's temp folder, so a take that was killed is put right by the next one, from

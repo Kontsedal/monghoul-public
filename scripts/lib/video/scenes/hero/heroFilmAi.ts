@@ -41,6 +41,7 @@ export default defineScene({
   server: 'demo',
   // The AI panel takes about 480 px, so the query beside it needs 1680 px. 16:9 for the film.
   viewport: { width: 1680, height: 945 },
+  captureScale: 2,
   // A person who has approved one query moves to the next card without a long travel.
   pace: { pointer: 0.7 },
 
