@@ -2,11 +2,11 @@
 title: Dependency overrides, and how an advisory is triaged
 type: decision
 covers:
-  - package.json @f017eefb2a7e
+  - package.json @a11428facb5e
   - patches/mongodb@7.10.1.patch @02b07059c4da
   - scripts/lib/release/pngToIco.ts @f9054c7444af
   - .github/workflows/audit.yml @1b0d41db4d09
-  - .github/dependabot.yml @c9ed6c8ce2cd
+  - .github/dependabot.yml @7e08e9e47116
   - scripts/checks/dependency-age.ts @ba3d20691516
   - bunfig.toml @94f3b9637c0a
 edges:
@@ -14,7 +14,7 @@ edges:
   - {type: related, target: gates-cover-the-whole-repo.md}
   - {type: related, target: ../modules/postgresql-parser.md}
   - {type: related, target: ../pitfalls/npm-and-npx-cannot-run-from-this-root.md}
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 confidence: high
 ---
 
@@ -106,6 +106,10 @@ does this itself.
 - `eventsource` stays on 3.x: it carries the renderer's SSE link, and the next line is two majors
   on.
 - `windows-core` and `webview2-com` follow the versions that `wry` uses.
+
+`.github/dependabot.yml` ignores version updates for these, and for the exact `pgsql-parser` and
+`libpg-query` pins, so no monthly pull request offers them. Security updates still arrive. To move a
+held version, do it by hand and change the entry there and here.
 
 `src-tauri/rust-toolchain.toml` pins Rust, and `packaging/linux-build/Dockerfile` installs the same
 version. The Tauri dialog and fs plugins set the minimum (1.94). Keep each `@tauri-apps/*` npm

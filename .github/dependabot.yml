@@ -7,6 +7,9 @@
 # `cooldown` holds back a version until it is 7 days old, the rule `bun run lint:deps-age` checks.
 # It applies to version updates only; a security update is not delayed.
 #
+# `ignore` names the held versions, each with its reason in the page below. Every entry has
+# `update-types`, so it stops version updates only and a security update still arrives.
+#
 # Security alerts need no config here. The reasons are in `.wiki/decisions/dependency-overrides.md`.
 version: 2
 updates:
@@ -19,6 +22,13 @@ updates:
     groups:
       bun-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: eventsource
+        update-types: ['version-update:semver-major']
+      - dependency-name: pgsql-parser
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: libpg-query
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
 
   - package-ecosystem: cargo
     directory: /src-tauri
@@ -29,6 +39,13 @@ updates:
     groups:
       cargo-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: keyring
+        update-types: ['version-update:semver-major']
+      - dependency-name: windows-core
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: webview2-com
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   # The workflows pin every action to a commit, with its tag in a comment. Dependabot updates both.
   - package-ecosystem: github-actions
