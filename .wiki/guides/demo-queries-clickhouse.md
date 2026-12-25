@@ -3,11 +3,11 @@ title: Demo queries for ClickHouse
 type: guide
 covers:
   - docker/docker-compose.demo.yml @20588b7afd2d
-  - scripts/lib/demoSeeds/clickhouseDemo.ts @f1fc6a3ec1f1
+  - scripts/lib/demoSeeds/clickhouseDemo.ts @aee137708bad
   - scripts/dev/demo-commit-drop.ts @13b4dbc0995a
 edges:
   - {type: part-of, target: demo-queries.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 confidence: high
 ---
 

@@ -2,14 +2,14 @@
 title: Demo videos: writing a scene
 type: guide
 covers:
-  - scripts/lib/video/scene.ts @55a270050031
-  - scripts/lib/video/human.ts @6ef878e1d333
+  - scripts/lib/video/scene.ts @0515e7d1263a
+  - scripts/lib/video/human.ts @4c2bf8e12c68
   - scripts/lib/video/probe.ts @bb12a0c42d04
-  - scripts/lib/video/scenes/index.ts @b867e171615b
+  - scripts/lib/video/scenes/index.ts @03719e9213bf
 edges:
   - {type: part-of, target: demo-videos.md}
   - {type: related, target: demo-videos-selectors.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 confidence: high
 ---
 

@@ -76,11 +76,17 @@ export class Human {
   private y: number;
   private readonly log: (message: string) => void;
   private readonly pace: { pointer: number; typing: number };
+  /** The page's size. A page with no viewport of its own cannot say it. */
+  private readonly size: { width: number; height: number } | null;
 
   constructor(
     page: Page,
     rng: Rng,
-    options: { log?: (message: string) => void; pace?: { pointer?: number; typing?: number } } = {}
+    options: {
+      log?: (message: string) => void;
+      pace?: { pointer?: number; typing?: number };
+      size?: { width: number; height: number };
+    } = {}
   ) {
     this.page = page;
     this.rng = rng;
@@ -91,9 +97,9 @@ export class Human {
       typing: options.pace?.typing ?? 1
     };
     // Start where a pointer plausibly is, not at 0,0.
-    const size = page.viewportSize();
-    this.x = (size?.width ?? 1280) * 0.5;
-    this.y = (size?.height ?? 800) * 0.62;
+    this.size = options.size ?? page.viewportSize();
+    this.x = (this.size?.width ?? 1280) * 0.5;
+    this.y = (this.size?.height ?? 800) * 0.62;
   }
 
   chapters(): BeatMark[] {
@@ -140,7 +146,7 @@ export class Human {
    * `scrollIntoViewIfNeeded` follows as a safety net for a refused scroll or late layout.
    */
   private async bringIntoView(locator: Locator): Promise<void> {
-    const viewport = this.page.viewportSize();
+    const viewport = this.size;
     const box = viewport ? await locator.boundingBox() : null;
 
     if (viewport && box) {

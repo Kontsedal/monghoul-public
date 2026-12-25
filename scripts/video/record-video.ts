@@ -7,7 +7,7 @@
  * bun run video --all
  * bun run video hero --headed          # watch it happen in a real window
  * bun run video hero --seed 12345      # reproduce a take exactly
- * bun run video hero --no-encode       # keep master.webm, skip ffmpeg
+ * bun run video hero --no-encode       # keep the raw recording, skip the delivery files
  * bun run video hero --probe           # print the testids on screen and stop
  * ```
  *
@@ -150,6 +150,26 @@ async function record(scene: AnyScene, options: Options): Promise<void> {
     log
   });
 
+  // What the scene changed on the demo servers goes back however the take ends.
+  const undo = async (): Promise<void> => {
+    process.off('SIGINT', interrupted);
+    await stage.teardown();
+    try {
+      await scene.cleanup?.(stage.state);
+    } catch (error) {
+      console.log(`  ! the scene's cleanup failed: ${(error as Error).message}`);
+      process.exitCode = 1;
+    }
+  };
+  const interrupted = (): void => {
+    void undo().finally(() => {
+      stopVite();
+      process.exit(130);
+    });
+  };
+  process.once('SIGINT', interrupted);
+
+  let recorded: string;
   try {
     if (options.probe) {
       await printVisibleTestIds(stage.page);
@@ -165,6 +185,7 @@ async function record(scene: AnyScene, options: Options): Promise<void> {
     // A recording that cuts on the last click looks truncated. Hold the final state.
     await stage.page.waitForTimeout(1200);
     console.log(`   acted in ${((Date.now() - startedAt) / 1000).toFixed(1)}s`);
+    recorded = await stage.finish();
   } catch (error) {
     // A scene fails on a selector, roughly always, and the only useful question is what WAS on
     // screen at that moment. Answering it costs a screenshot and a list, and the alternative is
@@ -175,12 +196,10 @@ async function record(scene: AnyScene, options: Options): Promise<void> {
     console.log(`\n  FAILED: ${firstLine}`);
     console.log(`  failure screenshot: ${shot}`);
     await printVisibleTestIds(stage.page).catch(() => {});
-    await stage.teardown();
     throw error;
+  } finally {
+    await undo();
   }
-
-  const recorded = await stage.finish();
-  if (scene.cleanup) await scene.cleanup(stage.state);
 
   if (!options.encodeOutput) {
     console.log(`   raw recording: ${recorded}`);
@@ -195,6 +214,7 @@ async function record(scene: AnyScene, options: Options): Promise<void> {
     preRollMs: stage.preRollMs,
     ...(scene.posterAtSec === undefined ? {} : { posterAtSec: scene.posterAtSec }),
     ...(scene.captions === undefined ? {} : { captions: scene.captions }),
+    forFilm: recorded.endsWith('.mp4'),
     log
   });
   rmSync(rawDir, { recursive: true, force: true });

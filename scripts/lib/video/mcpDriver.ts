@@ -29,7 +29,8 @@ import type { ArrangeClient } from './arrange';
 
 export type Assistant = {
   /**
-   * Call a tool and DO NOT wait for it.
+   * Call a tool and DO NOT wait for it. A tool that answers with an error rejects, so a scene
+   * cannot film a step that the app refused.
    *
    * The returned promise settles when the human decides, which is minutes of video later — or
    * never, if the take ends first. `close()` is what stops caring about it.
@@ -89,11 +90,14 @@ export async function attachAssistant(
     ask: async (name, args) => {
       const result = (await client.callTool({ name, arguments: args })) as {
         content?: { text?: string }[];
+        isError?: boolean;
       };
-      return (result.content ?? [])
+      const text = (result.content ?? [])
         .map((part) => part.text ?? '')
         .join('\n')
         .trim();
+      if (result.isError) throw new Error(`${name} answered an error: ${text.slice(0, 400)}`);
+      return text;
     },
     close: async () => {
       await client.close().catch(() => {});

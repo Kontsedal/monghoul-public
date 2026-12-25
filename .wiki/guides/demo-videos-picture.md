@@ -2,15 +2,16 @@
 title: Demo videos: the picture, the poster and the encode
 type: guide
 covers:
-  - scripts/lib/video/stage.ts @4402363cd1bf
+  - scripts/lib/video/stage.ts @365cea245c0b
+  - scripts/lib/video/screencast.ts @ef3f17000e40
   - scripts/lib/video/cursor.ts @a56a8f7b2096
-  - scripts/lib/video/encode.ts @40a57aa15d6c
+  - scripts/lib/video/encode.ts @9eb35cc73ce0
   - scripts/lib/video/captions.ts @0107750c2be6
   - vite.video.config.ts @df5cc16e9c7c
 edges:
   - {type: part-of, target: demo-videos.md}
   - {type: related, target: story-catalog.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 confidence: high
 ---
 
@@ -27,6 +28,14 @@ Read this page when a finished take looks wrong, or to choose its size, its post
   breaks every component that measures itself with `getBoundingClientRect`. It draws a
   chart 1.5× its container and pushes the x-axis off the bottom of the video. `stage.ts` carries
   the full account.
+- **`captureScale: 2` is the one way to a sharp close view.** The window keeps its size, and the file
+  has two pixels for each CSS pixel. Use it only for a take that a film zooms into. `screencast.ts`
+  records it from Chromium's own screencast, because Playwright's recorder writes one pixel for each
+  CSS pixel. The scale must be a launch flag, because an emulated `deviceScaleFactor` still gives
+  frames of the CSS size. With `--headed` such a scene records at 1x, because a window on the desktop
+  has borders. `scripts/video/stitch-film.ts` reads `master.webm`, so it cannot join such a take.
+- **A still in an ffmpeg concat list opens at 25 fps.** Every frame time is then rounded to 40 ms, and
+  a 60 fps take loses frames. `concatList` gives each frame `option framerate 1000`.
 - **Playwright draws no cursor.** `cursor.ts` injects one that follows the real `pointermove` and
   `mousemove` events in the capture phase, so the drawn pointer cannot disagree with what the app reacted to.
 - **Pick a generated theme from stills, not from takes.** A take is slow and shows one seed. A scratch

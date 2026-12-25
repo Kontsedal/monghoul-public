@@ -6,7 +6,8 @@
  *
  * The window is the video, at device scale 1 and no zoom. Playwright's recorder never scales a
  * frame up, so a 2x master lands in the corner of a black canvas; CSS `zoom` breaks every
- * component that measures itself, such as ECharts.
+ * component that measures itself, such as ECharts. A scene with `captureScale: 2` records through
+ * `screencast.ts` instead, which writes the device's own pixels.
  */
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { connect } from 'node:net';
@@ -18,6 +19,7 @@ import { cursorInitScript } from './cursor';
 import { Human } from './human';
 import { Rng } from './random';
 import type { AnyScene, StageServer } from './scene';
+import { type Screencast, scaleArgs, startScreencast } from './screencast';
 
 export const VITE_PORT = 5273;
 
@@ -198,11 +200,30 @@ function zoomInitScript(zoom: number): string {
   })();`;
 }
 
+/** Stands the stage up. If a step fails, what the steps before it started or changed is undone. */
 export async function openStage(options: StageOptions): Promise<Stage> {
+  const undo: (() => unknown)[] = [];
+  try {
+    return await raiseStage(options, undo);
+  } catch (error) {
+    for (const step of undo.reverse()) {
+      try {
+        await step();
+      } catch (undoError) {
+        options.log(`  ! could not undo a step: ${(undoError as Error).message}`);
+      }
+    }
+    throw error;
+  }
+}
+
+async function raiseStage(options: StageOptions, undo: (() => unknown)[]): Promise<Stage> {
   const { scene, seed, videoDir, headed, log, record = true, scale = 1 } = options;
   const width = scene.viewport?.width ?? 1280;
   const height = scene.viewport?.height ?? 800;
   const zoom = scene.zoom ?? 1;
+  // A window on the desktop has borders, so its page is not the scene's size: it records at 1x.
+  const captureScale = record && !headed ? (scene.captureScale ?? 1) : 1;
 
   // Checked before anything boots, so a bad call fails before Mongo and the sidecar start.
   const recording =
@@ -211,10 +232,13 @@ export async function openStage(options: StageOptions): Promise<Stage> {
     throw new Error('openStage was asked to record, so it needs a videoDir to write into');
   }
 
-  await ensureServer(scene.server, log);
+  for (const server of [scene.server, ...(scene.alsoServers ?? [])]) {
+    await ensureServer(server, log);
+  }
 
   log('sidecar: booting…');
   const sidecar: Sidecar = await startSidecar();
+  undo.push(() => sidecar.stop());
   log(`sidecar: ${sidecar.port}`);
 
   const trpc = createArrangeClient(sidecar.port, sidecar.token);
@@ -227,6 +251,7 @@ export async function openStage(options: StageOptions): Promise<Stage> {
 
   log('arrange…');
   const state = await scene.arrange({ trpc, sidecar });
+  undo.push(() => scene.cleanup?.(state));
 
   await ensureVite(log);
 
@@ -238,13 +263,17 @@ export async function openStage(options: StageOptions): Promise<Stage> {
       // frames.
       '--disable-backgrounding-occluded-windows',
       '--disable-renderer-backgrounding',
-      '--disable-features=CalculateNativeWinOcclusion'
+      '--disable-features=CalculateNativeWinOcclusion',
+      ...(captureScale > 1 ? scaleArgs({ width, height }, captureScale) : [])
     ]
   });
 
-  const recordingStartedAt = Date.now();
+  undo.push(() => browser.close());
+
+  let recordingStartedAt = Date.now();
   const context: BrowserContext = await browser.newContext({
-    viewport: { width, height },
+    // The screencast needs the window's own size and scale: an emulated one records at 1x.
+    viewport: captureScale > 1 ? null : { width, height },
     ...(record ? {} : { deviceScaleFactor: scale }),
     colorScheme: scene.colorScheme ?? 'dark',
     /*
@@ -255,7 +284,7 @@ export async function openStage(options: StageOptions): Promise<Stage> {
     timezoneId: 'UTC',
     // Never 'reduce': the transitions are the product.
     reducedMotion: 'no-preference',
-    ...(recording ? { recordVideo: recording } : {})
+    ...(recording && captureScale === 1 ? { recordVideo: recording } : {})
   });
   // The cursor overlay undoes the zoom, so both get the same number.
   await context.addInitScript(zoomInitScript(zoom));
@@ -271,6 +300,17 @@ export async function openStage(options: StageOptions): Promise<Stage> {
   const url =
     `http://localhost:${VITE_PORT}/?port=${sidecar.port}` +
     `&token=${encodeURIComponent(sidecar.token)}`;
+  let screencast: Screencast | undefined;
+  if (videoDir !== undefined && captureScale > 1) {
+    screencast = await startScreencast(page, {
+      dir: videoDir,
+      width,
+      height,
+      scale: captureScale,
+      fps: 60
+    });
+    recordingStartedAt = Date.now();
+  }
   await page.goto(url);
 
   // Painted, settled and fonts loaded, as `storybook-shot.ts` waits: a fallback font must not
@@ -281,7 +321,7 @@ export async function openStage(options: StageOptions): Promise<Stage> {
   });
   await page.waitForTimeout(scene.settleMs ?? 900);
 
-  const human = new Human(page, new Rng(seed), { log, pace: scene.pace });
+  const human = new Human(page, new Rng(seed), { log, pace: scene.pace, size: { width, height } });
   const preRollMs = Date.now() - recordingStartedAt;
 
   let torn = false;
@@ -303,6 +343,13 @@ export async function openStage(options: StageOptions): Promise<Stage> {
     state,
     preRollMs,
     finish: async () => {
+      if (screencast) {
+        try {
+          return await screencast.stop();
+        } finally {
+          await teardown();
+        }
+      }
       const video = page.video();
       if (!video) {
         throw new Error('the context recorded no video. This stage was opened with record: false.');
