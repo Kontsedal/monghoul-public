@@ -33,6 +33,7 @@ import {
 } from './hero/heroFilm';
 import heroFilmAi from './hero/heroFilmAi';
 import heroFilmInlineTypes from './hero/heroFilmInlineTypes';
+import heroFilmOneBug from './hero/heroFilmOneBug';
 import inlineEdit from './inlineEdit';
 import mcpApproval from './mcpApproval';
 import postgresqlGridEdit from './postgresqlGridEdit';
@@ -76,6 +77,7 @@ export const SCENES: AnyScene[] = [
   heroFilmRedis,
   heroFilmProtection,
   heroFilmAi,
+  heroFilmOneBug,
   heroFilmMap,
   heroFilmPalette,
   heroFilmThemes,

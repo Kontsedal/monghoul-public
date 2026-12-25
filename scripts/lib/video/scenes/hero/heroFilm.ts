@@ -46,6 +46,8 @@ function forFilm(
     id,
     viewport,
     captions: undefined,
+    // The camera moves inside the take, so it is recorded at two pixels per CSS pixel.
+    captureScale: 2,
     ...(pace ? { pace } : {})
   } as AnyScene;
 }

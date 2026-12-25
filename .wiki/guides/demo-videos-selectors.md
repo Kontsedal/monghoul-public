@@ -2,12 +2,12 @@
 title: Demo videos: clicking, typing and scrolling traps
 type: guide
 covers:
-  - scripts/lib/video/human.ts @6ef878e1d333
+  - scripts/lib/video/human.ts @4c2bf8e12c68
   - scripts/lib/video/scenes/
 edges:
   - {type: part-of, target: demo-videos.md}
   - {type: related, target: demo-videos-scenes.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 confidence: high
 ---
 

@@ -2,8 +2,8 @@
 title: Demo videos — recording the real app being used
 type: guide
 covers:
-  - scripts/video/record-video.ts @1fa6a2669633
-  - scripts/lib/video/scenes/index.ts @b867e171615b
+  - scripts/video/record-video.ts @98bb2d863222
+  - scripts/lib/video/scenes/index.ts @03719e9213bf
 edges:
   - {type: uses, target: ../decisions/playwright-drives-the-video-harness.md}
   - {type: related, target: story-catalog.md}
@@ -13,7 +13,7 @@ edges:
   - {type: related, target: demo-videos-picture.md}
   - {type: related, target: demo-videos-catalog.md}
   - {type: related, target: demo-videos-films.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 confidence: high
 ---
 
@@ -36,7 +36,8 @@ bun run video hero --no-encode   # keep the raw recording, skip ffmpeg
 Output lands in `out/videos/<id>/`: `master.webm` (what the recorder wrote), `<id>.mp4`,
 `<id>.webm`, `<id>-poster.webp` and `chapters.json`. A scene with captions also gives
 `<id>-captioned.mp4`, `<id>-captioned.webm` and `<id>.ass`. With `--no-encode` the recording stays in
-`raw/` under the recorder's own name. `out/` is gitignored.
+`raw/` under the recorder's own name. A scene with `captureScale: 2` is a take for a film, so it gives
+`master.mp4` and no `<id>.webm`. `out/` is gitignored.
 
 ## Which page to open
 

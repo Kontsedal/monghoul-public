@@ -4,10 +4,10 @@ type: guide
 covers:
   - scripts/lib/video/scenes/
   - scripts/lib/video/engines.ts @e1bdbabb2090
-  - scripts/lib/video/mcpDriver.ts @f76aeae34fd5
+  - scripts/lib/video/mcpDriver.ts @6f98e9c114a9
 edges:
   - {type: part-of, target: demo-videos.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 confidence: high
 ---
 
@@ -41,8 +41,16 @@ or SQLite. The map of the video pages is [demo-videos](demo-videos.md).
 | `sqlite-browse-edit` | sqlite | A new copy of the demo shop as a connection; `products` opened from the tree, a price and a name changed, and Apply from the draft strip, which reads the rows back from the file (FEATURES.md §22) |
 | `redis-key-edit` | redis | Browse keys on `db0`, the pattern `user:7*` scanned and shown as a list, the hash `user:7` opened, its `plan` changed in the grid, and the draft applied (FEATURES.md §23) |
 | `showcase-work` | demo | **Film segment 2**, on `shop`. Ctrl+K into a new tab, then a pipeline of `$match`, `$group` and `$sort` typed in the CODE EDITOR rather than the builder: a nested path disclosed inside `$group`, and `$sort` offering `revenue` — a field that did not exist until the line above invented it. Format-on-save, run, the answer as a chart. Then the monitor carried to the edge so the workspace splits and the monitor reflows from full width into half, the query saved as a favourite, the tab renamed — which renames the favourite with it — and filed into the folder tree. Ends with built-in themes, then a theme grown from one typed brand colour (orange), whose `primary` and `background` swatches are hovered so each pulses where the app uses it, and whose background (charcoal) and accent (lime) are then typed in the editor; then the saturation slider and the editor's font and size (FEATURES.md §3.2, §6, §7, §2.4, §13.1) |
+| `hero-film-one-bug` | demo, postgresql, redis, clickhouse | One order that was paid and still says pending. A person finds it in MongoDB. An assistant asks to read the payment in PostgreSQL, the job in Redis and the job's history in ClickHouse, checks that all 38 failed orders were paid, and asks to write the fix to a write-protected database (FEATURES.md §1.4, §16) |
 
-The `hero-film-*` scenes (`scenes/hero/`) are the takes of the home film of `monghoul.com`. Most record a scene above again, at 1600×900 and with no captions.
+`captureScale: 2` is on every `hero-film-*` scene, because the film moves the camera inside the take.
+For `hero-film-one-bug`,
+`oneBugWorld.ts` plants its data: a `billing` schema, an `ops` database, 38 Redis job keys, and new
+times and statuses on the 50 newest orders of `shop`. `cleanup` takes all of it away. The original
+orders wait in the system's temp folder, so a take that was killed is put right by the next one, from
+any checkout.
+
+The other `hero-film-*` scenes (`scenes/hero/`) are the takes of the home film of `monghoul.com`. Most record a scene above again, at 1600×900 and with no captions.
 
 `mcp-approval` connects the actual MCP SDK to the sidecar's own server over HTTP
 (`scripts/lib/video/mcpDriver.ts`) and fires the tool call WITHOUT awaiting it. So the request is
@@ -53,6 +61,7 @@ things a person can put back, and they are not gated. What the driver needs to k
 
 - A non-essential CATEGORY has to be opted into with `enable_tools` first. This is a different axis
   from the tier: category is context cost, tier is risk.
+- `ask` rejects when a tool answers with an error, so a scene cannot film a step that the app refused.
 - An approved `query_execute` answers `review-required` and not the rows. So the assistant asks
   `result_get` by operation ID until the rows are there.
 - `chart_set` only stores the config. `resultViewer.viewSelection.ts` switches to the Chart view by

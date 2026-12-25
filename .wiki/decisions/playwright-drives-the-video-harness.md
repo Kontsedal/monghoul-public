@@ -2,8 +2,8 @@
 title: Playwright drives the video tool, and the screenshot tools keep a small CDP client
 type: decision
 covers:
-  - scripts/video/record-video.ts @1fa6a2669633
-  - scripts/lib/video/stage.ts @4402363cd1bf
+  - scripts/video/record-video.ts @98bb2d863222
+  - scripts/lib/video/stage.ts @365cea245c0b
   - scripts/lib/browser/cdp.ts @0eb6b747893c
   - scripts/video/scene-shot.ts @2e30f0c22a8b
   - scripts/storybook/visual-check.ts @a528ec6581d3
@@ -12,7 +12,7 @@ edges:
   - {type: related, target: ../guides/story-catalog.md}
   - {type: related, target: ../guides/scene-stills.md}
   - {type: related, target: ../guides/visual-baselines.md}
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 confidence: high
 ---
 # Playwright drives the video tool, and the screenshot tools keep a small CDP client

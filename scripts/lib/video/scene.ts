@@ -34,6 +34,8 @@ export type Scene<State = unknown> = {
   /** One line for `--list`: what the video shows. */
   description: string;
   server: StageServer;
+  /** The other demo servers the scene uses, checked before `arrange` changes anything. */
+  alsoServers?: readonly StageServer[];
   /** Defaults to `monghoul-dark`. */
   theme?: string;
   /** Matches `theme`, so nothing flashes light. */
@@ -47,6 +49,11 @@ export type Scene<State = unknown> = {
    * CSS `zoom` on the root. Leave it at 1: components that measure themselves break (`stage.ts`).
    */
   zoom?: number;
+  /**
+   * Device pixels per CSS pixel in the recording, default 1. At 2 the take is recorded by
+   * `screencast.ts` at twice the viewport's size, for a film whose camera moves inside it.
+   */
+  captureScale?: 1 | 2;
   /**
    * Multipliers on the pointer and typing speed, default 1. Keep 1 where the typing is the subject;
    * below about 0.75 typing reads as a paste.

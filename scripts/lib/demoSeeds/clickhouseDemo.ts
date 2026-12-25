@@ -48,7 +48,8 @@ export interface ClickhouseDemoTarget {
   password: string;
 }
 
-const DEMO_TARGET: ClickhouseDemoTarget = {
+/** The demo server as its admin. */
+export const DEMO_TARGET: ClickhouseDemoTarget = {
   url: CLICKHOUSE_DEMO_URL,
   user: 'monghoul_demo',
   password: 'monghoul-demo'

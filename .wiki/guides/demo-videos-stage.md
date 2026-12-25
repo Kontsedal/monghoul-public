@@ -2,8 +2,8 @@
 title: Demo videos: what a take runs and what it needs
 type: guide
 covers:
-  - scripts/video/record-video.ts @1fa6a2669633
-  - scripts/lib/video/stage.ts @4402363cd1bf
+  - scripts/video/record-video.ts @98bb2d863222
+  - scripts/lib/video/stage.ts @365cea245c0b
   - scripts/lib/appSidecar.ts @8ed6748e65bb
   - scripts/lib/browser/tauriStubAliases.ts @3a1a44173ed3
   - vite.video.config.ts @df5cc16e9c7c
@@ -12,7 +12,7 @@ edges:
   - {type: part-of, target: demo-videos.md}
   - {type: related, target: demo-queries.md}
   - {type: related, target: ../flows/renderer-sidecar-handshake.md}
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 confidence: high
 ---
 
@@ -28,7 +28,8 @@ In this order, per scene:
 1. **MongoDB** — the demo instance on 27099 (`docker/docker-compose.demo.yml`) or
    the replica set on 27022 (`mongodb-replica` in `docker/docker-compose.test.yml`). Only started if
    nothing already answers on the port. A PostgreSQL, ClickHouse or Redis server is only checked: start
-   it with `bun run demo:up`.
+   it with `bun run demo:up`. A scene that uses more than one server names the others in
+   `alsoServers`, and the stage checks them before `arrange` changes anything.
 
    Run `bun run demo:check` before a take that shows the connection tree. A seed drops the
    databases it owns and removes nothing else. So anything a session copied into 27099 stays
@@ -86,6 +87,9 @@ each of those entries and the second browser host needs the same ones.
   index. That is the point — they are demonstrations of writes — but the demo data is not
   pristine afterwards. `bun run demo:seed` resets
   MongoDB, Redis and SQLite, and `bun run demo:up` resets PostgreSQL and ClickHouse.
+- **A scene's `cleanup` runs however the take ends**: after a good take, a failed one, `--probe` and
+  Ctrl+C. It does not run when the process is killed, or when `arrange` throws. So an `arrange` that
+  changes a demo server undoes its own half-done work.
 - **A scene that creates its connection on camera cannot tidy the tree.** `first-connection` has no
   `arrange` step that could pass an allow-list, so the tree shows what is on the instance. Run
   `bun run demo:check` first.

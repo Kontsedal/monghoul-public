@@ -34,6 +34,7 @@ export default defineScene({
   description: 'Edit an enum, a boolean and a date in the table, each with its own editor',
   server: 'demo',
   viewport: { width: 1600, height: 900 },
+  captureScale: 2,
   pace: { pointer: 0.85, typing: 0.8 },
 
   async arrange({ trpc }) {

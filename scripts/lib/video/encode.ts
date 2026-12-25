@@ -6,13 +6,13 @@
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import type { CaptionMap } from './captions';
 import { BAND_COLOR, BAND_HEIGHT, buildAss, buildCues } from './captions';
 import type { BeatMark } from './human';
 
 export type EncodeOptions = {
-  /** The file Playwright wrote. Moved to `<outDir>/master.webm`. */
+  /** The recording. Moved to `<outDir>/master.webm`, or `master.mp4` for a screencast. */
   recorded: string;
   outDir: string;
   id: string;
@@ -25,13 +25,19 @@ export type EncodeOptions = {
    * Beat label to caption. Without it no captioned cut is made; the clean files exist either way.
    */
   captions?: CaptionMap;
+  /**
+   * A take that a film cuts: a finer mp4 with a keyframe each half second, for seeks, and no VP9
+   * copy, which is slow at twice the size.
+   */
+  forFilm?: boolean;
   log: (message: string) => void;
 };
 
 export type EncodeResult = {
   master: string;
   mp4: string;
-  webm: string;
+  /** Absent for a film's take. */
+  webm?: string;
   poster: string;
   chapters: string;
   durationSec: number;
@@ -101,7 +107,7 @@ export function encode(options: EncodeOptions): EncodeResult {
   mkdirSync(outDir, { recursive: true });
 
   // The recorder names its file after a page id. A previous take of the scene is replaced.
-  const master = join(outDir, 'master.webm');
+  const master = join(outDir, `master${extname(recorded)}`);
   if (master !== recorded) renameSync(recorded, master);
 
   // `-ss` before `-i` seeks the input and restarts the output timestamps at zero.
@@ -131,7 +137,8 @@ export function encode(options: EncodeOptions): EncodeResult {
     '-preset',
     'slow',
     '-crf',
-    '20',
+    options.forFilm ? '14' : '20',
+    ...(options.forFilm ? ['-g', String(FPS / 2)] : []),
     '-pix_fmt',
     'yuv420p',
     '-movflags',
@@ -141,28 +148,30 @@ export function encode(options: EncodeOptions): EncodeResult {
   ]);
 
   const webm = join(outDir, `${id}.webm`);
-  log(`  encode: ${id}.webm`);
-  ffmpeg([
-    ...trim,
-    '-i',
-    master,
-    '-vf',
-    scale,
-    '-fps_mode',
-    'cfr',
-    '-r',
-    String(FPS),
-    '-c:v',
-    'libvpx-vp9',
-    '-crf',
-    '32',
-    '-b:v',
-    '0',
-    '-row-mt',
-    '1',
-    '-an',
-    webm
-  ]);
+  if (!options.forFilm) {
+    log(`  encode: ${id}.webm`);
+    ffmpeg([
+      ...trim,
+      '-i',
+      master,
+      '-vf',
+      scale,
+      '-fps_mode',
+      'cfr',
+      '-r',
+      String(FPS),
+      '-c:v',
+      'libvpx-vp9',
+      '-crf',
+      '32',
+      '-b:v',
+      '0',
+      '-row-mt',
+      '1',
+      '-an',
+      webm
+    ]);
+  }
 
   // A poster from a third in, since frame 0 is an empty workspace. Clamped with a warning: past
   // the end ffmpeg exits 244 silently.
@@ -235,7 +244,17 @@ export function encode(options: EncodeOptions): EncodeResult {
     'utf8'
   );
 
-  return { master, mp4, webm, poster, chapters, durationSec, width, height, ...(captioned ?? {}) };
+  return {
+    master,
+    mp4,
+    ...(options.forFilm ? {} : { webm }),
+    poster,
+    chapters,
+    durationSec,
+    width,
+    height,
+    ...(captioned ?? {})
+  };
 }
 
 /** The take with a caption band below, encoded from the master to save a generation of loss. */
