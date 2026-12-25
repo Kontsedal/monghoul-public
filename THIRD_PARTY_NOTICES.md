@@ -685,7 +685,7 @@ Apache License
 - `@aws-sdk/credential-provider-http` 3.973.2 (sidecar)
 - `@aws-sdk/credential-provider-login` 3.973.2 (sidecar)
 - `@aws-sdk/nested-clients` 3.998.10 (sidecar)
-- `bson` 7.3.4 (renderer; sidecar)
+- `bson` 7.4.0 (renderer; sidecar)
 - `drizzle-orm` 0.45.4 (sidecar)
 - `kerberos` 7.1.0 (sidecar)
 
