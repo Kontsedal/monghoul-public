@@ -11,7 +11,7 @@ which command uses it, and when.
 | `linux-build/build.sh` | Builds the deb, rpm and AppImage in that machine | `bun run release:linux:docker` | a release by hand |
 | `winget/winget-locale.en-US.yaml` | The winget description of the package | a person, by hand | a first submission, or a change of the description |
 | `homebrew/monghoul.rb` | A Homebrew cask | a person, by hand | not submitted |
-| `aur/PKGBUILD` | The `monghoul-bin` package for the Arch User Repository | a person, by hand | not submitted |
+| `arch/PKGBUILD` | The `monghoul-bin` package for Arch Linux | `release-assemble.ts`, which adds it to the release | each final release |
 | `flathub/` | The Flathub manifest and the three files it installs | a person, by hand | not submitted |
 | `appimagehub/Monghoul` | The AppImageHub entry: the repository's address | a person, by hand | not submitted |
 
@@ -22,7 +22,7 @@ which command uses it, and when.
 | macOS `.dmg` and app | A Developer ID certificate, then notarised by Apple with the ticket stapled | the `build` job of `.github/workflows/release.yml`, with `MAC_SIGNING: developer-id` |
 | Windows installer | No code signature | the `build` job |
 | Linux deb, rpm and AppImage | No package signature | the `build` job, or `linux-build/` |
-| The updater file of each platform | The updater key, as a `.sig` beside the file | the `sign-updates` job |
+| The updater files: one for each platform, and two on Linux | The updater key, as a `.sig` beside the file | the `sign-updates` job |
 
 Every installed app checks the updater signature before it installs an update.
 [`RELEASING.md`](../RELEASING.md) has "The updater key", "Windows code signing" and "When the
@@ -36,10 +36,9 @@ bun run release:linux:docker
 
 `linux-build/build.sh` builds the deb, rpm and AppImage in the machine that `linux-build/Dockerfile`
 describes. It mounts the repository read-only, clones it inside the container at the same commit,
-and writes the files and the AppImage's `.sig` to `linux-build/out/`. It empties that folder first,
+and writes the files and the `.sig` of the AppImage and the deb to `linux-build/out/`. It empties that folder first,
 so an older version's files cannot reach a new release. It needs `.env.prod`, because the updater
-signature needs the key. A release holds a `.sig` for the updater files only, so the script leaves
-the deb's and the rpm's `.sig` in the container.
+signature needs the key.
 
 The machine is Ubuntu 22.04, the same as the Linux leg of `release.yml`. The build host sets the
 oldest glibc the packages accept, and Tauri v2 needs `webkit2gtk-4.1`, which 20.04 does not have.
@@ -63,20 +62,23 @@ its own runner.
 - **`AppRun` must be 0755.** Tauri caches `AppRun-x86_64` in `~/.cache/tauri` as 0770, and a
   sandbox such as firejail then refuses to start the AppImage. `scripts/release/release-build.ts` and
   `build.sh` set it to 0755 and build again.
+- **`StartupWMClass` is `monghoul`, in lower case.** GTK names a Wayland window after the binary,
+  and GNOME compares that name with this key by exact case. With `Monghoul`, the app grid shows the
+  icon and the panel does not.
 - **The icon is named `monghoul`.** The bundlers install the icon as `monghoul.png`, so
   `src-tauri/com.monghoul.app.desktop` says `Icon=monghoul`. `linuxdeploy` fails on an icon name
   that is not in the bundle.
 
 ## The package managers
 
-None of these files changes by itself. Each copy here is the one we edit, and a submission copies
+No release changes these files. Each copy here is the one we edit, and a submission copies
 it to the channel's own repository.
 
 | Channel | Its repository | Status |
 |---|---|---|
 | winget | `microsoft/winget-pkgs`, `manifests/m/Monghoul` | Published. The `distribute` job submits each final release. |
 | Homebrew | `Homebrew/homebrew-cask`, `Casks/m/monghoul.rb` | Not submitted. |
-| AUR | `aur.archlinux.org/monghoul-bin.git` | Not submitted. |
+| Arch Linux | none: a `PKGBUILD` in each final release | Published with the release. |
 | Flathub | `flathub/com.monghoul.app` | Not submitted. |
 | AppImageHub | `AppImage/appimage.github.io`, `data/Monghoul` | Not submitted. |
 
@@ -111,23 +113,23 @@ brew uninstall --cask monghoul
 
 Then open a pull request against `Homebrew/homebrew-cask`.
 
-### AUR
+### Arch Linux
 
-`aur/PKGBUILD` repackages the official `.deb`, so the package is `monghoul-bin`. It keeps
-`!strip`, because stripping breaks the Bun sidecar. The AUR is a git remote that accepts a push
-from an account with an SSH key. `makepkg` runs on Arch only; elsewhere use
-`docker run --rm -v "$PWD:/pkg" -w /pkg archlinux:base-devel`.
+`arch/PKGBUILD` repackages the official `.deb`, so the package is `monghoul-bin`. It keeps
+`!strip`, because stripping breaks the Bun sidecar. `release-assemble.ts` writes the version and
+the checksum of the deb into a copy, and that copy is a file of each final release. To install:
 
 ```bash
-git clone ssh://aur@aur.archlinux.org/monghoul-bin.git
-cd monghoul-bin
-cp <repo>/packaging/aur/PKGBUILD .
-makepkg --printsrcinfo > .SRCINFO   # the AUR refuses a push without it
-makepkg -si                          # build and install it to check
-git add PKGBUILD .SRCINFO && git commit -m "monghoul-bin <version>" && git push
+curl -fLO https://github.com/Kontsedal/monghoul-public/releases/latest/download/PKGBUILD
+makepkg -si
 ```
 
-`.SRCINFO` is generated from `PKGBUILD`, so it is not kept here.
+The same two commands update it. The app names a new version and opens its release page.
+
+The package is not in the AUR, which takes no new accounts (December 2026). A person with an
+account can push the `PKGBUILD` of a release, with the `.SRCINFO` that `makepkg --printsrcinfo`
+writes. To check a change of the file elsewhere than on Arch, run `makepkg -d` as a normal user in
+the image `archlinux:base-devel`.
 
 ### Flathub
 
@@ -177,15 +179,15 @@ desktop-file-validate squashfs-root/*.desktop
 
 ## On every release
 
-Three files name a version and a checksum: the cask names 1.12.2, and the `PKGBUILD` and the
-Flathub manifest name 1.12.1. That is the last version that someone checked each one against. No
+Three files name a version and a checksum: the cask names 1.12.2, the `PKGBUILD` 3.0.0 and the
+Flathub manifest 1.12.1. That is the last version that someone checked each one against. No
 script changes them, because the checksums exist only after `publish` has released the files.
-Step 5 of `RELEASING.md` brings the one you submit up to the release.
+Step 5 of `RELEASING.md` brings the one you submit up to the release. The `PKGBUILD` needs no step,
+because `release-assemble.ts` writes both into the copy it makes.
 
 | File | Needs |
 |---|---|
 | `homebrew/monghoul.rb` | `version`, and the `sha256` of both the arm and the Intel `.dmg` |
-| `aur/PKGBUILD` | `pkgver`, the `sha256sums` of the amd64 `.deb`, and `pkgrel` back to 1 |
 | `flathub/com.monghoul.app.yml` | the `url`, `sha256` and `size` of the amd64 `.deb` |
 
 ```bash
@@ -196,5 +198,4 @@ stat -c '%s %n' /tmp/rel/*_amd64.deb   # Flathub also needs the exact size
 ```
 
 Once a cask or the Flathub app is published, each channel watches the GitHub releases API
-(`livecheck` and `x-checker-data`) and opens its own update pull request. The AUR does not: each
-version is a push by hand.
+(`livecheck` and `x-checker-data`) and opens its own update pull request.

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 import { createHash, generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
 import { blake2b } from '../minisign';
-import { CHECKSUMS, isPrerelease, MANIFEST, releaseAssets, updaterAsset } from '../releaseDraft';
+import {
+  CHECKSUMS,
+  isPrerelease,
+  MANIFEST,
+  PKGBUILD,
+  releaseAssets,
+  updaterAsset
+} from '../releaseDraft';
 import { buildManifest, sha256sums } from '../releaseManifest';
 import { type ReleaseContents, verifyRelease } from '../releaseVerify';
 
@@ -33,8 +40,8 @@ function minisign(
 
 /** The updater assets of `version`. Each one's bytes in these tests are its name. */
 const updaterAssets = (version: string) =>
-  ['windows-x86_64', 'linux-x86_64', 'darwin-aarch64', 'darwin-x86_64'].map((platform) =>
-    updaterAsset(platform, version)
+  ['windows-x86_64', 'linux-x86_64', 'linux-x86_64-deb', 'darwin-aarch64', 'darwin-x86_64'].map(
+    (platform) => updaterAsset(platform, version)
   );
 
 /** A complete, correct release for `version`, the way `release-assemble.ts` leaves a folder. */
@@ -54,6 +61,10 @@ function complete(version: string): ReleaseContents {
       signatures: texts
     })
   );
+  const deb = updaterAsset('linux-x86_64-deb', version);
+  if (names.includes(PKGBUILD)) {
+    texts[PKGBUILD] = `pkgver=${version}\nsha256sums=('${sha(deb)}')\n`;
+  }
   const hashes: Record<string, string> = {};
   for (const name of names) if (name !== CHECKSUMS) hashes[name] = sha(texts[name] ?? name);
   texts[CHECKSUMS] = sha256sums(hashes);
@@ -79,6 +90,14 @@ describe('verifyRelease', () => {
   it('passes a complete final release and a complete release candidate', () => {
     expect(verifyRelease(complete('3.0.0'))).toEqual([]);
     expect(verifyRelease(complete('3.0.0-rc.1'))).toEqual([]);
+  });
+
+  it('refuses a PKGBUILD that names another deb', () => {
+    const release = complete('3.0.0');
+    const text = `pkgver=2.3.0\nsha256sums=('${sha('other')}')\n`;
+    const problems = verifyRelease({ ...release, texts: { ...release.texts, [PKGBUILD]: text } });
+    expect(problems).toContain('PKGBUILD names 2.3.0, not 3.0.0.');
+    expect(problems.join('\n')).toContain('does not hold the SHA-256 of the deb');
   });
 
   it('names a missing asset and an asset that is not part of a release', () => {
@@ -168,7 +187,7 @@ describe('verifyRelease', () => {
     expect(verifyRelease(short)).toContain('SHA256SUMS does not list Monghoul-3.0.0-1.x86_64.rpm.');
   });
 
-  it('holds a .sig for the four updater files and for nothing else', () => {
+  it('holds a .sig for the five updater files and for nothing else', () => {
     for (const version of ['3.0.0', '3.0.0-rc.1']) {
       const sigs = releaseAssets(version).filter((name) => name.endsWith('.sig'));
       expect(sigs).toEqual(
@@ -195,7 +214,7 @@ describe('verifyRelease', () => {
 
     it('refuses one that a throwaway key made, as a build leg leaves it', () => {
       const throwaway = generateKeyPairSync('ed25519').privateKey;
-      for (const deb of ['Monghoul_3.0.0_amd64.deb', 'Monghoul_3.0.0_x64_en-US.msi']) {
+      for (const deb of ['Monghoul-3.0.0-1.x86_64.rpm', 'Monghoul_3.0.0_x64_en-US.msi']) {
         const sig = minisign(deb, { key: throwaway });
         const problems = verifyRelease(withExtra(complete('3.0.0'), `${deb}.sig`, sig));
         expect(problems).toContain(`${deb}.sig is not the signature of an updater file.`);

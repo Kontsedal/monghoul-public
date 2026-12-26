@@ -10,8 +10,8 @@ name: Release
 #   verify-tag    the tag is on main, every version file names it, its release log is finished,
 #                 and it is not published yet
 #   build         four legs, one per installer platform, signed; files go to workflow artifacts
-#   sign-updates  signs the four updater files with the updater key, with no dependency code
-#   assemble      latest.json, SHA256SUMS and two SBOMs; the folder goes to one artifact
+#   sign-updates  signs the five updater files with the updater key, with no dependency code
+#   assemble      latest.json, SHA256SUMS, PKGBUILD and two SBOMs; the folder goes to one artifact
 #   draft         attestations, then ONE draft release
 #   verify-draft  the draft holds exactly the release files, and they check out
 #   publish       waits for a maintainer's approval (the `publish` environment), then publishes
@@ -232,7 +232,7 @@ jobs:
           path: ${{ runner.temp }}/hashes
 
       # It checks each file against its build's SHA-256 before it reads the key.
-      - name: Sign the four updater files
+      - name: Sign the five updater files
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}

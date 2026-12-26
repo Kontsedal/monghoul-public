@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
- * Turn a folder of build files into a complete release folder: SBOMs, `latest.json` and
- * `SHA256SUMS`, then the draft's checks. Needs `cargo-cyclonedx` on PATH.
+ * Turn a folder of build files into a complete release folder: SBOMs, `latest.json`, the Arch
+ * `PKGBUILD` and `SHA256SUMS`, then the draft's checks. Needs `cargo-cyclonedx` on PATH.
  *
  * ```sh
  * bun run release:assemble -- v3.0.0 --dir dist/release
@@ -13,11 +13,13 @@ import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSyn
 import { isAbsolute, join } from 'node:path';
 import { npmComponent, shippedPackageDirs } from '../lib/notices/npmBundle';
 import type { Component } from '../lib/notices/render';
+import { archPkgbuild } from '../lib/release/archPackage';
 import {
   CHECKSUMS,
   isPrerelease,
   MANIFEST,
   notesFile,
+  PKGBUILD,
   sbomAssets,
   UPDATER_PLATFORMS,
   updaterAsset,
@@ -88,7 +90,7 @@ async function main(): Promise<void> {
   const dir = isAbsolute(dirArg) ? dirArg : join(ROOT, dirArg);
   if (!existsSync(dir)) fail(`${dir} does not exist.`);
   const pubDate = arg('--pub-date') ?? new Date().toISOString();
-  for (const stale of [MANIFEST, CHECKSUMS]) rmSync(join(dir, stale), { force: true });
+  for (const stale of [MANIFEST, CHECKSUMS, PKGBUILD]) rmSync(join(dir, stale), { force: true });
 
   console.log(`\n🧾 SBOMs for ${tag}`);
   const sboms = sbomAssets(version);
@@ -121,6 +123,17 @@ async function main(): Promise<void> {
   }
   writeFileSync(join(dir, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`  ${Object.keys(manifest.platforms).join(', ')}`);
+
+  if (!isPrerelease(version)) {
+    console.log(`\n📦 ${PKGBUILD}`);
+    const deb = join(dir, updaterAsset('linux-x86_64-deb', version));
+    if (!existsSync(deb)) fail(`${deb} does not exist.`);
+    const template = readFileSync(join(ROOT, 'packaging', 'arch', PKGBUILD), 'utf8');
+    writeFileSync(
+      join(dir, PKGBUILD),
+      archPkgbuild(template, { version, sha256: await hashFile(deb) })
+    );
+  }
 
   console.log(`\n#️⃣  ${CHECKSUMS}`);
   const hashes: Record<string, string> = {};

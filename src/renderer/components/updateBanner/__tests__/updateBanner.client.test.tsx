@@ -19,6 +19,12 @@ describe('UpdateBanner', () => {
     expect(screen.getByRole('button', { name: 'Update & Restart' })).toBeInTheDocument();
   });
 
+  it('offers the download page when the app cannot install the update', () => {
+    render(<UpdateBanner version="2.0.0" manual />);
+    expect(screen.getByRole('button', { name: 'Open Download Page' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Update & Restart' })).toBeNull();
+  });
+
   it('shows an error with a Retry button', () => {
     render(<UpdateBanner version="2.0.0" error="download failed" />);
     expect(screen.getByText('download failed')).toBeInTheDocument();

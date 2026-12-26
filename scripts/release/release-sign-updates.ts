@@ -7,8 +7,8 @@
  *   --hashes <folder of updater-files.*.json> --out <folder for the .sig files>
  * ```
  *
- * Each build leg leaves its updater file and a list with its SHA-256 (`release-build.ts
- * --sign-updates-later`). This script checks that the folder holds exactly the four updater files
+ * Each build leg leaves its updater files and a list with their SHA-256 (`release-build.ts
+ * --sign-updates-later`). This script checks that the folder holds exactly the five updater files
  * and that each matches its list, before it reads the key. Then it signs each file, checks every
  * signature against `plugins.updater.pubkey`, and writes the `.sig` files to `--out`.
  *

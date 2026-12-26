@@ -15,10 +15,10 @@ release:prepare ─▶ pull request ─▶ merge ─▶ git tag vX.Y.Z ─▶ gi
 |---|---|
 | `verify-tag` | Checks that the tag is on `main`, that `package.json`, `tauri.conf.json` and `Cargo.toml` name its version, that the release log reads as a finished note, and that the version is new. |
 | `build` | Builds, signs and smoke-tests macOS arm64, macOS x64, Linux and Windows, each on a pinned runner image. The files go to workflow artifacts. No leg can write to the repository. A throwaway key signs the build: no leg sees the updater key. Each macOS leg runs the build code of every dependency with the Apple certificate and notary key in its environment. |
-| `sign-updates` | Checks each of the four updater files against the SHA-256 its leg recorded, then signs them with the updater key. It installs nothing: it runs pinned actions and `scripts/release/release-sign-updates.ts`, under `bun --no-install`. |
-| `assemble` | Writes `latest.json`, `SHA256SUMS` and two SBOMs, checks the folder, and uploads it as the artifact `assembled-release`. It installs the dependencies, so its token is read-only. |
+| `sign-updates` | Checks each of the five updater files against the SHA-256 its leg recorded, then signs them with the updater key. It installs nothing: it runs pinned actions and `scripts/release/release-sign-updates.ts`, under `bun --no-install`. |
+| `assemble` | Writes `latest.json`, `SHA256SUMS`, two SBOMs and, for a final release, the Arch `PKGBUILD`, checks the folder, and uploads it as the artifact `assembled-release`. It installs the dependencies, so its token is read-only. |
 | `draft` | Attests every file and creates one complete draft. It holds the OIDC and write tokens, so it installs nothing: it runs the pinned actions and `scripts/release/release-draft.ts` only. |
-| `verify-draft` | Checks the draft: the exact file set, the manifest, every signature, every checksum and the notes. A release holds a `.sig` for the four updater files only, and each must verify against the public key in `tauri.conf.json`, as the app checks it. Any other `.sig` stops the release. |
+| `verify-draft` | Checks the draft: the exact file set, the manifest, every signature, every checksum and the notes. A release holds a `.sig` for the five updater files only, and each must verify against the public key in `tauri.conf.json`, as the app checks it. Any other `.sig` stops the release. |
 | `publish` | Waits for your approval, checks the draft again, and checks again that its version is newer than every published final release. Then it publishes, checks the latest mark and checks the updater URL. The publish jobs of all tags run one at a time. |
 | `distribute` | Submits a final release to winget. A failure here does not fail the release. |
 
@@ -146,7 +146,7 @@ The package managers need the published release, and only winget is automatic:
 | Where | How |
 |---|---|
 | winget | The `distribute` job. By hand: `bun run release:winget`. |
-| Flathub, Homebrew, AUR | `packaging/README.md`. The cask, the `PKGBUILD` and the Flathub manifest name a version and its checksums, which exist only once the release is published. Bring the one you submit up to it, as "On every release" there says. |
+| Flathub, Homebrew | `packaging/README.md`. The cask and the Flathub manifest name a version and its checksums, which exist only once the release is published. Bring the one you submit up to it, as "On every release" there says. |
 
 #### Texts outside this repository
 
@@ -156,7 +156,7 @@ in `packaging/` to it, so when a description changes, update each published copy
 | Where | What to update |
 |---|---|
 | winget, `microsoft/winget-pkgs` | The locale manifest, from `winget/winget-locale.en-US.yaml`: `License`, `LicenseUrl`, `ShortDescription`, `Description` and `Tags`, and no `PurchaseUrl`. The `distribute` job keeps what winget already has. The published 2.3.0 manifest still has the paid version's `License` value and a `PurchaseUrl`. |
-| Homebrew, AUR, Flathub | Each one once it is submitted: the cask's `desc`, the `pkgdesc` of the `PKGBUILD` and its `.SRCINFO`, and the AppStream file in `flathub/com.monghoul.app`. |
+| Homebrew, Flathub | Each one once it is submitted: the cask's `desc`, and the AppStream file in `flathub/com.monghoul.app`. |
 
 The deb, the rpm and the AppImage ship the AppStream file and the desktop entry of `src-tauri/`, so
 a release carries those changes by itself.
@@ -188,7 +188,7 @@ The run:
 After the release:
 
 - [ ] A final release: `bun run release:next`, pushed in a pull request.
-- [ ] Flathub, Homebrew and AUR: the version and checksums of each one you submit, as
+- [ ] Flathub and Homebrew: the version and checksums of each one you submit, as
       `packaging/README.md` says.
 - [ ] The site shows the new version and its download sizes.
 
@@ -224,8 +224,8 @@ on Windows, and `3.0.0-rc.3` ran on Windows and macOS. Points 11 to 14 are still
    install. It attests and creates the draft with no `node_modules`.
 7. Each `build` leg logs "A throwaway key signs this build", and `tauri build` accepts that key
    although it is not the one in `plugins.updater.pubkey`. The leg uploads no `.sig` at all, and
-   its `hashes-<target>` artifact holds the SHA-256 of its updater file. `sign-updates` signs the
-   four files, and `verify-draft` then checks every signature against the updater key.
+   its `hashes-<target>` artifact holds the SHA-256 of its updater files. `sign-updates` signs the
+   five files, and `verify-draft` then checks every signature against the updater key.
 8. `publish` waits in the `release-publish` concurrency group and then for your approval. Its log
    shows the order check, the `gh api --paginate --slurp` list of releases, and the latest mark
    still on the last final release after the candidate.
@@ -359,7 +359,7 @@ bun run release:build -- --out dist/release                       # on Windows
 bun run release:linux:docker && cp packaging/linux-build/out/* dist/release/   # Linux, in Docker
 ```
 
-The signing keys come from `.env.prod`. A build by hand collects only the updater file's `.sig`,
+The signing keys come from `.env.prod`. A build by hand collects only the updater files' `.sig`,
 and `release:assemble` refuses any other. The Docker build is not smoke-tested. Copy every file
 into one `dist/release/` folder on one machine, then:
 
@@ -491,12 +491,13 @@ gh release verify-asset v3.1.0 Monghoul_3.1.0_x64-setup.exe   # once immutable r
 On Windows without `gh`: `Get-FileHash .\Monghoul_3.1.0_x64-setup.exe -Algorithm SHA256`, and
 compare the hash with its line in `SHA256SUMS`.
 
-The four `.sig` files are for the in-app updater: one beside each macOS `.app.tar.gz`, the Windows
+The five `.sig` files are for the in-app updater: one beside each macOS `.app.tar.gz`, the Windows
 setup `.exe` and the AppImage. `tauri build` signs the `.deb`, `.rpm` and `.msi` too, but with the
 leg's throwaway key, so `release-build.ts` leaves those `.sig` files out: no published key could
 verify them. 2.3.0 and older releases carry them, signed by the updater key. Each release also has
 `Monghoul_<version>_sbom-npm.cdx.json` and `Monghoul_<version>_sbom-cargo.cdx.json`, CycloneDX
-lists of the npm packages and the Rust crates that ship.
+lists of the npm packages and the Rust crates that ship. A final release also has the `PKGBUILD` for
+Arch Linux, which names the version and the checksum of its `.deb`.
 
 ---
 

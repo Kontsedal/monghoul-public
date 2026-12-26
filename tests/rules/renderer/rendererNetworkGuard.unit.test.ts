@@ -125,6 +125,11 @@ const ALLOWED: Array<{ file: string; prefix: string; why: string }> = [
     why: 'links the system browser opens'
   },
   {
+    file: 'platform/services/platform.ts',
+    prefix: 'https://github.com/Kontsedal/monghoul-public/releases/tag/',
+    why: 'the download page the system browser opens'
+  },
+  {
     file: 'features/modals/dataTransfer/fakerMappings.ts',
     prefix: 'http',
     why: 'example values Generate Data shows as text'

@@ -45,10 +45,10 @@ app.
 | `scripts/release/release-next.ts` | `bun run release:next`: opens the next version after a final release. |
 | `scripts/release/release-build.ts` | Builds one leg, signs it, smoke-tests the packed sidecar, and collects the files. `scripts/lib/release/releaseBuild.ts` holds its rules. |
 | `scripts/release/release-sign-updates.ts` | Signs the updater file of each leg with the real key, after it checked the file's SHA-256. |
-| `scripts/release/release-assemble.ts` | Writes `latest.json`, `SHA256SUMS` and the two SBOMs into a release folder. |
+| `scripts/release/release-assemble.ts` | Writes `latest.json`, `SHA256SUMS`, the two SBOMs and the Arch `PKGBUILD` (a final release only) into a release folder. `lib/release/archPackage.ts` fills in the `PKGBUILD`, and `verifyRelease` checks it against the deb. |
 | `scripts/release/release-draft.ts` | Creates the draft release, and publishes it. |
 | `scripts/release/release-verify.ts` | Checks a tag, a folder, a draft and the updater URL. Each updater signature must verify against the key in `tauri.conf.json` (`scripts/lib/release/minisign.ts`). |
-| `scripts/lib/release/releaseDraft.ts` | The release repository, the updater URL, the asset names and the four updater platforms. |
+| `scripts/lib/release/releaseDraft.ts` | The release repository, the updater URL, the asset names and the five updater platforms. |
 | `.github/workflows/release.yml` | The tag-to-release workflow that runs these scripts. |
 
 ## The order of the commands
@@ -119,8 +119,11 @@ bun run release:verify -- updater vX.Y.Z
 - The app asks `plugins.updater.endpoints` in `src-tauri/tauri.conf.json` for an update. The one
   endpoint is `https://github.com/Kontsedal/monghoul-public/releases/latest/download/latest.json`.
 - GitHub serves that URL from the release it marks latest. So every final release must carry a
-  `latest.json` with all four platforms of `UPDATER_PLATFORMS`: `windows-x86_64`, `linux-x86_64`,
-  `darwin-aarch64` and `darwin-x86_64`. A platform that is missing gets no update.
+  `latest.json` with all five platforms of `UPDATER_PLATFORMS`: `windows-x86_64`, `linux-x86_64`,
+  `linux-x86_64-deb`, `darwin-aarch64` and `darwin-x86_64`. A platform that is
+  missing gets no update. An app from the deb asks for its own entry first. The rpm has no entry, because
+  rpm 6 on Fedora refuses an unsigned package: its app reads the version from `linux-x86_64` and
+  opens the download page.
 - `orderProblems` in `scripts/lib/release/releaseDraft.ts` decides whether a tag may go out: newer than
   every published final release and the latest mark, a release candidate included. `verify-tag`
   and `publish` both run it. A GitHub read that fails, other than a 404, refuses: `lookupOf`
@@ -131,9 +134,9 @@ bun run release:verify -- updater vX.Y.Z
 - `release-assemble.ts` writes the manifest from the build folder only. Nothing is copied from an
   earlier release, so a stale entry cannot carry over.
 - No build leg sees the updater key. `release-build.ts --sign-updates-later` signs the build with
-  a throwaway key, drops the leg's updater `.sig` and records the SHA-256 of its updater file.
-  The deb, rpm and MSI get a throwaway `.sig` too, and `expectedAssets` never collects it, so a
-  release holds a `.sig` for the four updater files only. `verifyRelease` refuses any other `.sig`.
+  a throwaway key, drops the `.sig` of each updater file of the leg and records the file's SHA-256.
+  The MSI and the rpm get a throwaway `.sig` too, and `expectedAssets` never collects it, so a
+  release holds a `.sig` for the five updater files only. `verifyRelease` refuses any other `.sig`.
   `release-sign-updates.ts` checks each file against that list, then signs it with
   `lib/release/updaterSign.ts`. Node's scrypt decrypts the minisign key. The key pair checks the password,
   because Node has no BLAKE2b-256 for the key's own checksum.

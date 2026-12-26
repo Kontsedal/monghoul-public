@@ -37,7 +37,7 @@ one. A new call goes in the sidecar and gets a row here.
 
 | Server | When | Turn it off |
 |---|---|---|
-| `github.com`, for `latest.json` and then the installer | 5 seconds after the start, and when the user presses Check for Updates. The download starts when the user installs. | The switch "Automatic updates" stops the check at the start. The button always checks. A Flatpak, snap, Microsoft Store or Mac App Store install never checks. |
+| `github.com`, for `latest.json` and then the installer | 5 seconds after the start, and when the user presses Check for Updates. The download starts when the user installs. A Linux package other than the deb downloads nothing: the app opens the release page in the browser. | The switch "Automatic updates" stops the check at the start. The button always checks. A Flatpak, snap, Microsoft Store or Mac App Store install never checks. |
 | `api.github.com`, for the release notes | The first start after an update, and again at each start until it succeeds. | No switch. |
 | `api.mixpanel.com`, for telemetry | While the app is used. Only an official build has the token. It is off on a new install. | The switch "Anonymous usage analytics". One last event records the switch-off. |
 | `8.8.8.8`, `1.1.1.1` and `8.8.4.4`, for DNS | A `mongodb+srv` address, whose SRV and TXT names go to these servers, and a Kerberos host name lookup. | No switch. Use a plain `mongodb://` address. See [bun-dns-srv-lookups](../pitfalls/bun-dns-srv-lookups.md#what-the-fix-costs). |

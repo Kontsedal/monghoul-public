@@ -81,6 +81,15 @@ describe('the desktop entry and its Flathub copy', () => {
     expect(FLATHUB_DESKTOP.get('Icon')).toBe('com.monghoul.app');
   });
 
+  // GTK names a Wayland window after the program, and GNOME finds the panel icon by an exact match
+  // with this key. A capital letter here leaves the window with no icon.
+  it('name the window by the binary, in the same case', () => {
+    const binary = /^name = "([^"]+)"/m.exec(read('src-tauri/Cargo.toml'))?.[1];
+    expect(binary).toBeTruthy();
+    expect(TAURI_DESKTOP.get('StartupWMClass')).toBe(binary);
+    expect(FLATHUB_DESKTOP.get('StartupWMClass')).toBe(binary);
+  });
+
   it('carry the AppStream summary as the comment', () => {
     const summary = /<summary>([^<]*)<\/summary>/.exec(TAURI_XML)?.[1];
     expect(summary).toBeTruthy();

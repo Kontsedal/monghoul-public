@@ -33,7 +33,8 @@ describe('isStoreChannel (2.1.0)', () => {
     expect(isStoreChannel('snap')).toBe(true);
   });
 
-  it('is false for Flatpak and for a website install', () => {
+  it('is false for Flatpak, a system package and a website install', () => {
+    expect(isStoreChannel('system')).toBe(false);
     expect(isStoreChannel('flatpak')).toBe(false);
     expect(isStoreChannel(null)).toBe(false);
   });

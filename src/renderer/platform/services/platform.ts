@@ -135,12 +135,14 @@ export interface OpenerService {
 
 /** Plugins import inside the methods, so test roots run no plugin code. */
 export interface UpdaterService {
-  /** `null` when the app updates itself; Flatpak and the Store must not `check()`. */
+  /** `null` when the app updates itself; Flatpak and the stores must not `check()`. */
   managedBy(): Promise<InstallChannel | null>;
   /** `null` when the running version is the latest. */
   check(): Promise<Update | null>;
   /** Resolves when the installer has run. */
   downloadAndInstall(update: Update): Promise<void>;
+  /** Opens the release page of a version, for an install that the updater cannot replace. */
+  openDownloadPage(version: string): Promise<void>;
   /** Never resolves in practice. */
   relaunch(): Promise<void>;
 }
@@ -383,6 +385,8 @@ export const updaterService: UpdaterService = {
   downloadAndInstall: async (update) => {
     await update.downloadAndInstall();
   },
+  openDownloadPage: (version) =>
+    openerService.openUrl(`https://github.com/Kontsedal/monghoul-public/releases/tag/v${version}`),
   relaunch: async () => {
     const { relaunch } = await import('@tauri-apps/plugin-process');
     await relaunch();

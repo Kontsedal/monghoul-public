@@ -53,6 +53,7 @@ export const AppView = memo(function AppView({ controller }: { controller: AppCo
         {updateInfo && (
           <UpdateBanner
             version={updateInfo.version}
+            manual={updateInfo.manual}
             installing={updateInfo.installing}
             error={updateInfo.error}
             onInstall={onInstallUpdate}

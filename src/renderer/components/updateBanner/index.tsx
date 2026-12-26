@@ -4,6 +4,8 @@ import { MdClose, MdDownload, MdUpdate } from 'react-icons/md';
 
 interface UpdateBannerProps {
   version?: string;
+  /** The app cannot install the update, so the button opens the download page. */
+  manual?: boolean;
   installing?: boolean;
   error?: string | null;
   onInstall?: () => void;
@@ -14,7 +16,7 @@ interface UpdateBannerProps {
  * from the App Menu still shows its banner and its failure, and a newer version found by a later
  * check is still announced.
  */
-export function UpdateBanner({ version, installing, error, onInstall }: UpdateBannerProps) {
+export function UpdateBanner({ version, manual, installing, error, onInstall }: UpdateBannerProps) {
   const [dismissed, setDismissed] = useState<string | null>(null);
   const shown = `${version ?? ''}\n${error ?? ''}`;
 
@@ -53,7 +55,7 @@ export function UpdateBanner({ version, installing, error, onInstall }: UpdateBa
             error ? 'bg-error' : 'bg-info'
           )}
         >
-          {error ? 'Retry' : 'Update & Restart'}
+          {error ? 'Retry' : manual ? 'Open Download Page' : 'Update & Restart'}
         </button>
       )}
       {!installing && (

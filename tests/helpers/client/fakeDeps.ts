@@ -154,6 +154,8 @@ export interface FakeDeps {
     nextUpdate: Update | null;
     installed: number;
     relaunched: number;
+    /** The versions whose download page was opened. */
+    downloadPages: string[];
     /** Thrown by BOTH `check` and `downloadAndInstall` — the two 'Check failed' arms. */
     failWith: Error | null;
   };
@@ -266,6 +268,7 @@ export function createFakeDeps(): FakeDeps {
       nextUpdate: null,
       installed: 0,
       relaunched: 0,
+      downloadPages: [],
       failWith: null
     },
     platform: {
@@ -321,6 +324,7 @@ export function createFakeDeps(): FakeDeps {
       fake.updater.managedBy = null;
       fake.updater.installed = 0;
       fake.updater.relaunched = 0;
+      fake.updater.downloadPages = [];
       fake.updater.failWith = null;
       fake.platform.reloads = 0;
       fake.platform.relaunches = 0;
@@ -586,6 +590,9 @@ export function createFakeDeps(): FakeDeps {
       downloadAndInstall: async () => {
         fake.updater.installed += 1;
         if (fake.updater.failWith) throw fake.updater.failWith;
+      },
+      openDownloadPage: async (version) => {
+        fake.updater.downloadPages.push(version);
       },
       relaunch: async () => {
         fake.updater.relaunched += 1;

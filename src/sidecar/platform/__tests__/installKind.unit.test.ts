@@ -13,8 +13,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import {
   type DistributionProbe,
   distributionChannel,
-  installChannel,
-  isManagedInstall
+  installChannel
 } from '@sidecar/platform/installKind';
 
 const FLATPAK_ID = 'FLATPAK_ID';
@@ -27,30 +26,15 @@ afterEach(() => {
   delete process.env[CHANNEL];
 });
 
-describe('isManagedInstall', () => {
-  it('is false on an ordinary install', () => {
-    delete process.env[FLATPAK_ID];
-
-    expect(isManagedInstall()).toBe(false);
-  });
-
-  it('is true when the Flatpak sandbox names the app', () => {
-    // The value flatpak sets inside the sandbox, measured against the Flathub build.
-    process.env[FLATPAK_ID] = 'com.monghoul.app';
-
-    expect(isManagedInstall()).toBe(true);
-  });
-
-  it('treats an empty value as not set, because an empty sandbox id is not a sandbox', () => {
-    process.env[FLATPAK_ID] = '';
-
-    expect(isManagedInstall()).toBe(false);
-  });
-});
+/** An install that is a deb, so the test host's own packages do not decide the answer. */
+const DEB: Partial<DistributionProbe> = {
+  platform: 'linux',
+  exists: (path) => path === '/var/lib/dpkg/info/monghoul.list'
+};
 
 describe('installChannel', () => {
   it('is null on an ordinary install', () => {
-    expect(installChannel()).toBeNull();
+    expect(installChannel(DEB)).toBeNull();
   });
 
   it('names Flatpak when the sandbox names the app', () => {
@@ -64,7 +48,6 @@ describe('installChannel', () => {
     process.env[CHANNEL] = 'msstore';
 
     expect(installChannel()).toBe('msstore');
-    expect(isManagedInstall()).toBe(true);
   });
 
   // The host sets it when it was built with the `mas` cargo feature (src-tauri/src/mas.rs).
@@ -72,20 +55,44 @@ describe('installChannel', () => {
     process.env[CHANNEL] = 'macappstore';
 
     expect(installChannel()).toBe('macappstore');
-    expect(isManagedInstall()).toBe(true);
   });
 
   it('does not take Flatpak from the host variable', () => {
     process.env[CHANNEL] = 'flatpak';
 
-    expect(installChannel()).toBeNull();
+    expect(installChannel(DEB)).toBeNull();
+  });
+
+  it('treats an empty sandbox id as no sandbox', () => {
+    process.env[FLATPAK_ID] = '';
+
+    expect(installChannel(DEB)).toBeNull();
+  });
+
+  it('is null for an AppImage, which the updater replaces', () => {
+    const env = { APPIMAGE: '/home/u/Monghoul.AppImage', APPDIR: '/tmp/.mount_M1' };
+    const execPath = '/tmp/.mount_M1/usr/bin/server';
+
+    expect(installChannel({ platform: 'linux', env, execPath, exists: () => false })).toBeNull();
+  });
+
+  // The rpm, an AUR package, and a build a distribution made.
+  it('is system for any other Linux package', () => {
+    const install = {
+      platform: 'linux' as const,
+      execPath: '/usr/bin/server',
+      exists: () => false
+    };
+
+    expect(installChannel({ ...install, env: {} })).toBe('system');
+    expect(installChannel({ ...install, env: { NODE_ENV: 'development' } })).toBeNull();
+    expect(installChannel({ ...install, platform: 'darwin', env: {} })).toBeNull();
   });
 
   it('ignores a channel value it does not know', () => {
     process.env[CHANNEL] = 'winget';
 
-    expect(installChannel()).toBeNull();
-    expect(isManagedInstall()).toBe(false);
+    expect(installChannel(DEB)).toBeNull();
   });
 });
 
@@ -105,7 +112,6 @@ describe('installChannel in a snap', () => {
     runAt('/snap/monghoul/12/usr/bin/server');
 
     expect(installChannel()).toBe('snap');
-    expect(isManagedInstall()).toBe(true);
   });
 
   // A terminal that is itself a snap leaks SNAP* into a .deb install.
@@ -114,7 +120,7 @@ describe('installChannel in a snap', () => {
     process.env['SNAP'] = '/snap/monghoul/12';
     runAt('/usr/bin/server');
 
-    expect(installChannel()).toBeNull();
+    expect(installChannel(DEB)).toBeNull();
   });
 
   it('is null in another snap', () => {
@@ -122,7 +128,7 @@ describe('installChannel in a snap', () => {
     process.env['SNAP'] = '/snap/code/12';
     runAt('/snap/code/12/usr/bin/server');
 
-    expect(installChannel()).toBeNull();
+    expect(installChannel(DEB)).toBeNull();
   });
 });
 

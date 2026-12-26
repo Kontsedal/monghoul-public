@@ -77,7 +77,7 @@ docker run --rm \
 
     mkdir -p /out
     find src-tauri/target/release/bundle -maxdepth 2 -type f \
-      \( -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.AppImage.sig" \) \
+      \( -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.AppImage.sig" -o -name "*.deb.sig" \) \
       -exec cp {} /out/ \;
     echo "== artifacts =="
     ls -l /out

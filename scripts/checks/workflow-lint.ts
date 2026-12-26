@@ -53,7 +53,7 @@ export const SCRIPT_JOBS: readonly ScriptJob[] = [
     path: '.github/workflows/release.yml',
     job: 'sign-updates',
     files: ['scripts/release/release-sign-updates.ts'],
-    why: 'It holds the updater key, which installs trust for good, and only signs the four files.'
+    why: 'It holds the updater key, which installs trust for good, and only signs the five files.'
   }
 ];
 

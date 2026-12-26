@@ -167,7 +167,7 @@ export function planCollect(
   return { copies, problems };
 }
 
-/** The updater file this leg builds: the one the updater downloads for its platform. */
+/** The updater files this leg builds: the ones the updater downloads. Linux has two. */
 export function legUpdaterAssets(target: BuildTarget, version: string): string[] {
   return Object.entries(UPDATER_PLATFORMS)
     .filter(([, leg]) => leg === target)

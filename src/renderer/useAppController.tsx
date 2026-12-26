@@ -313,7 +313,12 @@ export function useAppController(): AppController {
     commandPaletteOpen,
     onCommandPaletteClose,
     updateInfo: updateInfo
-      ? { version: updateInfo.version, installing: updateInfo.installing, error: updateInfo.error }
+      ? {
+          version: updateInfo.version,
+          manual: updateInfo.manual,
+          installing: updateInfo.installing,
+          error: updateInfo.error
+        }
       : null,
     onInstallUpdate: installUpdate,
     needsTrafficLightInset

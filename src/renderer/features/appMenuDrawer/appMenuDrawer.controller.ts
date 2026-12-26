@@ -291,7 +291,9 @@ export const appMenuDrawerController = defineController((ctx) => {
       case 'checking':
         return 'Checking...';
       case 'available':
-        return `Install v${foundVersion.value}`;
+        return updaterState.availableUpdate.value?.manual
+          ? `Download v${foundVersion.value}`
+          : `Install v${foundVersion.value}`;
       case 'installing':
         return 'Installing...';
       case 'install-failed':

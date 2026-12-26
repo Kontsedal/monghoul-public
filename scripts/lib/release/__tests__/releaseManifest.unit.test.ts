@@ -10,10 +10,9 @@ import {
 
 const signaturesFor = (version: string) =>
   Object.fromEntries(
-    ['windows-x86_64', 'linux-x86_64', 'darwin-aarch64', 'darwin-x86_64'].map((platform) => [
-      `${updaterAsset(platform, version)}.sig`,
-      `sig-${platform}\n`
-    ])
+    ['windows-x86_64', 'linux-x86_64', 'linux-x86_64-deb', 'darwin-aarch64', 'darwin-x86_64'].map(
+      (platform) => [`${updaterAsset(platform, version)}.sig`, `sig-${platform}\n`]
+    )
   );
 
 describe('buildManifest', () => {
@@ -29,6 +28,7 @@ describe('buildManifest', () => {
     expect(Object.keys(manifest.platforms)).toEqual([
       'windows-x86_64',
       'linux-x86_64',
+      'linux-x86_64-deb',
       'darwin-aarch64',
       'darwin-x86_64'
     ]);

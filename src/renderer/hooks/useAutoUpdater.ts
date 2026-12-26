@@ -13,6 +13,7 @@ import { useEffect, useRef } from 'react';
 interface UpdateInfo {
   version: string;
   body: string | null;
+  manual: boolean;
   installing: boolean;
   error: string | null;
 }
@@ -51,7 +52,7 @@ export function useAutoUpdater() {
   }, [autoUpdateEnabled]);
 
   const updateInfo: UpdateInfo | null = available
-    ? { version: available.version, body: available.body, installing, error: installError }
+    ? { ...available, installing, error: installError }
     : null;
 
   return {

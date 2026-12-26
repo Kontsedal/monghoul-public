@@ -1087,10 +1087,11 @@ describe('App.controller', () => {
     });
 
     it('exposes update info when available', async () => {
-      mockUpdateInfo.value = { version: '2.0.0', installing: false, error: null };
+      mockUpdateInfo.value = { version: '2.0.0', manual: false, installing: false, error: null };
       const { result } = await renderController();
       expect(result.current.updateInfo).toEqual({
         version: '2.0.0',
+        manual: false,
         installing: false,
         error: null
       });
