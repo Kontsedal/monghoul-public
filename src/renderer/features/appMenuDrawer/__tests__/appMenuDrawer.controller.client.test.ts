@@ -115,6 +115,7 @@ function setup(opts: SetupOptions = {}) {
     managedBy: vi.fn(async (): Promise<InstallChannel | null> => opts.channel ?? null),
     check: vi.fn(async (): Promise<Update | null> => null),
     downloadAndInstall: vi.fn(async (_update: Update) => {}),
+    openDownloadPage: vi.fn(async (_version: string) => {}),
     relaunch: vi.fn(async () => {})
   };
 
@@ -636,6 +637,20 @@ describe('appMenuDrawerController — checking for updates', () => {
     expect(c.api.foundVersion.value).toBe('2.0.0');
     expect(c.api.updateButtonLabel.value).toBe('Install v2.0.0');
     expect(c.api.updateButtonColor.value).toBe('var(--color-info)');
+
+    c.dispose();
+  });
+
+  it('offers the download page to a package the updater cannot replace', async () => {
+    const { c, updater } = setup({ channel: 'system' });
+    updater.check.mockResolvedValueOnce(anUpdate('2.0.0'));
+
+    await c.api.onCheckForUpdates();
+    expect(c.api.updateButtonLabel.value).toBe('Download v2.0.0');
+
+    await c.api.onInstallUpdate();
+    expect(updater.openDownloadPage).toHaveBeenCalledWith('2.0.0');
+    expect(updater.downloadAndInstall).not.toHaveBeenCalled();
 
     c.dispose();
   });

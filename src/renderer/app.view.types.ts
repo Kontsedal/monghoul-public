@@ -35,6 +35,7 @@ export type AppController = {
 
 type UpdateInfo = {
   version: string;
+  manual: boolean;
   installing: boolean;
   error: string | null;
 };

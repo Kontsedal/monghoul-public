@@ -18,10 +18,18 @@ export const BUILD_TARGETS: readonly BuildTarget[] = [
   'linux-x64'
 ];
 
-/** The updater platforms, in the order `latest.json` lists them, and the leg that builds each. */
+/**
+ * The updater platforms, in the order `latest.json` lists them, and the leg that builds each.
+ *
+ * The updater asks for `linux-x86_64-deb` in an app from the deb and `linux-x86_64-rpm` in one from
+ * the rpm, and falls back to `linux-x86_64`, the AppImage, which neither can install. The rpm has no
+ * entry on purpose: the updater runs `rpm -U`, and rpm 6 on Fedora refuses our unsigned package. An
+ * rpm install reads the version from the fallback and opens the download page (`installKind.ts`).
+ */
 export const UPDATER_PLATFORMS: Readonly<Record<string, BuildTarget>> = {
   'windows-x86_64': 'win-x64',
   'linux-x86_64': 'linux-x64',
+  'linux-x86_64-deb': 'linux-x64',
   'darwin-aarch64': 'mac-arm64',
   'darwin-x86_64': 'mac-x64'
 };
@@ -80,9 +88,9 @@ function withSig(name: string): string[] {
 
 /**
  * The site and package managers read these names. A pre-release has no MSI (WiX needs a numeric
- * version). Only the four updater files carry a `.sig`, made by the updater key in `sign-updates`.
- * `tauri build` signs the other installers too, with the leg's throwaway key, and those
- * signatures stay out of the release: no published key verifies them.
+ * version). Only the five updater files carry a `.sig`, made by the updater key in `sign-updates`.
+ * `tauri build` signs the MSI and the rpm too, with the leg's throwaway key, and those signatures stay
+ * out of the release: no published key verifies them.
  */
 export function expectedAssets(version: string): Record<BuildTarget, string[]> {
   return {
@@ -93,7 +101,7 @@ export function expectedAssets(version: string): Record<BuildTarget, string[]> {
       ...(isPrerelease(version) ? [] : [`Monghoul_${version}_x64_en-US.msi`])
     ],
     'linux-x64': [
-      `Monghoul_${version}_amd64.deb`,
+      ...withSig(`Monghoul_${version}_amd64.deb`),
       `Monghoul-${version}-1.x86_64.rpm`,
       ...withSig(`Monghoul_${version}_amd64.AppImage`)
     ]
@@ -107,6 +115,8 @@ export function updaterAsset(platform: string, version: string): string {
       return `Monghoul_${version}_x64-setup.exe`;
     case 'linux-x86_64':
       return `Monghoul_${version}_amd64.AppImage`;
+    case 'linux-x86_64-deb':
+      return `Monghoul_${version}_amd64.deb`;
     case 'darwin-aarch64':
       return 'Monghoul_aarch64.app.tar.gz';
     case 'darwin-x86_64':

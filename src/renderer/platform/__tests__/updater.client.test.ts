@@ -28,6 +28,7 @@ function makeUpdater(
     managedBy: vi.fn(async (): Promise<InstallChannel | null> => over.managed ?? null),
     check: vi.fn(over.check ?? (async () => null)),
     downloadAndInstall: vi.fn(async (_u: Update) => {}),
+    openDownloadPage: vi.fn(async (_version: string) => {}),
     relaunch: vi.fn(async () => {})
   };
 }
@@ -88,6 +89,21 @@ describe('checkForUpdates', () => {
     expect(updater.relaunch).not.toHaveBeenCalled();
   });
 
+  // An rpm or an AUR package: the updater would ask for a password and then fail.
+  it('checks on a system package, and opens the download page instead of an install', async () => {
+    const updater = makeUpdater({ managed: 'system', check: async () => anUpdate('2.0.0') });
+
+    await check(updater);
+    expect(updaterState.availableUpdate.value).toMatchObject({ version: '2.0.0', manual: true });
+
+    await installPendingUpdate({ updater });
+
+    expect(updater.openDownloadPage).toHaveBeenCalledWith('2.0.0');
+    expect(updater.downloadAndInstall).not.toHaveBeenCalled();
+    expect(updater.relaunch).not.toHaveBeenCalled();
+    expect(updaterState.availableUpdate.value?.version).toBe('2.0.0');
+  });
+
   it('reports nothing to install when the running version is the latest', async () => {
     const updater = makeUpdater();
 
@@ -104,7 +120,8 @@ describe('checkForUpdates', () => {
 
     expect(updaterState.availableUpdate.value).toEqual({
       version: '2.0.0',
-      body: 'what changed'
+      body: 'what changed',
+      manual: false
     });
     // Not a transient verdict — the offer itself is what the surfaces read.
     expect(updaterState.lastCheck.value).toBe('idle');

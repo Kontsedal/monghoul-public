@@ -87,6 +87,7 @@ describe('collectRules and planCollect', () => {
     );
     expect(copied.filter((name) => name.endsWith('.sig'))).toEqual([
       'Monghoul_2.3.0_x64-setup.exe.sig',
+      'Monghoul_2.3.0_amd64.deb.sig',
       'Monghoul_2.3.0_amd64.AppImage.sig'
     ]);
   });
@@ -243,10 +244,10 @@ describe('signing the updater files later', () => {
     expect(missingSigningEnv('win-x64', 'developer-id', {})).toEqual(['TAURI_SIGNING_PRIVATE_KEY']);
   });
 
-  it('names the one updater file each leg builds, and the four make the full set', () => {
+  it('names the updater files each leg builds, and the five make the full set', () => {
     expect(legUpdaterAssets('win-x64', '3.0.0')).toEqual(['Monghoul_3.0.0_x64-setup.exe']);
     const all = BUILD_TARGETS.flatMap((target) => legUpdaterAssets(target, '3.0.0'));
-    expect(all).toHaveLength(4);
-    expect(new Set(all).size).toBe(4);
+    expect(all).toHaveLength(5);
+    expect(new Set(all).size).toBe(5);
   });
 });

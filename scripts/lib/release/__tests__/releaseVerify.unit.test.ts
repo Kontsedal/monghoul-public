@@ -33,8 +33,8 @@ function minisign(
 
 /** The updater assets of `version`. Each one's bytes in these tests are its name. */
 const updaterAssets = (version: string) =>
-  ['windows-x86_64', 'linux-x86_64', 'darwin-aarch64', 'darwin-x86_64'].map((platform) =>
-    updaterAsset(platform, version)
+  ['windows-x86_64', 'linux-x86_64', 'linux-x86_64-deb', 'darwin-aarch64', 'darwin-x86_64'].map(
+    (platform) => updaterAsset(platform, version)
   );
 
 /** A complete, correct release for `version`, the way `release-assemble.ts` leaves a folder. */
@@ -168,7 +168,7 @@ describe('verifyRelease', () => {
     expect(verifyRelease(short)).toContain('SHA256SUMS does not list Monghoul-3.0.0-1.x86_64.rpm.');
   });
 
-  it('holds a .sig for the four updater files and for nothing else', () => {
+  it('holds a .sig for the five updater files and for nothing else', () => {
     for (const version of ['3.0.0', '3.0.0-rc.1']) {
       const sigs = releaseAssets(version).filter((name) => name.endsWith('.sig'));
       expect(sigs).toEqual(
@@ -195,7 +195,7 @@ describe('verifyRelease', () => {
 
     it('refuses one that a throwaway key made, as a build leg leaves it', () => {
       const throwaway = generateKeyPairSync('ed25519').privateKey;
-      for (const deb of ['Monghoul_3.0.0_amd64.deb', 'Monghoul_3.0.0_x64_en-US.msi']) {
+      for (const deb of ['Monghoul-3.0.0-1.x86_64.rpm', 'Monghoul_3.0.0_x64_en-US.msi']) {
         const sig = minisign(deb, { key: throwaway });
         const problems = verifyRelease(withExtra(complete('3.0.0'), `${deb}.sig`, sig));
         expect(problems).toContain(`${deb}.sig is not the signature of an updater file.`);

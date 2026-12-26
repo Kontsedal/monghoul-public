@@ -48,6 +48,7 @@ function setup(status: Status, answer: boolean | 'keep them' = true) {
       managedBy: async () => null,
       check: async () => null,
       downloadAndInstall: async () => {},
+      openDownloadPage: async () => {},
       relaunch: async () => {}
     },
     confirm: {

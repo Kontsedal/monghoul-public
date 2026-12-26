@@ -25,6 +25,8 @@ export type LastCheckOutcome = 'idle' | 'checking' | 'up-to-date' | 'error' | 'm
 export interface AvailableUpdate {
   version: string;
   body: string | null;
+  /** The updater cannot replace this install, so the offer opens the download page. */
+  manual: boolean;
 }
 
 const availableUpdate = signal<AvailableUpdate | null>(null);
@@ -52,9 +54,10 @@ export const updaterState: {
 /**
  * Ask the updater whether there is a new version. Concurrent callers share one call.
  *
- * A managed install (Flatpak, the Microsoft Store) never checks, guarded here where both callers
- * meet: the background check skips when auto-update is off, but the button always checks, and
- * `latest.json` has a `linux-x86_64` AppImage entry, so a Linux check does find an update.
+ * A managed install (Flatpak, a store) never checks, guarded here where both callers meet: the
+ * background check skips when auto-update is off, but the button always checks, and `latest.json`
+ * has a `linux-x86_64` AppImage entry, so a Linux check does find an update. A `system` package
+ * uses that: it checks, and offers the download page instead of an install.
  */
 export function checkForUpdates(deps: { updater: UpdaterService }): Promise<void> {
   if (inFlight) return inFlight;
@@ -66,10 +69,10 @@ export function checkForUpdates(deps: { updater: UpdaterService }): Promise<void
     lastCheck.set('checking');
     try {
       const channel = await deps.updater.managedBy();
-      if (channel) {
+      managedBy.set(channel);
+      if (channel && channel !== 'system') {
         pending = null;
         availableUpdate.set(null);
-        managedBy.set(channel);
         lastCheck.set('managed');
         return;
       }
@@ -84,7 +87,11 @@ export function checkForUpdates(deps: { updater: UpdaterService }): Promise<void
       if (update?.version !== pending?.version) installError.set(null);
       if (update) {
         pending = update;
-        availableUpdate.set({ version: update.version, body: update.body ?? null });
+        availableUpdate.set({
+          version: update.version,
+          body: update.body ?? null,
+          manual: channel === 'system'
+        });
         lastCheck.set('idle');
       } else {
         pending = null;
@@ -113,10 +120,14 @@ export function checkForUpdates(deps: { updater: UpdaterService }): Promise<void
 
 /**
  * Download, install and relaunch. Resolves only if the relaunch does not happen, which in
- * practice means it failed.
+ * practice means it failed. A manual offer opens the download page and stays on screen.
  */
 export async function installPendingUpdate(deps: { updater: UpdaterService }): Promise<void> {
   if (!pending || installing.peek()) return;
+  if (availableUpdate.peek()?.manual) {
+    await deps.updater.openDownloadPage(pending.version);
+    return;
+  }
   installing.set(true);
   installError.set(null);
   try {

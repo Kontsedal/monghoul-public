@@ -4,27 +4,27 @@
 # suffix. Monghoul is Apache-2.0.
 #
 # `!strip` matters: the payload is a Tauri binary plus a Bun sidecar under
-# /usr/lib/monghoul/, and stripping the sidecar breaks it. This is the same reason CI sets
+# /usr/bin/, and stripping the sidecar breaks it. This is the same reason CI sets
 # NO_STRIP=true for the AppImage bundle.
 
 pkgname=monghoul-bin
 _appname=monghoul
-# The last version this file was checked against. Bring it and the checksum up to the release
-# before a push: packaging/README.md, "On every release".
-pkgver=1.12.1
+# The last version this file was checked against. `update.sh` writes the version, the checksum and
+# pkgrel of a release into the copy that goes to the AUR.
+pkgver=3.0.0
 pkgrel=1
 pkgdesc="Desktop client for MongoDB, PostgreSQL, ClickHouse, SQLite, and Redis or Valkey"
 arch=('x86_64')
 url="https://monghoul.com"
 license=('Apache-2.0')
-depends=('webkit2gtk-4.1' 'gtk3' 'libsecret')
-optdepends=('gnome-keyring: stores the key that encrypts saved connection passwords'
+depends=('webkit2gtk-4.1' 'gtk3' 'dbus')
+optdepends=('org.freedesktop.secrets: a keyring for the key that encrypts saved passwords'
             'openssh: SSH tunnelling to a database host')
 provides=("${_appname}=${pkgver}")
 conflicts=("${_appname}")
 options=('!strip' '!emptydirs')
 source=("${pkgname}-${pkgver}.deb::https://github.com/Kontsedal/monghoul-public/releases/download/v${pkgver}/Monghoul_${pkgver}_amd64.deb")
-sha256sums=('bca9798b202f03c511302e7c51a0d938c2aa4eae640cbb48a591889a51789c48')
+sha256sums=('a447831f1180534544755688de7c4199f4b180ce697bfaf6e274cb70a2c7201a')
 noextract=("${pkgname}-${pkgver}.deb")
 
 package() {

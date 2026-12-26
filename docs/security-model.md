@@ -313,6 +313,9 @@ flowchart LR
   manifest is not signed. It names each file and that file's minisign signature, and Tauri's
   updater plugin installs a file only when the signature verifies against
   `plugins.updater.pubkey`. No test in this repository checks the plugin's side.
+- On Linux the plugin replaces an AppImage, or installs a deb with `dpkg -i` after a password
+  prompt. Any other Linux package gets a link to the release page, and the app installs nothing
+  (`src/sidecar/platform/installKind.ts`).
 - The release workflow checks each updater file against the same key before it publishes
   (`verify-draft` in [`RELEASING.md`](../RELEASING.md), `scripts/lib/release/minisign.ts`). A release
   holds a `.sig` for the updater files only, and any other `.sig` stops it.

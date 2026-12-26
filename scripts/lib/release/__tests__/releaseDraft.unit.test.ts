@@ -47,11 +47,7 @@ const LIVE_2_3_0 = [
 ];
 
 /** v2.3.0 signed these with the updater key. From 3.0.0 a build leg's throwaway key signs them. */
-const NOT_UPDATER_SIGS = [
-  'Monghoul-2.3.0-1.x86_64.rpm.sig',
-  'Monghoul_2.3.0_amd64.deb.sig',
-  'Monghoul_2.3.0_x64_en-US.msi.sig'
-];
+const NOT_UPDATER_SIGS = ['Monghoul-2.3.0-1.x86_64.rpm.sig', 'Monghoul_2.3.0_x64_en-US.msi.sig'];
 
 describe('expectedAssets', () => {
   it('names every installer and updater file exactly as the live v2.3.0 release does', () => {
@@ -86,11 +82,11 @@ describe('expectedAssets', () => {
 
   it('adds the manifest, the checksums and the two SBOMs to a complete release', () => {
     const all = releaseAssets('3.0.0');
-    expect(all).toHaveLength(13 + 4);
+    expect(all).toHaveLength(14 + 4);
     expect(all).toContain('SHA256SUMS');
     expect(all).toContain('Monghoul_3.0.0_sbom-npm.cdx.json');
     expect(all).toContain('Monghoul_3.0.0_sbom-cargo.cdx.json');
-    expect(releaseAssets('3.0.0-rc.1')).toHaveLength(12 + 4);
+    expect(releaseAssets('3.0.0-rc.1')).toHaveLength(13 + 4);
   });
 });
 
@@ -98,6 +94,7 @@ describe('updaterAsset', () => {
   it('points Windows at the NSIS setup exe, never the MSI', () => {
     expect(updaterAsset('windows-x86_64', '3.0.0')).toBe('Monghoul_3.0.0_x64-setup.exe');
     expect(updaterAsset('linux-x86_64', '3.0.0')).toBe('Monghoul_3.0.0_amd64.AppImage');
+    expect(updaterAsset('linux-x86_64-deb', '3.0.0')).toBe('Monghoul_3.0.0_amd64.deb');
     expect(updaterAsset('darwin-aarch64', '3.0.0')).toBe('Monghoul_aarch64.app.tar.gz');
     expect(updaterAsset('darwin-x86_64', '3.0.0')).toBe('Monghoul_x64.app.tar.gz');
   });
