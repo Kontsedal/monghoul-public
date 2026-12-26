@@ -11,12 +11,11 @@ name: Release
 #                 and it is not published yet
 #   build         four legs, one per installer platform, signed; files go to workflow artifacts
 #   sign-updates  signs the five updater files with the updater key, with no dependency code
-#   assemble      latest.json, SHA256SUMS and two SBOMs; the folder goes to one artifact
+#   assemble      latest.json, SHA256SUMS, PKGBUILD and two SBOMs; the folder goes to one artifact
 #   draft         attestations, then ONE draft release
 #   verify-draft  the draft holds exactly the release files, and they check out
 #   publish       waits for a maintainer's approval (the `publish` environment), then publishes
 #   distribute    winget, for a final release; a failure here does not fail the release
-#   aur           the Arch User Repository, in the same way
 #
 # Only `draft`, `verify-draft` and `publish` hold a write token, and only `draft` an OIDC token.
 # None of them installs dependencies: they run pinned actions and repository scripts that import
@@ -457,58 +456,3 @@ jobs:
           $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/Monghoul_$($env:VERSION)_x64-setup.exe"
           Write-Host "Submitting Monghoul.Monghoul $env:VERSION with $url"
           .\wingetcreate.exe update Monghoul.Monghoul --version $env:VERSION --urls $url --submit --token $env:WINGET_TOKEN
-
-  aur:
-    name: Update the AUR package
-    needs: [verify-tag, publish]
-    if: needs.verify-tag.outputs.prerelease == 'false'
-    runs-on: *image-tools
-    timeout-minutes: 15
-    environment: distribution
-    # As for winget: the release is out, so a failure here does not fail it.
-    continue-on-error: true
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # It builds the package from the published deb. The key is not in this step.
-      - name: Write and build the package
-        env:
-          VERSION: ${{ needs.verify-tag.outputs.version }}
-        run: packaging/aur/update.sh "$VERSION" "$RUNNER_TEMP/aur"
-
-      # The first push creates the package, so there is no first submission by hand.
-      - name: Push it to the AUR
-        env:
-          VERSION: ${{ needs.verify-tag.outputs.version }}
-          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
-          # The AUR's host key. Its fingerprint is on https://aur.archlinux.org.
-          AUR_HOST_KEY: aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN
-        run: |
-          if [ -z "$AUR_SSH_KEY" ]; then
-            echo "::notice::AUR_SSH_KEY is not set in the distribution environment, so the AUR is skipped."
-            exit 0
-          fi
-          umask 077
-          trap 'rm -f "$RUNNER_TEMP/aur-key"' EXIT
-          printf '%s\n' "$AUR_SSH_KEY" > "$RUNNER_TEMP/aur-key"
-          printf '%s\n' "$AUR_HOST_KEY" > "$RUNNER_TEMP/aur-hosts"
-          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/aur-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/aur-hosts"
-          git clone ssh://aur@aur.archlinux.org/monghoul-bin.git "$RUNNER_TEMP/monghoul-bin"
-          install -m 644 "$RUNNER_TEMP/aur/PKGBUILD" "$RUNNER_TEMP/aur/.SRCINFO" "$RUNNER_TEMP/monghoul-bin/"
-          cd "$RUNNER_TEMP/monghoul-bin"
-          git add PKGBUILD .SRCINFO
-          if git diff --cached --quiet; then
-            echo "The AUR already has $VERSION."
-            exit 0
-          fi
-          # The author is the maintainer the PKGBUILD names.
-          maintainer="$(sed -n 's/^# Maintainer: //p' PKGBUILD)"
-          git config user.name "${maintainer% <*}"
-          email="${maintainer##*<}"
-          git config user.email "${email%>}"
-          git commit -m "monghoul-bin $VERSION"
-          git push origin HEAD:master

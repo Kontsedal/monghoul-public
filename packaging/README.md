@@ -11,8 +11,7 @@ which command uses it, and when.
 | `linux-build/build.sh` | Builds the deb, rpm and AppImage in that machine | `bun run release:linux:docker` | a release by hand |
 | `winget/winget-locale.en-US.yaml` | The winget description of the package | a person, by hand | a first submission, or a change of the description |
 | `homebrew/monghoul.rb` | A Homebrew cask | a person, by hand | not submitted |
-| `aur/PKGBUILD` | The `monghoul-bin` package for the Arch User Repository | `aur/update.sh` | each final release |
-| `aur/update.sh` | Writes and builds the package of a published release | the `aur` job of `release.yml` | each final release |
+| `arch/PKGBUILD` | The `monghoul-bin` package for Arch Linux | `release-assemble.ts`, which adds it to the release | each final release |
 | `flathub/` | The Flathub manifest and the three files it installs | a person, by hand | not submitted |
 | `appimagehub/Monghoul` | The AppImageHub entry: the repository's address | a person, by hand | not submitted |
 
@@ -79,7 +78,7 @@ it to the channel's own repository.
 |---|---|---|
 | winget | `microsoft/winget-pkgs`, `manifests/m/Monghoul` | Published. The `distribute` job submits each final release. |
 | Homebrew | `Homebrew/homebrew-cask`, `Casks/m/monghoul.rb` | Not submitted. |
-| AUR | `aur.archlinux.org/monghoul-bin.git` | Not submitted. The `aur` job pushes each final release once `AUR_SSH_KEY` is set. |
+| Arch Linux | none: a `PKGBUILD` in each final release | Published with the release. |
 | Flathub | `flathub/com.monghoul.app` | Not submitted. |
 | AppImageHub | `AppImage/appimage.github.io`, `data/Monghoul` | Not submitted. |
 
@@ -114,30 +113,23 @@ brew uninstall --cask monghoul
 
 Then open a pull request against `Homebrew/homebrew-cask`.
 
-### AUR
+### Arch Linux
 
-`aur/PKGBUILD` repackages the official `.deb`, so the package is `monghoul-bin`. It keeps
-`!strip`, because stripping breaks the Bun sidecar.
-
-The `aur` job of `release.yml` runs `aur/update.sh` for each final release, then pushes the
-result. The script writes the version and the checksum, and builds the package in an Arch container.
-The first push creates the package, so nothing is submitted by hand. To turn the job on:
-
-1. Make an account on `aur.archlinux.org`.
-2. Make a key for this job only: `ssh-keygen -t ed25519 -N '' -f aur-key`.
-3. Add `aur-key.pub` to the account, under "My Account", "SSH Public Key".
-4. Put the text of `aur-key` in the `distribution` environment as `AUR_SSH_KEY`, then delete both files.
-
-Without the secret, the job builds the package and skips the push. By hand:
+`arch/PKGBUILD` repackages the official `.deb`, so the package is `monghoul-bin`. It keeps
+`!strip`, because stripping breaks the Bun sidecar. `release-assemble.ts` writes the version and
+the checksum of the deb into a copy, and that copy is a file of each final release. To install:
 
 ```bash
-git clone ssh://aur@aur.archlinux.org/monghoul-bin.git
-packaging/aur/update.sh <version> monghoul-bin
-cd monghoul-bin
-git add PKGBUILD .SRCINFO && git commit -m "monghoul-bin <version>" && git push origin HEAD:master
+curl -fLO https://github.com/Kontsedal/monghoul-public/releases/latest/download/PKGBUILD
+makepkg -si
 ```
 
-`.SRCINFO` is generated from `PKGBUILD`, so it is not kept here.
+The same two commands update it. The app names a new version and opens its release page.
+
+The package is not in the AUR, which takes no new accounts (December 2026). A person with an
+account can push the `PKGBUILD` of a release, with the `.SRCINFO` that `makepkg --printsrcinfo`
+writes. To check a change of the file elsewhere than on Arch, run `makepkg -d` as a normal user in
+the image `archlinux:base-devel`.
 
 ### Flathub
 
@@ -191,7 +183,7 @@ Three files name a version and a checksum: the cask names 1.12.2, the `PKGBUILD`
 Flathub manifest 1.12.1. That is the last version that someone checked each one against. No
 script changes them, because the checksums exist only after `publish` has released the files.
 Step 5 of `RELEASING.md` brings the one you submit up to the release. The `PKGBUILD` needs no step,
-because `aur/update.sh` writes both into the copy it makes.
+because `release-assemble.ts` writes both into the copy it makes.
 
 | File | Needs |
 |---|---|
@@ -206,5 +198,4 @@ stat -c '%s %n' /tmp/rel/*_amd64.deb   # Flathub also needs the exact size
 ```
 
 Once a cask or the Flathub app is published, each channel watches the GitHub releases API
-(`livecheck` and `x-checker-data`) and opens its own update pull request. The AUR does not, so
-the `aur` job pushes each version.
+(`livecheck` and `x-checker-data`) and opens its own update pull request.

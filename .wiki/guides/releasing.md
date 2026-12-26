@@ -45,7 +45,7 @@ app.
 | `scripts/release/release-next.ts` | `bun run release:next`: opens the next version after a final release. |
 | `scripts/release/release-build.ts` | Builds one leg, signs it, smoke-tests the packed sidecar, and collects the files. `scripts/lib/release/releaseBuild.ts` holds its rules. |
 | `scripts/release/release-sign-updates.ts` | Signs the updater file of each leg with the real key, after it checked the file's SHA-256. |
-| `scripts/release/release-assemble.ts` | Writes `latest.json`, `SHA256SUMS` and the two SBOMs into a release folder. |
+| `scripts/release/release-assemble.ts` | Writes `latest.json`, `SHA256SUMS`, the two SBOMs and the Arch `PKGBUILD` (a final release only) into a release folder. `lib/release/archPackage.ts` fills in the `PKGBUILD`, and `verifyRelease` checks it against the deb. |
 | `scripts/release/release-draft.ts` | Creates the draft release, and publishes it. |
 | `scripts/release/release-verify.ts` | Checks a tag, a folder, a draft and the updater URL. Each updater signature must verify against the key in `tauri.conf.json` (`scripts/lib/release/minisign.ts`). |
 | `scripts/lib/release/releaseDraft.ts` | The release repository, the updater URL, the asset names and the five updater platforms. |
@@ -64,7 +64,7 @@ app.
    makes a draft.
 4. Check the draft and approve its publication.
 5. `bun run release:next`, after a final release. The release submits
-   the winget update and pushes the AUR package; `release:winget` and `packaging/README.md` do them by hand.
+   the winget update; `release:winget` does it by hand.
 
 With no GitHub Actions, the same scripts run by hand, from step 3 on:
 

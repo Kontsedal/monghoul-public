@@ -102,7 +102,8 @@ export in JSON, CSV and Excel, a cluster monitor, and user and role management.
 
 On Linux, install a package with `sudo apt install ./Monghoul_<version>_amd64.deb` or
 `sudo dnf install ./Monghoul-<version>-1.x86_64.rpm`. To run the AppImage, make it executable with
-`chmod +x` first.
+`chmod +x` first. On Arch Linux, download the `PKGBUILD` of the release and run `makepkg -si` beside
+it.
 
 - **Updates.** The app checks Releases for a new version and offers to install it.
 - **Windows warning.** The Windows installers are not code-signed yet, so SmartScreen asks you to

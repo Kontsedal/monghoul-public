@@ -9,8 +9,8 @@
 
 pkgname=monghoul-bin
 _appname=monghoul
-# The last version this file was checked against. `update.sh` writes the version, the checksum and
-# pkgrel of a release into the copy that goes to the AUR.
+# The last version this file was checked against. `release-assemble.ts` writes the version and the
+# checksum of a release into the copy that the release holds.
 pkgver=3.0.0
 pkgrel=1
 pkgdesc="Desktop client for MongoDB, PostgreSQL, ClickHouse, SQLite, and Redis or Valkey"

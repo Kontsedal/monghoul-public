@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { createReadStream, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { blake2bFile } from './minisign';
-import { CHECKSUMS, MANIFEST, UPDATER_PLATFORMS, updaterAsset } from './releaseDraft';
+import { CHECKSUMS, MANIFEST, PKGBUILD, UPDATER_PLATFORMS, updaterAsset } from './releaseDraft';
 import type { ReleaseContents } from './releaseVerify';
 
 /** `plugins.updater.pubkey` of `src-tauri/tauri.conf.json`: the key the app checks updates with. */
@@ -27,9 +27,9 @@ export async function hashFile(path: string): Promise<string> {
   return hash.digest('hex');
 }
 
-/** The small text files the checks read: the manifest, the checksums and every signature. */
+/** The small text files the checks read: these three, and every signature. */
 export function isTextAsset(name: string): boolean {
-  return name === MANIFEST || name === CHECKSUMS || name.endsWith('.sig');
+  return [MANIFEST, CHECKSUMS, PKGBUILD].includes(name) || name.endsWith('.sig');
 }
 
 export async function readReleaseFolder(

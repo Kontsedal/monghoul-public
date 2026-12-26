@@ -136,6 +136,8 @@ export function sbomAssets(version: string): { npm: string; cargo: string } {
 
 export const MANIFEST = 'latest.json';
 export const CHECKSUMS = 'SHA256SUMS';
+/** The Arch package. A final release only, because a pacman version has no hyphen. */
+export const PKGBUILD = 'PKGBUILD';
 
 /** Every asset of a complete release, sorted by name. */
 export function releaseAssets(version: string): string[] {
@@ -145,7 +147,8 @@ export function releaseAssets(version: string): string[] {
     MANIFEST,
     CHECKSUMS,
     sboms.npm,
-    sboms.cargo
+    sboms.cargo,
+    ...(isPrerelease(version) ? [] : [PKGBUILD])
   ].sort();
 }
 

@@ -3,12 +3,14 @@
  * folder of release files and on the draft in GitHub, so the two cannot disagree.
  */
 
+import { archPkgbuildProblems } from './archPackage';
 import { type MinisignPublicKey, parsePublicKey, signatureProblem } from './minisign';
 import {
   CHECKSUMS,
   isPrerelease,
   isVersion,
   MANIFEST,
+  PKGBUILD,
   RELEASE_REPO,
   releaseAssets,
   UPDATER_PLATFORMS,
@@ -23,7 +25,7 @@ export interface ReleaseContents {
   markedPrerelease: boolean;
   /** Every asset name. */
   names: string[];
-  /** The text of `latest.json`, `SHA256SUMS` and every `.sig` file that exists. */
+  /** The text of `latest.json`, `SHA256SUMS`, `PKGBUILD` and every `.sig` file that exists. */
   texts: Record<string, string>;
   /** The SHA-256 of each asset, in lower-case hex. */
   hashes: Record<string, string>;
@@ -47,7 +49,8 @@ export function verifyRelease(release: ReleaseContents): string[] {
     ...signatureProblems(release),
     ...updaterSignatureProblems(release),
     ...manifestProblems(release),
-    ...checksumProblems(release)
+    ...checksumProblems(release),
+    ...pkgbuildProblems(release)
   ];
 }
 
@@ -167,6 +170,15 @@ function manifestProblems(release: ReleaseContents): string[] {
     }
   }
   return problems;
+}
+
+/** A missing `PKGBUILD` is reported by `assetSetProblems`. */
+function pkgbuildProblems({ version, names, texts, hashes }: ReleaseContents): string[] {
+  if (!names.includes(PKGBUILD)) return [];
+  const sha256 = hashes[updaterAsset('linux-x86_64-deb', version)];
+  const text = texts[PKGBUILD];
+  if (text === undefined || sha256 === undefined) return [`${PKGBUILD} was not checked.`];
+  return archPkgbuildProblems(text, { version, sha256 });
 }
 
 function checksumProblems({ names, texts, hashes }: ReleaseContents): string[] {

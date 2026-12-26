@@ -80,12 +80,13 @@ describe('expectedAssets', () => {
     ]);
   });
 
-  it('adds the manifest, the checksums and the two SBOMs to a complete release', () => {
+  it('adds the manifest, the checksums, the two SBOMs and the PKGBUILD to a complete release', () => {
     const all = releaseAssets('3.0.0');
-    expect(all).toHaveLength(14 + 4);
+    expect(all).toHaveLength(14 + 5);
     expect(all).toContain('SHA256SUMS');
     expect(all).toContain('Monghoul_3.0.0_sbom-npm.cdx.json');
     expect(all).toContain('Monghoul_3.0.0_sbom-cargo.cdx.json');
+    expect(all).toContain('PKGBUILD');
     expect(releaseAssets('3.0.0-rc.1')).toHaveLength(13 + 4);
   });
 });

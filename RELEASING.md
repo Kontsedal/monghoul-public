@@ -8,7 +8,7 @@ read that release.
 ```
 release:prepare ─▶ pull request ─▶ merge ─▶ git tag vX.Y.Z ─▶ git push origin vX.Y.Z
                                                                      │
-  verify-tag ─▶ build (4 legs) ─▶ sign-updates ─▶ assemble ─▶ draft ─▶ verify-draft ─▶ publish (you approve) ─▶ distribute, aur
+  verify-tag ─▶ build (4 legs) ─▶ sign-updates ─▶ assemble ─▶ draft ─▶ verify-draft ─▶ publish (you approve) ─▶ distribute
 ```
 
 | Job | What it does |
@@ -16,12 +16,11 @@ release:prepare ─▶ pull request ─▶ merge ─▶ git tag vX.Y.Z ─▶ gi
 | `verify-tag` | Checks that the tag is on `main`, that `package.json`, `tauri.conf.json` and `Cargo.toml` name its version, that the release log reads as a finished note, and that the version is new. |
 | `build` | Builds, signs and smoke-tests macOS arm64, macOS x64, Linux and Windows, each on a pinned runner image. The files go to workflow artifacts. No leg can write to the repository. A throwaway key signs the build: no leg sees the updater key. Each macOS leg runs the build code of every dependency with the Apple certificate and notary key in its environment. |
 | `sign-updates` | Checks each of the five updater files against the SHA-256 its leg recorded, then signs them with the updater key. It installs nothing: it runs pinned actions and `scripts/release/release-sign-updates.ts`, under `bun --no-install`. |
-| `assemble` | Writes `latest.json`, `SHA256SUMS` and two SBOMs, checks the folder, and uploads it as the artifact `assembled-release`. It installs the dependencies, so its token is read-only. |
+| `assemble` | Writes `latest.json`, `SHA256SUMS`, two SBOMs and, for a final release, the Arch `PKGBUILD`, checks the folder, and uploads it as the artifact `assembled-release`. It installs the dependencies, so its token is read-only. |
 | `draft` | Attests every file and creates one complete draft. It holds the OIDC and write tokens, so it installs nothing: it runs the pinned actions and `scripts/release/release-draft.ts` only. |
 | `verify-draft` | Checks the draft: the exact file set, the manifest, every signature, every checksum and the notes. A release holds a `.sig` for the five updater files only, and each must verify against the public key in `tauri.conf.json`, as the app checks it. Any other `.sig` stops the release. |
 | `publish` | Waits for your approval, checks the draft again, and checks again that its version is newer than every published final release. Then it publishes, checks the latest mark and checks the updater URL. The publish jobs of all tags run one at a time. |
 | `distribute` | Submits a final release to winget. A failure here does not fail the release. |
-| `aur` | Builds the Arch package of a final release from the published deb, and pushes it to the AUR when `AUR_SSH_KEY` is set. A failure here does not fail the release. |
 
 The scripts behind the jobs are `scripts/release/release-*.ts`. They run the same way on your machine, so
 the by-hand path at the end of this page uses the same checks as CI.
@@ -142,12 +141,11 @@ bun run release:next                    # 3.1.1; or: bun run release:next -- --n
 It sets line 1 of `WORKING_VERSION.txt`, starts the next release log and commits both. Push them
 in a pull request.
 
-The package managers need the published release, and only winget and the AUR are automatic:
+The package managers need the published release, and only winget is automatic:
 
 | Where | How |
 |---|---|
 | winget | The `distribute` job. By hand: `bun run release:winget`. |
-| AUR | The `aur` job. By hand: `packaging/README.md`. |
 | Flathub, Homebrew | `packaging/README.md`. The cask and the Flathub manifest name a version and its checksums, which exist only once the release is published. Bring the one you submit up to it, as "On every release" there says. |
 
 #### Texts outside this repository
@@ -158,7 +156,7 @@ in `packaging/` to it, so when a description changes, update each published copy
 | Where | What to update |
 |---|---|
 | winget, `microsoft/winget-pkgs` | The locale manifest, from `winget/winget-locale.en-US.yaml`: `License`, `LicenseUrl`, `ShortDescription`, `Description` and `Tags`, and no `PurchaseUrl`. The `distribute` job keeps what winget already has. The published 2.3.0 manifest still has the paid version's `License` value and a `PurchaseUrl`. |
-| Homebrew, AUR, Flathub | Each one once it is submitted: the cask's `desc`, the `pkgdesc` of the `PKGBUILD` and its `.SRCINFO`, and the AppStream file in `flathub/com.monghoul.app`. |
+| Homebrew, Flathub | Each one once it is submitted: the cask's `desc`, and the AppStream file in `flathub/com.monghoul.app`. |
 
 The deb, the rpm and the AppImage ship the AppStream file and the desktop entry of `src-tauri/`, so
 a release carries those changes by itself.
@@ -186,12 +184,11 @@ The run:
 - [ ] One installer from the draft installs and starts.
 - [ ] `publish` is approved and passed, and its updater check passed.
 - [ ] A final release: `distribute` submitted the winget update, or `bun run release:winget` did.
-- [ ] A final release: `aur` pushed the package, or said that `AUR_SSH_KEY` is not set.
 
 After the release:
 
 - [ ] A final release: `bun run release:next`, pushed in a pull request.
-- [ ] Flathub, Homebrew and AUR: the version and checksums of each one you submit, as
+- [ ] Flathub and Homebrew: the version and checksums of each one you submit, as
       `packaging/README.md` says.
 - [ ] The site shows the new version and its download sizes.
 
@@ -320,8 +317,6 @@ few minutes, so open the URL again before you change anything.
 
 **`distribute` failed.** The release is fine. Re-run the job, or run `bun run release:winget`.
 
-**`aur` failed.** The release is fine. Re-run the job, or push by hand as `packaging/README.md` says.
-
 ### Hotfix
 
 A hotfix is a patch release. Branch from `main`, fix, open a pull request, add the line to the
@@ -428,7 +423,7 @@ its secrets only on a release tag.
 | `updater-signing` | Deployment tags `v*` only. No required reviewer. | `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Only `sign-updates` uses it, and that job installs nothing |
 | `release-signing` | Deployment tags `v*` only. No required reviewer. | `APPLE_CERTIFICATE` (the `.p12`, base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` (the key ID), `APPLE_API_KEY_CONTENT` (the `.p8` text), and the optional `MIXPANEL_TOKEN` for official builds |
 | `publish` | Required reviewer: the repository owner. Leave "Prevent self-review" off, or the owner cannot approve. Deployment tags `v*` only. | none |
-| `distribution` | Deployment tags `v*` only. | `WINGET_TOKEN`, a classic token with `public_repo`, and `AUR_SSH_KEY`, the private SSH key of the AUR account |
+| `distribution` | Deployment tags `v*` only. | `WINGET_TOKEN`, a classic token with `public_repo` |
 
 A required reviewer on `release-signing` would stop a tag that the owner did not push before the
 signing keys are used. The tag rulesets already let only the owner push a `v*` tag, so the
@@ -501,7 +496,8 @@ setup `.exe` and the AppImage. `tauri build` signs the `.deb`, `.rpm` and `.msi`
 leg's throwaway key, so `release-build.ts` leaves those `.sig` files out: no published key could
 verify them. 2.3.0 and older releases carry them, signed by the updater key. Each release also has
 `Monghoul_<version>_sbom-npm.cdx.json` and `Monghoul_<version>_sbom-cargo.cdx.json`, CycloneDX
-lists of the npm packages and the Rust crates that ship.
+lists of the npm packages and the Rust crates that ship. A final release also has the `PKGBUILD` for
+Arch Linux, which names the version and the checksum of its `.deb`.
 
 ---
 
