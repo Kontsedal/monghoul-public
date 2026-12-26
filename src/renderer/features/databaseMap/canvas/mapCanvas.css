@@ -6,8 +6,11 @@
  * `!important`, and nothing here reaches another React Flow if one is ever added.
  */
 
+/* React Flow sets `color-scheme: light dark`, which follows the system and not the theme. Its dot
+   layer paints its own background over the canvas, so the colour goes in the variable both read. */
 .map-canvas .react-flow {
-  background: var(--color-background);
+  color-scheme: inherit;
+  --xy-background-color: var(--color-background);
 }
 
 /* The one handle each side exists only because an edge needs one. It is never drawn. */
