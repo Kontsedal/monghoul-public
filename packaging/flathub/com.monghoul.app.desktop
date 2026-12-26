@@ -8,6 +8,6 @@ Terminal=false
 Type=Application
 Categories=Development;Database;
 Keywords=database;mongodb;postgresql;clickhouse;sqlite;redis;valkey;sql;nosql;query;
-StartupWMClass=Monghoul
+StartupWMClass=monghoul
 MimeType=x-scheme-handler/monghoul;
 StartupNotify=true

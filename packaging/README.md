@@ -63,6 +63,9 @@ its own runner.
 - **`AppRun` must be 0755.** Tauri caches `AppRun-x86_64` in `~/.cache/tauri` as 0770, and a
   sandbox such as firejail then refuses to start the AppImage. `scripts/release/release-build.ts` and
   `build.sh` set it to 0755 and build again.
+- **`StartupWMClass` is `monghoul`, in lower case.** GTK names a Wayland window after the binary,
+  and GNOME compares that name with this key by exact case. With `Monghoul`, the app grid shows the
+  icon and the panel does not.
 - **The icon is named `monghoul`.** The bundlers install the icon as `monghoul.png`, so
   `src-tauri/com.monghoul.app.desktop` says `Icon=monghoul`. `linuxdeploy` fails on an icon name
   that is not in the bundle.
