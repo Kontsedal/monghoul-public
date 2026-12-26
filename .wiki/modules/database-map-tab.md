@@ -115,6 +115,9 @@ The renderer paths in the table are under `src/renderer/`.
 
 - Lines are grey. A solid line is Verified or Confirmed, and a dashed one is Likely or Possible.
   The primary colour marks only the selection.
+- React Flow sets `color-scheme: light dark`, which follows the system. `mapCanvas.css` puts the
+  theme's scheme and background back, through `--xy-background-color`: the dot layer paints an
+  opaque background over the canvas, so a `background` on `.react-flow` alone is hidden.
 - Type names use the schema view's type colours. A field with a finding carries a triangle, a
   shape as well as a colour.
 
