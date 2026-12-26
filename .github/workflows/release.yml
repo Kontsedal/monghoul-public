@@ -435,8 +435,18 @@ jobs:
     environment: distribution
     # The release is out by now. A winget failure is worth a look, not a red release.
     continue-on-error: true
-    permissions: {}
+    permissions:
+      contents: read
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+
       - name: Submit the version update to winget-pkgs
         shell: pwsh
         env:
@@ -450,9 +460,19 @@ jobs:
             Write-Host "::notice::WINGET_TOKEN is not set in the distribution environment, so winget is skipped."
             exit 0
           }
-          Invoke-WebRequest -Uri $env:WINGETCREATE_URL -OutFile wingetcreate.exe
-          $hash = (Get-FileHash wingetcreate.exe -Algorithm SHA256).Hash.ToLower()
+          $tool = Join-Path $env:RUNNER_TEMP "wingetcreate.exe"
+          $out = Join-Path $env:RUNNER_TEMP "winget"
+          Invoke-WebRequest -Uri $env:WINGETCREATE_URL -OutFile $tool
+          $hash = (Get-FileHash $tool -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:WINGETCREATE_SHA256) { throw "wingetcreate.exe has SHA-256 $hash" }
           $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/Monghoul_$($env:VERSION)_x64-setup.exe"
           Write-Host "Submitting Monghoul.Monghoul $env:VERSION with $url"
-          .\wingetcreate.exe update Monghoul.Monghoul --version $env:VERSION --urls $url --submit --token $env:WINGET_TOKEN
+          & $tool update Monghoul.Monghoul --version $env:VERSION --urls $url --out $out --token $env:WINGET_TOKEN
+          if ($LASTEXITCODE -ne 0) { throw "wingetcreate update exited with $LASTEXITCODE" }
+          # `update` clears the release notes and has no option that sets them.
+          $manifest = (Get-ChildItem $out -Recurse -Filter "Monghoul.Monghoul.locale.en-US.yaml" | Select-Object -First 1).DirectoryName
+          if (-not $manifest) { throw "wingetcreate update wrote no locale manifest" }
+          bun --no-install scripts/release/winget-notes.ts $env:VERSION $manifest
+          if ($LASTEXITCODE -ne 0) { throw "winget-notes.ts exited with $LASTEXITCODE" }
+          & $tool submit --no-open --prtitle "New version: Monghoul.Monghoul version $env:VERSION" --token $env:WINGET_TOKEN $manifest
+          if ($LASTEXITCODE -ne 0) { throw "wingetcreate submit exited with $LASTEXITCODE" }
