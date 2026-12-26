@@ -1,4 +1,4 @@
-3.0.0
+3.0.1
 
 The version in development. Line 1 is the version and nothing else, and the release
 scripts read it. Its notes are release-logs/<version>.md, written as the work lands.
