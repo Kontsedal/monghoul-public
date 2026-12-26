@@ -145,7 +145,7 @@ The package managers need the published release, and only winget is automatic:
 
 | Where | How |
 |---|---|
-| winget | The `distribute` job. By hand: `bun run release:winget`. |
+| winget | The `distribute` job, with the title, summary and highlights of the release log as its notes. By hand: `bun run release:winget`. |
 | Flathub, Homebrew | `packaging/README.md`. The cask and the Flathub manifest name a version and its checksums, which exist only once the release is published. Bring the one you submit up to it, as "On every release" there says. |
 
 #### Texts outside this repository
