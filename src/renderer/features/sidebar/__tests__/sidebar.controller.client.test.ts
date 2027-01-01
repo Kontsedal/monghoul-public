@@ -291,12 +291,10 @@ function makeSidecar(
        * own tests do); the write spies are real so the lifetime cases can drive an optimistic
        * override.
        */
-      getTelemetryEnabled: { query: vi.fn(async () => undefined) },
       getTipsEnabled: { query: vi.fn(async () => undefined) },
       getAutoUpdateEnabled: { query: vi.fn(async () => undefined) },
       getAutoSchemaAnalysis: { query: vi.fn(async () => undefined) },
       getSchemaSampleSize: { query: vi.fn(async () => undefined) },
-      setTelemetryEnabled: { mutate: write('setTelemetryEnabled') },
       setTipsEnabled: { mutate: write('setTipsEnabled') },
       setAutoUpdateEnabled: { mutate: write('setAutoUpdateEnabled') },
       setAutoSchemaAnalysis: { mutate: write('setAutoSchemaAnalysis') },
@@ -5441,8 +5439,7 @@ describe('sidebarController — the context menu before its bridge', () => {
  * decides when it exists. These cases pin the two construct and dispose points.
  *
  * The dispose half is the load-bearing one: make the member persistent instead (source it off a
- * constant) and "mints a fresh member" goes red, because the stale optimistic override survives
- * into the panel's next appearance.
+ * constant) and "mints a fresh member" goes red.
  */
 describe('sidebarController — the empty-state panel member', () => {
   it('holds a member exactly while the connection list is empty', () => {
@@ -5465,21 +5462,15 @@ describe('sidebarController — the empty-state panel member', () => {
     c.dispose();
   });
 
-  it('mints a fresh member when the list empties again, dropping the old overrides', () => {
+  it('mints a fresh member when the list empties again', () => {
     const { c } = setup({ connections: [] });
 
     const first = c.api.noConnections.items.peek()[0]!.api;
-    // An optimistic override, the state the member loses on the way out.
-    first.onToggleTelemetry();
-    expect(first.telemetryEnabled.peek()).toBe(true);
-
     setConnections([...CONNECTIONS]);
     setConnections([]);
 
     const second = c.api.noConnections.items.peek()[0]!.api;
     expect(second).not.toBe(first);
-    // Back to the `?? false` default: the override died with the disposed member.
-    expect(second.telemetryEnabled.peek()).toBe(false);
     c.dispose();
   });
 

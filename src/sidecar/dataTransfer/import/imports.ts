@@ -1,4 +1,3 @@
-import { MONGODB_PROVIDER_ID } from '@shared/providers/providerTypes';
 import type { WriteProtectionInput } from '@shared/writeProtection';
 import z from 'zod';
 import type { ConnectionData } from '../../connections/connectionsModel';
@@ -16,13 +15,6 @@ import type { ConnectionService } from '../../providers/mongodb/catalog/connecti
 import type { MongoCatalogModel } from '../../providers/mongodb/catalog/mongoCatalogModel';
 import { type FeatureEntryDeps, revisionOf } from '../../providers/mongodb/client/featureEntry';
 import type { MongoTransferFeature } from '../../providers/mongodb/mongodbFeatures';
-import {
-  docCountBucket,
-  durationBucket,
-  errorCategory,
-  getTelemetry,
-  TelemetryEvents
-} from '../../telemetry';
 import { procedure, requireFeatureProfile, router } from '../../trpc';
 import { type GrantRedeemer, redeemGrant } from '../grantedPaths';
 import { type ImportOptions, importOptionsSchema } from '../workers/workerProtocol';
@@ -113,7 +105,7 @@ function startCollectionImport(
               ? { transfer: transferFacts({ format: params.format, path: params.filePath }) }
               : {}
       },
-      log: async ({ status, durationMs, error }) => {
+      log: async ({ status, error }) => {
         void deps.catalog
           ?.collectionWritten({
             connectionId: connection.id,
@@ -121,15 +113,7 @@ function startCollectionImport(
             collectionName: params.collectionName
           })
           .catch(() => {});
-        if (status === 'completed' && result) {
-          getTelemetry().track(TelemetryEvents.IMPORT_COMPLETED, {
-            provider: MONGODB_PROVIDER_ID,
-            format: params.format,
-            doc_count_bucket: docCountBucket(result.success),
-            duration_bucket: durationBucket(durationMs)
-          });
-        } else if (status !== 'cancelled') {
-          const message = error instanceof Error ? error.message : String(error);
+        if (status !== 'completed' && status !== 'cancelled') {
           logger.error(
             {
               operationId: params.operationId,
@@ -138,12 +122,6 @@ function startCollectionImport(
             },
             `${params.format.toUpperCase()} import failed`
           );
-          // A format that fails shows only here: counting successes alone hides it.
-          getTelemetry().track(TelemetryEvents.IMPORT_FAILED, {
-            provider: MONGODB_PROVIDER_ID,
-            format: params.format,
-            error_category: errorCategory(message)
-          });
         }
       }
     },

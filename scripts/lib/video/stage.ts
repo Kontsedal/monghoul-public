@@ -243,10 +243,9 @@ async function raiseStage(options: StageOptions, undo: (() => unknown)[]): Promi
 
   const trpc = createArrangeClient(sidecar.port, sidecar.token);
 
-  // Settings no recording wants, set before the scene's arrange so it can override them: tips,
-  // telemetry, and a theme that follows the host.
+  // Settings no recording wants, set before the scene's arrange so it can override them: tips, and
+  // a theme that follows the host.
   await trpc.uiState.setTipsEnabled.mutate({ enabled: false });
-  await trpc.uiState.setTelemetryEnabled.mutate({ enabled: false });
   await trpc.themes.setActive.mutate(scene.theme ?? 'monghoul-dark');
 
   log('arrange…');

@@ -73,7 +73,7 @@ the outcome and not the tab, because a newer run can replace what the tab shows.
 |---|---|
 | `src/sidecar/providers/run/queryRunCoordinator.ts` | `QueryRunCoordinator`: admission, the tab's ownership, and the calls to the executor and the publisher. It reads no MongoDB field. |
 | `src/sidecar/providers/run/runLifecycle.ts` | `RunState`, `RUN_TRANSITIONS` and `advance`: the states of one run and the legal moves. |
-| `src/sidecar/providers/run/runPublisher.ts` | `publishRun`: the tab result, the log row, the telemetry and the operation row of a run with a verdict. |
+| `src/sidecar/providers/run/runPublisher.ts` | `publishRun`: the tab result, the log row and the operation row of a run with a verdict. |
 | `src/sidecar/providers/run/queryRunTypes.ts` | `QueryRunInput`, `QueryExecutor`, `ExecutorOutcome`, `Verdict`, `Publication`, `CoordinatedOutcome`, `RunTarget`. |
 | `src/sidecar/query/runErrors.ts` | `throwUnshownRefusal` and `runErrorToTRPC`, which every tab's Run route asks. |
 | `src/sidecar/providers/run/queryRunPhases.ts` | `RunPhases`: the `queued`, `cancelling` and `committing` steps of the log row. |
@@ -110,7 +110,7 @@ The write may be saved or not.
   of the tab, the executing mark, the publication, the log row and the settlement.
 - The executor owns the native work of one provider. The MongoDB executor runs the text scan, gets
   the pooled client, calls the kernel and builds the tab payload one time. It also gives the log
-  row, the telemetry, the written collections and the `source` stamp of the result.
+  row, the written collections and the `source` stamp of the result.
 - The kernel (`runMongoKernel`) takes a client the caller already holds. It owns the db proxy and
   the write guard. It owns the script's worker, where the code compiles and runs in a `vm` context.
   It also owns the settle of pending work, the cursor cap, the explain clone, the serialize and the

@@ -623,24 +623,6 @@ describe.skipIf(!up)('the routes and the service', () => {
     }
   });
 
-  it('the test sends its telemetry event with no endpoint', async () => {
-    const { getTelemetry } = await import('@sidecar/telemetry');
-    const track = spyOn(getTelemetry(), 'track');
-    try {
-      await run(input());
-      const call = track.mock.calls.find(([event]) => event === 'connection:tested');
-      expect(call?.[1]).toEqual({
-        success: true,
-        // One word for the engine on every event.
-        provider: 'postgresql',
-        has_ssh: false,
-        has_ssl: false
-      });
-    } finally {
-      track.mockRestore();
-    }
-  });
-
   it('PASSWORD_REQUIRED for an unreadable stored password; a named error for an unreadable SSH one', async () => {
     const saved = await app.caller.providerProfiles.create({ profile: input() });
     const secrets = await app.getSecrets();

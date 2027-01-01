@@ -256,8 +256,6 @@ export function createSqliteImportExecutor(
             durationMs,
             error: { code, message: withheldErrorMessage(code) }
           };
-    },
-
-    track() {}
+    }
   };
 }

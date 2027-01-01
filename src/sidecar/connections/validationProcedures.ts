@@ -6,7 +6,6 @@ import {
   runAdminWrite
 } from '../providers/mongodb/catalog/adminWrite';
 import { collectionValidation } from '../providers/mongodb/client/driverResponse';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure } from '../trpc';
 import { assertNotWriteProtected, bypassWriteProtection } from './writeProtectionGuard';
 
@@ -94,12 +93,6 @@ export function createValidationProcedures(deps: ValidationProceduresDeps) {
             });
           }
         );
-        getTelemetry().track(TelemetryEvents.VALIDATION_CONFIGURED, {
-          level: req.input.validationLevel,
-          action: req.input.validationAction,
-          // Whether a rule came with it, or only the enforcement knobs moved.
-          has_validator: Boolean(req.input.validator && Object.keys(req.input.validator).length > 0)
-        });
         return applied;
       }),
 

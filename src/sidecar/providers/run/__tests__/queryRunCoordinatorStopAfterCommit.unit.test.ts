@@ -66,8 +66,7 @@ describe('a Stop after COMMIT went out', () => {
         origin: run.origin,
         target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Write' }
       }),
-      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-      track: () => {}
+      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
     };
     coordinator.register(executor);
     const input: QueryRunInput<Req, object, { id: string }> = {
@@ -140,8 +139,7 @@ describe('a Stop after COMMIT went out', () => {
         origin: run.origin,
         target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Read' }
       }),
-      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-      track: () => {}
+      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
     };
     coordinator.register(executor);
     const running = coordinator.run<Req, object, { id: string }, Res>({

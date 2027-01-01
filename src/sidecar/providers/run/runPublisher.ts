@@ -1,5 +1,5 @@
 /**
- * Publication of a run that has its verdict: the tab's result, the log row, the telemetry and the
+ * Publication of a run that has its verdict: the tab's result, the log row and the
  * operation row. Publication never changes the verdict. It answers what it stored, and the run's
  * record carries both: "the write succeeded, and its result could not be saved".
  */
@@ -57,7 +57,6 @@ export async function publishRun<R extends ProviderRequest, P, F>(
     ? { ...run.verdict, ...run.failedOutcome(new Error(publication.failure?.message)) }
     : run.verdict;
   await finishLogRow(deps, run, reported);
-  track(run, reported);
   settleOperation(deps, run.input.operationId, reported);
   return { reported, publication };
 }
@@ -130,20 +129,6 @@ async function finishLogRow<R extends ProviderRequest, P, F>(
         'The query log row could not end with no detail'
       );
     }
-  }
-}
-
-function track<R extends ProviderRequest, P, F>(
-  run: RunToPublish<R, P, F>,
-  reported: ExecutorOutcome<unknown>
-): void {
-  try {
-    run.executor.track(run.input, reported, run.durationMs);
-  } catch (error) {
-    logger.warn(
-      { operationId: run.input.operationId, error: serializeError(error) },
-      'Query telemetry failed'
-    );
   }
 }
 

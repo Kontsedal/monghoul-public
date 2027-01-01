@@ -31,14 +31,16 @@ export const uiState = sqliteTable('ui_state', {
     'stripped'
   ), // How to store query responses in logs
   logResponseMaxSizeKb: integer('log_response_max_size_kb').default(10), // Max response size in KB
-  // Opt-in. The column's SQL default is still 1, so `UIStateRepository` writes `false` in a new row.
+  // No code reads this. Releases before 3.1.0 sent telemetry when it was true. The column stays, so a
+  // store still opens in an older release. The SQL default is 1, so `UIStateRepository` writes
+  // `false` in a new row, and an older release that opens the store sends nothing.
   telemetryEnabled: integer('telemetry_enabled', { mode: 'boolean' }).default(false),
-  // Telemetry lifecycle only: install date, boot count, and the last version for `app:updated`.
+  // No code reads these two: only telemetry did.
   installedAt: integer('installed_at', { mode: 'timestamp' }),
   launchCount: integer('launch_count').default(0),
+  // The version that ran last. `storeBackup.ts` names the backup before an upgrade after it.
   lastVersion: text('last_version'),
-  // The session record, written at start and graceful end and reported next boot; a start with no
-  // end means the session was killed. `sessionVersion` is the version that session ran.
+  // No code reads these three: only telemetry did.
   sessionStartedAt: integer('session_started_at', { mode: 'timestamp' }),
   sessionEndedAt: integer('session_ended_at', { mode: 'timestamp' }),
   sessionVersion: text('session_version'),

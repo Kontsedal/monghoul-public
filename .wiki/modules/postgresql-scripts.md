@@ -165,8 +165,7 @@ result's rule, so the steps say how each statement ended. The summary's error is
 first statement that did not succeed, with its number. A stop at a write whose commit is not known
 is `SCRIPT_WRITE_UNKNOWN`, because a read cannot carry `WRITE_OUTCOME_UNKNOWN`. A step status
 `rolled-back` stays in the result type, because stored results can hold it. The script's log row
-keeps its text and its summary. Each statement sends its own telemetry event, so the script sends
-none.
+keeps its text and its summary.
 
 ## SET, DO and CALL
 

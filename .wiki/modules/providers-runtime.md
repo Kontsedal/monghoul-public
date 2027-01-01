@@ -258,11 +258,9 @@ row of another provider stays stored, and the app does not delete it.
 | `getConfigById`, `update` | Throws `ProviderUnavailableError` and decodes or writes nothing. |
 | `getAtlasConfig`, `setAtlasConfig`, `clearAtlasConfig`, `updateDisplay`, `delete`, `setHostKey` | Throws before the read or the write. |
 | `summaries`, `profileForView` | Answered as `unsupported`, by its identity, with nothing decoded. |
-| `count`, `allIds`, `nameExists`, `providerOf` | Read. These decode nothing. |
+| `allIds`, `nameExists`, `providerOf` | Read. These decode nothing. |
 
 - A missing row passes the Atlas methods, and `update` throws `ProfileNotFoundError` for it.
-- `count` counts the saved connections of every provider. A save reads it before the write, for
-  the telemetry event's `is_first_ever`. A row that a later version wrote is still the user's row.
 - `nameExists` is the duplicate-name check. `connections.name` is `UNIQUE`, so a hidden row must
   still block its name.
 - `allIds` feeds the sidebar read through `sectionItemIds`. `SidebarTreeModel.project` leaves out

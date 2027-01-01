@@ -3,7 +3,6 @@
 import type { CommandId } from '@renderer/keybindings/types';
 import type { AppDeps } from '@renderer/platform/deps';
 import { isLogCommand } from '@renderer/platform/logCommands';
-import { notePaletteAction } from '@renderer/utils/telemetryRollup';
 import { currentTabId } from '@renderer/workspace/currentTab';
 import { runPaletteCommand } from './commandPalette.helpers';
 import { makeNavigateEnv, navigateTo } from './commandPalette.navigate';
@@ -34,9 +33,6 @@ export function createPaletteDispatch(deps: AppDeps, collaborators: PaletteDispa
       runPaletteCommand(commandId, {
         runCommand: (id) => deps.keybindings.runCommand(id as CommandId),
         onUnavailable: () => deps.toast.info('That command is not available right now.'),
-        // The command id, never what the user typed to find it. A search string is the user's
-        // own vocabulary and can hold a collection name.
-        onRan: notePaletteAction,
         targetHolds: () =>
           result.targetTabId === undefined ||
           currentTabId(shell(), detachedTabId) === result.targetTabId,

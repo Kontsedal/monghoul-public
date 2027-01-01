@@ -103,8 +103,7 @@ sidecar port is known. An explicit `prefetch()` would be redundant and would rej
 be built twice by StrictMode.
 
 `SERVER_READY` is printed before anything the renderer does not need (`src/sidecar/app.ts`).
-The MCP dependencies are set, the MCP HTTP server starts and the launch is recorded (with the
-`app:started` telemetry event) after it. Binding the MCP port or writing a settings row first
+The MCP dependencies are set, the MCP HTTP server starts and the version that ran is stored after it. Binding the MCP port or writing a settings row first
 would delay the port the renderer waits for.
 
 The handshake is event driven. The shell emits `sidecar-ready` when it parses `SERVER_READY`.

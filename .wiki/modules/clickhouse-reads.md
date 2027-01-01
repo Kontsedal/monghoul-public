@@ -85,8 +85,8 @@ The versions 26.3 and 26.8 on this page are the two that the test servers run.
 - `ClickhouseReads.run` takes a lease and sends one request: the operation ID as `query_id`, the
   draft's database, and the user's text with nothing appended.
 - The digest is PostgreSQL's array with the tag `clickhouse-v1`. The log row's target names the
-  profile and the database (`clickhouseTarget`). The error envelope, the log row's end and
-  telemetry are the SQL engines' shared parts (`sql/run/sqlExecutorParts.ts`).
+  profile and the database (`clickhouseTarget`). The error envelope and the log row's end
+  are the SQL engines' shared parts (`sql/run/sqlExecutorParts.ts`).
 - A tab's read of one table can capture the grid's edit facts on its lease after its rows. A read
   with parameter values has no capture, because the capture's own reads would hold the
   placeholders. See [clickhouse-edits](clickhouse-edits.md).

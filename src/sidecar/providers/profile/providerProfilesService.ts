@@ -158,9 +158,8 @@ export class ProviderProfilesService {
   async create(
     input: ConnectionInput,
     options: { trustedHostKey?: OfferedHostKey; sessionPassword?: SessionPasswordUpdate } = {}
-  ): Promise<{ profile: ConnectionData; countBefore: number }> {
+  ): Promise<{ profile: ConnectionData }> {
     return this.serialize(async () => {
-      const countBefore = await this.profiles.count();
       if (await this.profiles.nameExists(input.name)) {
         throw new ProfileNameTakenError(input.name);
       }
@@ -169,7 +168,7 @@ export class ProviderProfilesService {
         this.deleteEffects.addSidebarNode(tx, id)
       );
       this.applySessionPassword(profile.id, options.sessionPassword);
-      return { profile, countBefore };
+      return { profile };
     }).then((result) => {
       this.deleteEffects.broadcast(SAVE_EVENT);
       return result;
@@ -180,10 +179,7 @@ export class ProviderProfilesService {
    * A display change keeps the revision, others raise it once, an identical save writes nothing.
    * A stale revision throws; an identity change forgets the held password.
    */
-  async edit(
-    input: ConnectionData,
-    options: EditOptions = {}
-  ): Promise<{ previous: ConnectionData; write: ProfileWrite }> {
+  async edit(input: ConnectionData, options: EditOptions = {}): Promise<{ write: ProfileWrite }> {
     const result = await this.editAndDispose(input, options);
     this.deleteEffects.broadcast(SAVE_EVENT);
     return result;
@@ -193,9 +189,8 @@ export class ProviderProfilesService {
   async createSql(
     input: SqlSaveInput<ProfileCodecInput>,
     options: { trustedHostKey?: OfferedHostKey } = {}
-  ): Promise<{ id: string; countBefore: number }> {
+  ): Promise<{ id: string }> {
     return this.serialize(async () => {
-      const countBefore = await this.profiles.count();
       if (await this.profiles.nameExists(input.name)) throw new ProfileNameTakenError(input.name);
       const { id, session } = await this.profiles.createSql(
         await readyOf(input),
@@ -203,7 +198,7 @@ export class ProviderProfilesService {
         (tx, newId) => this.deleteEffects.addSidebarNode(tx, newId)
       );
       if (typeof session === 'string') holdSessionSecret(id, 1, 'database', session);
-      return { id, countBefore };
+      return { id };
     }).then((result) => {
       this.deleteEffects.broadcast(SAVE_EVENT);
       return result;
@@ -544,7 +539,7 @@ export class ProviderProfilesService {
   private async editAndDispose(
     input: ConnectionData,
     options: EditOptions
-  ): Promise<{ previous: ConnectionData; write: ProfileWrite }> {
+  ): Promise<{ write: ProfileWrite }> {
     let unverified = false;
     const result = await this.serialize(async () => {
       const existing = await this.connectionService.getById(input.id);
@@ -576,7 +571,7 @@ export class ProviderProfilesService {
         // A query that started under the old setting could write where the new one forbids.
         this.deleteEffects.stopQueries(input.id, write.revision);
       }
-      return { previous: existing, write };
+      return { write };
     });
     // After the commit, so windows reload trees from the new server.
     if (unverified) this.deleteEffects.broadcast({ type: 'connectionTree:invalidate' });

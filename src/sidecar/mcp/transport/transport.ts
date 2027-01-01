@@ -11,7 +11,6 @@ import { nanoid } from 'nanoid';
 import { broadcastEvent } from '../../platform/eventBus';
 import { extractToken, timingSafeEqualStr } from '../../platform/httpServer';
 import { logger } from '../../platform/logger';
-import { getTelemetry, TelemetryEvents } from '../../telemetry';
 import { forgetSessionTrust } from '../access/sessionTrust';
 import { createMCPServer, type MCPDependencies } from '../mcpServer';
 import { isAllowedMCPOrigin } from './mcpCors';
@@ -344,7 +343,6 @@ export async function handleMCPRequest(deps: MCPDependencies, request: Request):
       });
     }
 
-    getTelemetry().track(TelemetryEvents.MCP_SESSION_STARTED);
     return response;
   };
 
@@ -480,7 +478,6 @@ export async function handleMCPRequest(deps: MCPDependencies, request: Request):
           durationMs: Date.now() - start
         })
         .catch(() => {});
-      getTelemetry().track(TelemetryEvents.MCP_SESSION_STARTED);
       return response;
     }
 

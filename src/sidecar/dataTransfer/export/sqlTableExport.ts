@@ -29,7 +29,6 @@ import {
   type SqlTableRead,
   type SqlTableReader
 } from '../../providers/sql/transfer/sqlTableReader';
-import { docCountBucket, durationBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import { fileNameOfCollection } from '../collectionFileNames';
 import { writeThroughPart } from './partFile';
 import { createSqlRowSink, type SqlFileFormat, type SqlFileOptions } from './sqlRowWriters';
@@ -249,16 +248,7 @@ export function startTableExport(
               ? { transfer: facts }
               : {}
       },
-      log: ({ status, durationMs, error }) => {
-        if (status === 'completed') {
-          getTelemetry().track(TelemetryEvents.EXPORT_COMPLETED, {
-            provider: locator.providerId,
-            format,
-            doc_count_bucket: docCountBucket(rows),
-            duration_bucket: durationBucket(durationMs)
-          });
-          return;
-        }
+      log: ({ status, error }) => {
         if (status === 'failed') {
           logger.error({ operationId, error: serializeError(error) }, 'SQL table export failed');
         }

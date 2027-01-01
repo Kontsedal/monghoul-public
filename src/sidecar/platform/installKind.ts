@@ -65,7 +65,7 @@ function isDevRun(env: Record<string, string | undefined>): boolean {
   return env['NODE_ENV'] === 'development' || env['TAURI_ENV_DEBUG'] === 'true';
 }
 
-/** Where a build came from, for telemetry. Wider than `InstallChannel`: it also names unmanaged installs. */
+/** Where a build came from. Wider than `InstallChannel`: it also names unmanaged installs. */
 export type DistributionChannel =
   | 'flatpak'
   | 'msstore'
@@ -99,8 +99,7 @@ function withDefaults(probe?: Partial<DistributionProbe>): DistributionProbe {
 const DEB_LIST_FILE = '/var/lib/dpkg/info/monghoul.list';
 
 /**
- * How this copy of the app reached the user. The app computes it once at start and sends it with
- * every telemetry event.
+ * How this copy of the app reached the user. `installChannel` reads it.
  *
  * `direct` is the website installer on Windows or macOS. winget and Homebrew install the same
  * file, so they cannot be told apart from it. `linux-other` is any Linux install that is none of

@@ -13,11 +13,9 @@ import {
   MONGODB_PROVIDER,
   POSTGRESQL_PROVIDER
 } from '@sidecar/providers/providerRegistry';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { providerErrorCode } from '@sidecar/trpc';
 import { rejection } from '@tests/helpers/rejection';
 import { testSecretsProvider } from '@tests/helpers/secrets';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import { createTestApp, type TestApp } from '@tests/helpers/testApp';
 import { eq } from 'drizzle-orm';
 
@@ -210,26 +208,6 @@ describe('ClickHouse profile writes', () => {
     expect(connected.message).toContain('it is a clickhouse connection');
     await app.caller.providerProfiles.delete({ connectionId: id, favorites: 'keep' });
     expect(row(id)).toBeUndefined();
-  });
-
-  it('the create, protection and delete events name the engine as `provider`', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      const id = await create();
-      await update(id, 1, { writeProtection: { enabled: true } });
-      await app.caller.providerProfiles.delete({ connectionId: id, favorites: 'keep' });
-      const sent = (event: string) =>
-        telemetry.tracked.filter(([name]) => name === event).map(([, properties]) => properties);
-      expect(sent(TelemetryEvents.CONNECTION_CREATED)).toEqual([
-        { provider: 'clickhouse', has_ssh: false, has_ssl: true, is_first_ever: true }
-      ]);
-      expect(sent(TelemetryEvents.WRITE_PROTECTION_CONFIGURED)).toEqual([
-        { provider: 'clickhouse', enabled: true }
-      ]);
-      expect(sent(TelemetryEvents.CONNECTION_DELETED)).toEqual([{ provider: 'clickhouse' }]);
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it('a build without ClickHouse decodes no ClickHouse row and writes none', async () => {

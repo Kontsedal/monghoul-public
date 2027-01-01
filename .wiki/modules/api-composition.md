@@ -27,7 +27,7 @@ confidence: high
 
 The renderer calls the sidecar through tRPC procedures, and `getRouter` is the one place that puts
 all of them together. Read this page to find the file of a route, or before you add one. `getRouter`
-takes `RouterDependencies`: the models, the telemetry service, the one `ProviderRuntime` and a few
+takes `RouterDependencies`: the models, the one `ProviderRuntime` and a few
 readers, such as `readReleases` and `fetchImage`. It mounts each domain's routers in one
 `AppRouter` and holds no business logic. `trpc.ts` holds the shared procedure and its middlewares.
 
@@ -73,7 +73,6 @@ The file paths are under `src/sidecar/`.
 | [user-management](user-management.md) | `users` · `atlas` | `providers/mongodb/users/users.ts` and `providers/mongodb/atlas/atlas.ts`. Both take `features` and `providerOf`. `usersService` and `atlasCredentialStore` are members of the `users` and `atlas` features. |
 | [mcp](mcp.md) | `mcp` | `mcp/mcp.ts` |
 | [theme](theme.md) | `themes` | `themes/themes.ts` |
-| [telemetry](telemetry.md) | `telemetry` | `telemetry/telemetryRouter.ts` |
 | none | `system` | `system/system.ts`: key-value storage, host and support info, release notes, remote images, the password storage choice, files and logs. The three file routes take a dialog grant, see [flows/dialog-grant](../flows/dialog-grant.md). `kvGet` and `kvSet` take only a key of `RENDERER_KV_KEYS`, which holds `lastSeenVersion`. The Database Map model owns the `databaseMap.hiddenFindings:*` keys and the startup sequence owns the `startup.*` keys, so the renderer routes refuse both. |
 
 `schema/schemas.ts` is not a router. It is the Zod schema module that several routers import.

@@ -2,8 +2,8 @@
  * The PostgreSQL query executor of the run coordinator.
  *
  * It owns the PostgreSQL half of a run: the refusal before registration, the digest, the read
- * through `PostgresqlReads` with the version gate, the log row with its captured rows
- * and the telemetry. A write is refused with no write executor, on a
+ * through `PostgresqlReads` with the version gate, and the log row with its captured
+ * rows. A write is refused with no write executor, on a
  * read-only profile (`WRITE_DISABLED`), and when it needs the user's review (destructive, or on
  * a write-protected profile) and no review came with it: the route's token, or the user's
  * approval of an assistant's review. Else its receipt registers and `PostgresqlWrites`
@@ -37,12 +37,7 @@ import type {
   QueryRunInput
 } from '../../run/queryRunCoordinator';
 import { postgresqlExecutionDigest } from '../../run/requestDigest';
-import {
-  sqlErrorEnvelope,
-  sqlLogFinish,
-  sqlOutcomeOf,
-  sqlTrack
-} from '../../sql/run/sqlExecutorParts';
+import { sqlErrorEnvelope, sqlLogFinish, sqlOutcomeOf } from '../../sql/run/sqlExecutorParts';
 import { recordedWrite } from '../../sql/writes/sqlRecordedWrite';
 import {
   profileRecheck,
@@ -521,10 +516,6 @@ export function createPostgresqlExecutor(
       };
     },
 
-    logFinish: (input, outcome, meta) =>
-      sqlLogFinish(deps.operationLogsModel, input, outcome, meta),
-
-    track: (input, outcome, durationMs) =>
-      sqlTrack(POSTGRESQL_PROVIDER_ID, input, outcome, durationMs)
+    logFinish: (input, outcome, meta) => sqlLogFinish(deps.operationLogsModel, input, outcome, meta)
   };
 }

@@ -7,7 +7,6 @@ import type { MCPApprovalStatus, MCPApprovalSummary } from '@shared/mcp/mcpAppro
 import { nanoid } from 'nanoid';
 import { logger } from '../../platform/logger';
 import { RequestConflictError } from '../../providers/providerUnavailable';
-import { durationBucket, TelemetryEvents } from '../../telemetry';
 import { trustToolForSession } from '../access/sessionTrust';
 import { hasTransportGenerationEnded } from '../transport/transportGeneration';
 import { recordPendingRequest, refuseAtCapacity } from './approvalRecords';
@@ -49,7 +48,7 @@ import { createApprovalStore } from './approvalStore';
 export function createApprovalBroker(options: ApprovalBrokerOptions = {}): ApprovalBroker {
   const store = createApprovalStore();
   const reports = createApprovalReports(options);
-  const { track, emit, settleActivity } = reports;
+  const { emit, settleActivity } = reports;
   const { runApproved, claimQuery, settleClaimedQuery } = createApprovalExecution(store, reports);
   const revocations = createApprovalRevocations(store, resolveInternal);
 
@@ -97,13 +96,6 @@ export function createApprovalBroker(options: ApprovalBrokerOptions = {}): Appro
         { tool: input.toolName, approvalId: existing.summary.id, repeats: existing.repeats },
         'Coalesced a repeated MCP approval request into the one already waiting'
       );
-      // Counted, so the retry rate is measurable.
-      track(TelemetryEvents.MCP_APPROVAL_REQUESTED, {
-        tool: input.toolName,
-        risk: input.risk,
-        kind: input.kind,
-        coalesced: true
-      });
       return { approval: { ...existing.summary }, rejectedAtCapacity: false, coalesced: true };
     }
 
@@ -177,11 +169,6 @@ export function createApprovalBroker(options: ApprovalBrokerOptions = {}): Appro
     if (row) entry.activityId = row.id;
 
     emit(entry, 'mcp:approval-requested');
-    track(TelemetryEvents.MCP_APPROVAL_REQUESTED, {
-      tool: input.toolName,
-      risk: input.risk,
-      kind: input.kind
-    });
 
     // A generation an MCP stop already ended expires the request now.
     if (transportGeneration !== undefined && hasTransportGenerationEnded(transportGeneration)) {
@@ -282,19 +269,8 @@ export function createApprovalBroker(options: ApprovalBrokerOptions = {}): Appro
 
     if (decision === 'expired') {
       emit(entry, 'mcp:approval-expired');
-      track(TelemetryEvents.MCP_APPROVAL_EXPIRED, {
-        tool: entry.summary.toolName,
-        risk: entry.summary.risk
-      });
     } else {
       emit(entry, 'mcp:approval-resolved');
-      track(TelemetryEvents.MCP_APPROVAL_RESOLVED, {
-        tool: entry.summary.toolName,
-        risk: entry.summary.risk,
-        decision,
-        inline,
-        time_to_decision: durationBucket(latencyMs)
-      });
     }
 
     const approvalPatch = {

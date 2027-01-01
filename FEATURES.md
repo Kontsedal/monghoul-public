@@ -177,7 +177,7 @@ A reference such as §5.6 names a numbered section of this file or of a file in 
 
 - The sidebar presents connections, databases, collections, indexes, schemas, and validation rules as a hierarchy.
 - The sidebar is organized into three collapsible sections — Favorites, Pinned, and Connections — each showing how many items it holds. Collapse state persists across sessions.
-- Until the first connection exists the sidebar is replaced by a get-started panel, "No Connections Yet": an Add Connection button with its shortcut, the "Anonymous usage analytics" checkbox with what it sends written under it, and a Settings button for tips, updates and schema analysis. The panel disappears once a connection is saved.
+- Until the first connection exists the sidebar is replaced by a get-started panel, "No Connections Yet": an Add Connection button with its shortcut, and a Settings button for tips, updates and schema analysis. The panel disappears once a connection is saved.
 - The Connections section header offers Add Connection and New Folder while the pointer is over it.
 - Databases are listed in case-insensitive name order as the connection reports them; collections are sorted alphabetically within each database.
 - Databases and collections excluded by the connection's visibility filters do not appear in their list. A list whose children the filters hide ends with one row such as "3 hidden", closed whenever the tree is first drawn. Open, it shows the hidden children dimmed. They open, refresh and take their menus as shown rows do, and each has Show Again on its menu and as a button shown on hover and on the keyboard cursor. Whether the row is open is not saved.
@@ -1599,7 +1599,7 @@ This section describes MongoDB. The imports and exports of PostgreSQL and ClickH
 - The status bar shows the current zoom level and is the interface path to it: it opens a control with step buttons, one-click presets (50%, 75%, 100%, 125%, 150%, 200%), and a reset that names the currently bound reset shortcut, and it names the modifier-plus-scroll gesture. The level is always shown, so nothing beside it shifts as the number changes. A preset closes the control; the step buttons leave it open, and each stops at the end of the range.
 - The zoom level persists per installation, is reapplied at startup, and is one level for the whole application rather than one per window. Changing it in one window changes it in the others, detached ones included. A stored level that is no longer one of the steps is moved to the nearest one rather than reset.
 - Result dates can use ISO, local, relative, or Unix display. ISO is the default, the choice applies to every result view at once, and relative time is shown alongside the absolute value regardless.
-- The other preferences, such as tips, updates, telemetry and schema analysis, are in §19.4.
+- The other preferences, such as tips, updates and schema analysis, are in §19.4.
 - Display preferences persist per installation, and a stored preference that is damaged falls back to its default instead of blocking startup.
 
 ---
@@ -2121,8 +2121,8 @@ Assistive technology:
 
 ### 19.4 Preferences
 
-- Application preferences are available from the application menu. The empty state shown while no connection exists repeats the anonymous usage analytics switch, and has a Settings button for the rest.
-- The preferences in this section are anonymous usage analytics, contextual tips, the offer to scan databases (§9.6), and automatic updates. Anonymous usage analytics is off by default, and the other three are on.
+- Application preferences are available from the application menu. The empty state shown while no connection exists has a Settings button that opens them.
+- The preferences in this section are contextual tips, the offer to scan databases (§9.6), and automatic updates. All three are on by default.
 - The schema sample size is a preference of every engine: it is what an analysis in the Schema window reads, on MongoDB and SQL. The settings that only MongoDB reads stand under their own MongoDB heading, which says so: the offer to scan databases and automatic schema analysis.
 - A preference that cannot be saved reverts on screen and reports the failure, rather than appearing to have been set.
 
@@ -2153,26 +2153,11 @@ Assistive technology:
 - No `monghoul://` address does anything, and a link is ignored without an error.
 - The application writes a link to its log without the part after `?`, so a value in the link never reaches the log.
 
-### 19.8 Privacy and telemetry
+### 19.8 Privacy
 
-- Anonymous telemetry is opt-in: it is off on a new install, and the user can turn it on from the first screen or from settings. An install from before 3.0.0 keeps its stored setting, which was on by default. Turning it off takes effect immediately, with no restart, and nothing is sent afterwards.
-- Telemetry excludes personally identifiable information and records only product usage, lifecycle, operating system and version, processor architecture, app version, how the app was installed (for example a store, a Linux package, or the website installer), the days since installation, the launch count, and the active theme with whether it is light or dark, with a per-session identifier and a device identifier.
-- Only an official build sends telemetry. A build made from the source code has no analytics token and sends nothing.
-- The device identifier is derived from the machine and hashed before it leaves the device. When the machine's identifier cannot be read, a random identifier that the application creates once and keeps in its local database takes its place, also hashed. It is not an account, an email address, or a name.
-- Telemetry never includes connection strings, names of databases, collections, tables or columns, query or SQL text, document contents or cell values, credentials, or file paths. Durations, document counts, row counts, and sample sizes are recorded as ranges rather than exact values, and error messages are recorded only as a category.
-- Connection, query, write, import, export, Generate Data and Database Map events name the database type of the work, such as MongoDB, PostgreSQL or Redis.
-- The events recorded are:
-  - Lifecycle: `app:started`, `app:shutdown`, `app:first_run`, `app:updated`.
-  - Connections: `connection:created`, `connection:tested`, `connection:opened`, `connection:deleted`, `write_protection:configured`, `atlas:linked`.
-  - Queries: `query:executed`, `query:failed`, `query:cancelled`, `explain:opened`.
-  - Writes: `mutation:applied` (a SQL grid's changes), `document:edited`, `document:deleted`.
-  - Data movement: `export:completed`, `import:completed`, `import:failed`, `collection:copied`, `schema:analyzed`, `database_map:scanned`, `data:generated`.
-  - Administration: `database:created`, `database:dropped`, `collection:created`, `collection:dropped`, `collection:cleared`, `index:created`, `index:dropped`, `validation:configured`.
-  - AI access: `mcp:toggled`, `mcp:session_started`, `mcp:tool_called`, `mcp:approval_requested`, `mcp:approval_resolved`, `mcp:approval_expired`.
-  - Interface: `theme:changed`, `theme:created`, `tab:created`, `tab:closed`, `favorite:saved`, `panel:split`, `window:detached`, `result:view_changed`, `chart:created`, `agg_builder:opened`, `agg_builder:stage_added` (the stage's name, such as `$match`), `cluster_monitor:opened`, `users:opened`, `preference:changed`.
-  - Usage counts: `shortcut:used`, `palette:used` and `autocomplete:accepted`, one event for each distinct command or completion kind in a time window, with the count as a range.
-  - Settings: `telemetry:disabled`, recorded once as the user opts out and before anything stops being sent.
-- Update checks request a version manifest over the network and carry no telemetry and no personal data. The first launch after an update reads the release notes from GitHub's public releases API, also without telemetry or personal data. The local service makes that read, and it is tried again on a later launch only while the notes are not published or could not be read. Store builds read the notes too.
+- The application has no telemetry. It sends no usage events, no crash reports and no device identifier, and it has no switch for them.
+- A store that an earlier version wrote keeps its saved telemetry setting, and nothing reads it. An earlier version that opens the same store again follows that setting.
+- Update checks request a version manifest over the network and carry no personal data. The first launch after an update reads the release notes from GitHub's public releases API, also without personal data. The local service makes that read, and it is tried again on a later launch only while the notes are not published or could not be read. Store builds read the notes too.
 - A diagnostics file is written locally and is never uploaded. It carries app version, platform, connection and tab counts, the log file location, recent application logs, and recent operation-log entries including their query text and connection names — so it should be reviewed before being sent to anyone.
 - Everything else the application stores — connections and their credentials, queries, tabs, themes, logs — stays on the device.
 - The application ships its licence (`LICENSE`, Apache-2.0), its `NOTICE`, the third-party notices (`THIRD_PARTY_NOTICES.md`) and the Privacy Policy.
@@ -2184,7 +2169,7 @@ Assistive technology:
 
 - Monghoul is free and open source, under the Apache License 2.0 in `LICENSE`. Every feature in this document is in every build.
 - The application has no account, no licence key, no trial and no in-app purchase, and it makes no licence check on the network.
-- A build made from the source code sends no telemetry, because it has no analytics token (§19.8).
+- The application has no telemetry (§19.8).
 
 ---
 

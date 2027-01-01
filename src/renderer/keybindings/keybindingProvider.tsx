@@ -4,7 +4,6 @@ import { useUiReads } from '@renderer/hooks/useUiReads';
 import { trpcClient } from '@renderer/platform/client';
 import { toastService } from '@renderer/platform/services';
 import { logger } from '@renderer/utils/logger';
-import { noteShortcut } from '@renderer/utils/telemetryRollup';
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { chordsEqual, chordToString, eventToChord, isModifierOnly, parseChord } from './chord';
@@ -348,16 +347,6 @@ export function KeybindingProvider({ children }: { children: ReactNode }): React
         if (!ctxs.has('editor') && isNativeFindChord(chord)) e.preventDefault();
         return;
       }
-      /*
-       * The KEYBOARD path only, and after the handler accepted the chord.
-       *
-       * `executeCommand` is the same dispatcher a menu item and the palette reach, so counting
-       * there would report a click as a shortcut and the number would mean nothing. A handler
-       * that DECLINES returns false and is not counted either: the chord did not do anything.
-       *
-       * The command id, never the keys. A rebound chord is the user's configuration.
-       */
-      noteShortcut(best.id);
       e.preventDefault();
       if (best.stopsPropagation !== false) e.stopPropagation();
     };

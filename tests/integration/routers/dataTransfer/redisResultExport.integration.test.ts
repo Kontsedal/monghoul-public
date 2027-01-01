@@ -21,12 +21,10 @@ import {
 } from '@sidecar/dataTransfer/export/redisResultExport';
 import { RESULT_CHANGED_TEXT } from '@sidecar/dataTransfer/export/resultExportSource';
 import { CUT_VALUES_TEXT } from '@sidecar/dataTransfer/export/sqlResultExport';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { forgetProviderResult } from '@sidecar/workspace/tabs/providerSessionResults';
 import { RedisTabRuns } from '@sidecar/workspace/tabs/redisTabRuns';
 import { activityRows } from '@tests/helpers/app/activityRows';
 import { rejection } from '@tests/helpers/rejection';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import { createTestApp, type TestApp } from '@tests/helpers/testApp';
 import ExcelJS from 'exceljs';
 
@@ -166,48 +164,34 @@ const exportAs = (
 
 describe('export.exportRedisResult', () => {
   it('writes the table as CSV and TSV, every digit, NULL empty, with one history row each', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      await ranAs(TABLE_RESULT('op-1'));
-      expect(await exportAs('op-1', 'csv', 'reply.csv')).toMatchObject({
-        success: true,
-        documentCount: 3
-      });
-      expect(readFileSync(join(dir, 'reply.csv'), 'utf8')).toBe(
-        '﻿entry,value\nname,"Ada, Countess"\nvisits,9007199254740993\nplan,\n'
-      );
-      await exportAs('op-1', 'tsv', 'reply.tsv');
-      expect(readFileSync(join(dir, 'reply.tsv'), 'utf8')).toBe(
-        '﻿entry\tvalue\nname\tAda, Countess\nvisits\t9007199254740993\nplan\t\n'
-      );
-      const rows = await history();
-      expect(rows).toHaveLength(2);
-      expect(rows[0]).toMatchObject({
-        connectionId,
-        providerId: 'redis',
-        state: 'success',
-        counts: { returned: '3' }
-      });
-      const snapshot = app.sqlite
-        .query('SELECT target_snapshot FROM operation_logs WHERE id = ?')
-        .get(rows[0]!.logId) as { target_snapshot: string };
-      expect(JSON.parse(snapshot.target_snapshot)).toMatchObject({
-        kind: 'saved',
-        profileId: connectionId,
-        label: 'Sessions'
-      });
-      expect(telemetry.tracked[0]).toEqual([
-        TelemetryEvents.EXPORT_COMPLETED,
-        {
-          provider: 'redis',
-          format: 'csv',
-          doc_count_bucket: '<100',
-          duration_bucket: expect.any(String)
-        }
-      ]);
-    } finally {
-      telemetry.restore();
-    }
+    await ranAs(TABLE_RESULT('op-1'));
+    expect(await exportAs('op-1', 'csv', 'reply.csv')).toMatchObject({
+      success: true,
+      documentCount: 3
+    });
+    expect(readFileSync(join(dir, 'reply.csv'), 'utf8')).toBe(
+      '﻿entry,value\nname,"Ada, Countess"\nvisits,9007199254740993\nplan,\n'
+    );
+    await exportAs('op-1', 'tsv', 'reply.tsv');
+    expect(readFileSync(join(dir, 'reply.tsv'), 'utf8')).toBe(
+      '﻿entry\tvalue\nname\tAda, Countess\nvisits\t9007199254740993\nplan\t\n'
+    );
+    const rows = await history();
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      connectionId,
+      providerId: 'redis',
+      state: 'success',
+      counts: { returned: '3' }
+    });
+    const snapshot = app.sqlite
+      .query('SELECT target_snapshot FROM operation_logs WHERE id = ?')
+      .get(rows[0]!.logId) as { target_snapshot: string };
+    expect(JSON.parse(snapshot.target_snapshot)).toMatchObject({
+      kind: 'saved',
+      profileId: connectionId,
+      label: 'Sessions'
+    });
   });
 
   it('writes the typed reply as JSON: the kinds, the base64 bytes, the command name, no argument', async () => {

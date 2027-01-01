@@ -186,10 +186,6 @@ export class ProviderProfilesModel {
     return this.repository.providerOf(id);
   }
 
-  count(): Promise<number> {
-    return this.repository.count();
-  }
-
   nameExists(name: string): Promise<boolean> {
     return this.repository.nameExists(name);
   }

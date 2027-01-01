@@ -9,7 +9,7 @@ import {
   keptSecrets,
   sessionPasswordOf
 } from '@shared/providers/mongodb/mongoProfileInput';
-import { MONGODB_PROVIDER_ID, REDIS_PROVIDER_ID } from '@shared/providers/providerTypes';
+import { REDIS_PROVIDER_ID } from '@shared/providers/providerTypes';
 import { isSqlProfileProvider } from '@shared/providers/sql/sqlProfile';
 import { TRPCError } from '@trpc/server';
 import z from 'zod';
@@ -17,7 +17,6 @@ import { SIDEBAR_CONNECT_SCOPE, withAttemptScope } from '../../operations/attemp
 import { disconnectAttemptOf } from '../../operations/connectionAttempts';
 import { broadcastEvent } from '../../platform/eventBus';
 import { logger } from '../../platform/logger';
-import { getTelemetry, TelemetryEvents } from '../../telemetry';
 import { procedure, router } from '../../trpc';
 import {
   forgetSessionSecret,
@@ -37,7 +36,6 @@ import {
   KEEPS_ITS_TYPE,
   type ProviderProfilesDeps,
   profileLookups,
-  transportOf,
   wordProfileError
 } from './providerProfilesShared';
 import { profileTestProcedures } from './providerProfilesTest';
@@ -111,7 +109,7 @@ export function createProviderProfilesRouter(deps: ProviderProfilesDeps) {
           const save =
             request.providerId === 'sqlite' ? sqliteSave(request, grants(), null) : request;
           const sqlite = 'prepare' in save ? save : null;
-          const { id, countBefore } = await profileService
+          const { id } = await profileService
             .createSql(save, { trustedHostKey: req.input.trustedHostKey })
             .catch((error: unknown) => {
               // A write that failed after the save made its file removes the file.
@@ -119,35 +117,17 @@ export function createProviderProfilesRouter(deps: ProviderProfilesDeps) {
               return wordProfileError(error);
             });
           logger.info({ id }, 'Connection added');
-          // No host, name or user: the engine and the transport only. A file has neither.
-          getTelemetry().track(TelemetryEvents.CONNECTION_CREATED, {
-            provider: request.providerId,
-            ...(request.providerId === 'sqlite'
-              ? { has_ssh: false, has_ssl: false }
-              : transportOf(request.config)),
-            is_first_ever: countBefore === 0
-          });
           return summaryOf(id);
         }
         const payload = fromMongoProfileInput(saved);
         // The name check is the service's, in its critical section.
-        const { profile, countBefore } = await profileService
+        const { profile } = await profileService
           .create(payload, {
             trustedHostKey: req.input.trustedHostKey,
             sessionPassword: sessionPasswordOf(saved)
           })
           .catch(wordProfileError);
         logger.info({ id: profile.id }, 'Connection added');
-        getTelemetry().track(TelemetryEvents.CONNECTION_CREATED, {
-          provider: MONGODB_PROVIDER_ID,
-          auth_method: payload.authMethod ?? 'none',
-          connection_type: payload.connectionType ?? 'direct',
-          has_ssh: Boolean(payload.sshConfig?.enabled),
-          has_ssl: Boolean(payload.sslConfig?.enabled),
-          // The scheme only: no host, no credentials, no database name.
-          is_srv: payload.uri.startsWith('mongodb+srv://'),
-          is_first_ever: countBefore === 0
-        });
         return summaryOf(profile.id);
       }),
 
@@ -178,7 +158,7 @@ export function createProviderProfilesRouter(deps: ProviderProfilesDeps) {
               ? sqliteSave(request, grants(), await savedSqlitePath(connectionId))
               : request;
           const sqlite = 'prepare' in save ? save : null;
-          const write = await profileService
+          await profileService
             .editSql<ProfileCodecInput>(connectionId, save, {
               expectedConfigRevision,
               trustedHostKey
@@ -188,18 +168,11 @@ export function createProviderProfilesRouter(deps: ProviderProfilesDeps) {
               sqlite?.undo();
               return wordProfileError(error);
             });
-          const { before, after } = write.writeProtection;
-          if (Boolean(before?.enabled) !== Boolean(after?.enabled)) {
-            getTelemetry().track(TelemetryEvents.WRITE_PROTECTION_CONFIGURED, {
-              provider: saved.providerId,
-              enabled: Boolean(after?.enabled)
-            });
-          }
           logger.info({ id: connectionId }, 'Connection updated');
           return summaryOf(connectionId);
         }
         const payload = fromMongoProfileInput(saved);
-        const { previous } = await profileService
+        await profileService
           .edit(
             { ...payload, id: connectionId },
             {
@@ -211,15 +184,6 @@ export function createProviderProfilesRouter(deps: ProviderProfilesDeps) {
             }
           )
           .catch(wordProfileError);
-        // A change of write protection, not every save: a rename is not a protection change.
-        const before = JSON.stringify(previous.writeProtection ?? null);
-        const after = JSON.stringify(payload.writeProtection ?? null);
-        if (before !== after) {
-          getTelemetry().track(TelemetryEvents.WRITE_PROTECTION_CONFIGURED, {
-            provider: MONGODB_PROVIDER_ID,
-            enabled: Boolean(payload.writeProtection)
-          });
-        }
         logger.info({ id: connectionId }, 'Connection updated');
         return summaryOf(connectionId);
       }),
@@ -348,12 +312,11 @@ export function createProviderProfilesRouter(deps: ProviderProfilesDeps) {
       .input(z.strictObject({ connectionId: z.string().min(1), favorites: favoritesChoiceSchema }))
       .mutation(async (req) => {
         const { connectionId, favorites } = req.input;
-        const provider = await requireProfile(connectionId);
+        await requireProfile(connectionId);
         const deleted = await profileService
           .delete(connectionId, favorites)
           .catch(wordProfileError);
         logger.info({ id: connectionId, ...deleted }, 'Connection deleted');
-        getTelemetry().track(TelemetryEvents.CONNECTION_DELETED, { provider });
         return deleted;
       })
   });

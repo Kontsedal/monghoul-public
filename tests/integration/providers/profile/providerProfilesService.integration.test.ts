@@ -99,11 +99,11 @@ describe('the profile service', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
-    // The cap's count is the first read inside the section; the codec answers it.
-    const count = spyOn(ConnectionsRepository.prototype, 'count').mockImplementationOnce(
+    // The name check is the first read inside the section.
+    const nameCheck = spyOn(ConnectionsRepository.prototype, 'nameExists').mockImplementationOnce(
       async () => {
         await gate;
-        return 1;
+        return false;
       }
     );
     const order: string[] = [];
@@ -124,22 +124,9 @@ describe('the profile service', () => {
 
     release();
     await Promise.all([held, ...others]);
-    count.mockRestore();
+    nameCheck.mockRestore();
 
     expect(order).toEqual(['create', 'edit', 'create 2', 'delete ProfileNotFoundError']);
-  });
-
-  it('an edit returns the profile as it was before the edit', async () => {
-    const service = app.runtime.profileService;
-    const { profile } = await service.create({
-      name: 'Before',
-      uri: 'mongodb://a',
-      color: '#111111'
-    });
-
-    const { previous } = await service.edit({ ...profile, name: 'After', color: '#222222' });
-
-    expect([previous.name, previous.color]).toEqual(['Before', '#111111']);
   });
 
   it('a write that fails does not block the next one', async () => {

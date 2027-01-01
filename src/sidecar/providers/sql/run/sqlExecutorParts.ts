@@ -1,21 +1,13 @@
 /**
  * The parts every SQL engine's executor shares: the error envelope of a run that
- * never reached the server, the outcome of a result, the end of the log row, and telemetry. They
- * were PostgreSQL's; ClickHouse's executor takes the same, so the log rows and the
- * events of both engines read alike.
+ * never reached the server, the outcome of a result, and the end of the log row. They were
+ * PostgreSQL's; ClickHouse's executor takes the same, so the log rows of both engines read alike.
  */
 import type { SqlStatementClass } from '@shared/providers/sql/sqlAnalysis';
 import type { SqlProviderId } from '@shared/providers/sql/sqlRequest';
 import { SQL_RESULT_VERSION, type SqlResult, tabularOf } from '@shared/providers/sql/sqlResult';
 import type { OperationLogsModel } from '../../../operations/operationLogsModel';
 import type { ActivityFinish } from '../../../operations/operationLogsService';
-import {
-  docCountBucket,
-  durationBucket,
-  errorCategory,
-  getTelemetry,
-  TelemetryEvents
-} from '../../../telemetry';
 import type { ExecutorOutcome } from '../../run/queryRunTypes';
 import { withheldErrorMessage } from './sqlResultSchema';
 
@@ -118,56 +110,4 @@ export async function sqlLogFinish(
     // `superseded` is a reason, not a status: the row is `cancelled`.
     ...(superseded ? { reason: 'superseded' } : {})
   };
-}
-
-/** Telemetry of a SQL run: the code only, never a value. */
-export function sqlTrack(
-  providerId: SqlProviderId,
-  input: Pick<SqlRunFacts, 'origin'>,
-  outcome: ExecutorOutcome<SqlResult>,
-  durationMs: number
-): void {
-  const base = {
-    provider: providerId,
-    duration_bucket: durationBucket(durationMs),
-    origin: input.origin
-  };
-  if (outcome.status === 'success') {
-    getTelemetry().track(TelemetryEvents.QUERY_EXECUTED, {
-      success: true,
-      doc_count_bucket: docCountBucket(tabularOf(outcome.result)?.rows.length ?? 0),
-      ...base
-    });
-  } else if (outcome.status === 'cancelled') {
-    getTelemetry().track(TelemetryEvents.QUERY_CANCELLED, base);
-  } else {
-    // The code only: a database error's text can quote values.
-    getTelemetry().track(TelemetryEvents.QUERY_FAILED, {
-      error_category: errorCategory(outcome.result.error?.code ?? ''),
-      ...base
-    });
-  }
-}
-
-/** Telemetry of a grid apply: the engine, the outcome and the bucketed row count only. */
-export function sqlMutationTrack(
-  providerId: SqlProviderId,
-  outcome: ExecutorOutcome<SqlResult>,
-  durationMs: number
-): void {
-  const success = outcome.status === 'success';
-  getTelemetry().track(TelemetryEvents.MUTATION_APPLIED, {
-    provider: providerId,
-    success,
-    duration_bucket: durationBucket(durationMs),
-    ...(success
-      ? { doc_count_bucket: docCountBucket(Number(outcome.result.affectedRows ?? 0)) }
-      : {
-          // The code only: a database error's text can quote values.
-          error_category:
-            outcome.status === 'cancelled'
-              ? 'cancelled'
-              : errorCategory(outcome.result.error?.code ?? '')
-        })
-  });
 }

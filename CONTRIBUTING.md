@@ -25,7 +25,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-No `.env` file is needed, and a build from source sends no telemetry.
+No `.env` file is needed.
 [`docs/first-run.md`](docs/first-run.md) checks a set-up with no Docker, and says how long each
 step took.
 
@@ -49,8 +49,8 @@ kind of change needs. The suites that need database servers start them in Docker
 One real case: a new label for the "Show contextual tips" setting.
 
 1. **Find the code.** Each setting's wording lives once, in
-   `src/renderer/workspace/settings/preferenceCopy.ts`. The settings drawer and the first-run
-   screen both read it, so the change is one line.
+   `src/renderer/workspace/settings/preferenceCopy.ts`. The settings drawer reads it, so the
+   change is one line.
 2. **Change the test with it.** `src/renderer/workspace/settings/__tests__/preferenceCopy.client.test.ts` pins
    each label on purpose. This command runs it and the tests of the two views, 9 files, in 8
    seconds on the machine in [`docs/first-run.md`](docs/first-run.md):

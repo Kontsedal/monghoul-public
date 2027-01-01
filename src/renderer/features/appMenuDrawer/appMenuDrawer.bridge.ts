@@ -28,7 +28,6 @@ export function useAppMenuDrawerBridge(api: Api): AppMenuDrawerController {
   const updateButtonColor = useValue(api.updateButtonColor);
   const secretsProtection = useValue(api.secretsProtection);
   const rememberPasswords = useValue(api.rememberPasswords);
-  const telemetryChecked = useValue(api.telemetryEnabled);
   const tipsChecked = useValue(api.tipsEnabled);
   const scanOffersChecked = useValue(api.scanOffersEnabled);
   const autoUpdateChecked = useValue(api.autoUpdateEnabled);
@@ -58,8 +57,6 @@ export function useAppMenuDrawerBridge(api: Api): AppMenuDrawerController {
       rememberPasswords,
       onRememberPasswordsChange: (choice: RememberPasswords) =>
         void api.onRememberPasswordsChange(choice),
-      telemetryEnabled: telemetryChecked,
-      onToggleTelemetry: api.onToggleTelemetry,
       tipsEnabled: tipsChecked,
       onToggleTips: api.onToggleTips,
       scanOffersEnabled: scanOffersChecked,
@@ -98,7 +95,6 @@ export function useAppMenuDrawerBridge(api: Api): AppMenuDrawerController {
       updateButtonColor,
       secretsProtection,
       rememberPasswords,
-      telemetryChecked,
       tipsChecked,
       scanOffersChecked,
       autoUpdateChecked,

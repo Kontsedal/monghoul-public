@@ -15,7 +15,6 @@ import {
 import { isConnectionAllowed, isDatabaseAllowed } from '@shared/mcp/mcpScope';
 import { TRPCError } from '@trpc/server';
 import z from 'zod';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure, router } from '../trpc';
 import { mcpScopeInputSchema } from './access/mcpScopeSchema';
 import type { MCPSettingsManager } from './access/mcpSettings';
@@ -169,9 +168,6 @@ export function createMCPRouter(deps: MCPDeps) {
         // A tool or group switched off revokes its waiting requests the same way.
         if (req.input.blockedTools !== undefined || req.input.blockedCategories !== undefined) {
           await approvalBroker.rejectBlocked((tool) => toolBlockOf(updated, tool) !== null);
-        }
-        if (req.input.enabled !== undefined) {
-          getTelemetry().track(TelemetryEvents.MCP_TOGGLED, { enabled: req.input.enabled });
         }
         // Only the listener's own two inputs restart the HTTP server — the tool policy, the args
         // mode and the scope are read per tool call off the shared settings manager, so restarting

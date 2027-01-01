@@ -156,7 +156,6 @@ describe('the provider registry', () => {
     expect(catalog.reconcileDatabases('m1', ['x'], '8.0.0', 1)).toBe(true);
     expect(catalog.reconcileDatabases('no-such-id', ['x'], '8.0.0', 1)).toBe(false);
     expect(await repo.nameExists('Cache')).toBe(true);
-    expect(await repo.count()).toBe(2);
     expect((await repo.allIds()).sort()).toEqual(['kv1', 'm1']);
   });
 

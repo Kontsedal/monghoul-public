@@ -198,7 +198,6 @@ export function world(
      * tips should turn them back on rather than every other story fighting them.
      */
     'uiState.getTipsEnabled': false,
-    'uiState.getTelemetryEnabled': false,
     'uiState.getAutoUpdateEnabled': true,
     'uiState.getDefaultResultView': null,
     'uiState.getAutoSchemaAnalysis': true,

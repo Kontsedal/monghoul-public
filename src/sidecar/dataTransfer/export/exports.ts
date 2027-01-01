@@ -1,5 +1,4 @@
 import type { EjsonMode, JSONFormat } from '@shared/dataTransfer';
-import { MONGODB_PROVIDER_ID } from '@shared/providers/providerTypes';
 import type { SerializedMongoValue } from '@shared/types';
 import { TRPCError } from '@trpc/server';
 import z from 'zod';
@@ -26,7 +25,6 @@ import type {
 } from '../../providers/mongodb/mongodbFeatures';
 import { ProfileNotFoundError } from '../../providers/providerUnavailable';
 import { UNDER_REVIEW_TEXT } from '../../query/previewProcedures';
-import { docCountBucket, durationBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import { procedure, requireFeatureProfile, router } from '../../trpc';
 import type { WorkspaceModel } from '../../workspace/workspaceModel';
 import { startCollectionCopy } from '../collectionCopyEntry';
@@ -147,15 +145,8 @@ function startCollectionExport(
               : {}
       },
       // The log row ends first; a log write that fails changes nothing here.
-      log: async ({ status, durationMs, error }) => {
-        if (status === 'completed' && result) {
-          getTelemetry().track(TelemetryEvents.EXPORT_COMPLETED, {
-            provider: MONGODB_PROVIDER_ID,
-            format: params.format,
-            doc_count_bucket: docCountBucket(result.documentCount),
-            duration_bucket: durationBucket(durationMs)
-          });
-        } else if (status !== 'cancelled') {
+      log: async ({ status, error }) => {
+        if (status !== 'completed' && status !== 'cancelled') {
           logger.error(
             {
               operationId: params.operationId,
@@ -570,8 +561,6 @@ function startQueryStreamExport(
       }
     },
     async (context) => {
-      // From the start, so the duration counts the connect and the code run.
-      const startedAt = Date.now();
       const stream = await feature.open(
         connection,
         {
@@ -601,12 +590,6 @@ function startQueryStreamExport(
         }
       });
       documentCount = result.documentCount;
-      getTelemetry().track(TelemetryEvents.EXPORT_COMPLETED, {
-        provider: MONGODB_PROVIDER_ID,
-        format: input.format,
-        doc_count_bucket: docCountBucket(result.documentCount),
-        duration_bucket: durationBucket(Date.now() - startedAt)
-      });
       return result;
     }
   ).catch((error: unknown) => {

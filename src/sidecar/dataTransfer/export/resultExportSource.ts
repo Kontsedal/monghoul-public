@@ -1,13 +1,3 @@
-/**
- * The source of an export of loaded rows.
- *
- * `export.exportQueryResultTo*` write rows the window holds: the result a query tab shows, with
- * the user's inline edits and deletes, or the profiler's entries. The window names where the rows
- * come from, and the sidecar checks it before it writes. A tab's rows are bound to their result by
- * the operation that wrote it: when a run replaced the result after the window read it, the export
- * is refused and nothing is written. Each export writes one log row through the log owner.
- */
-import { MONGODB_PROVIDER_ID } from '@shared/providers/providerTypes';
 import { TRPCError } from '@trpc/server';
 import { nanoid } from 'nanoid';
 import z from 'zod';
@@ -15,7 +5,6 @@ import { mongoActivity } from '../../operations/activity/mongoTarget';
 import type { ActivityFinish, OperationLogsService } from '../../operations/operationLogsService';
 import { logger, serializeError } from '../../platform/logger';
 import type { ConnectionService } from '../../providers/mongodb/catalog/connectionService';
-import { docCountBucket, durationBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import type { WorkspaceModel } from '../../workspace/workspaceModel';
 import type { QueryExportResult } from './queryResultExportService';
 
@@ -135,12 +124,6 @@ export async function exportLoadedRows(
       state: 'success',
       counts: { returned: String(result.documentCount) },
       transfer: { format }
-    });
-    getTelemetry().track(TelemetryEvents.EXPORT_COMPLETED, {
-      provider: MONGODB_PROVIDER_ID,
-      format,
-      doc_count_bucket: docCountBucket(result.documentCount),
-      duration_bucket: durationBucket(performance.now() - started)
     });
     return result;
   } catch (error) {

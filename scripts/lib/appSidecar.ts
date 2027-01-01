@@ -3,8 +3,8 @@
  *
  * `bun run src/sidecar/index.ts` is the same entry Tauri spawns, so a caller gets the real HTTP
  * server, the real tRPC router, real models and repositories and a real SQLite file. The only
- * substitutions are `MONGHOUL_DATA_DIR` (a fresh temp dir per sidecar, so nothing touches the
- * developer's app data) and an empty Mixpanel token.
+ * substitution is `MONGHOUL_DATA_DIR`, a fresh temp dir per sidecar, so nothing touches the
+ * developer's app data.
  *
  * The handshake is the sidecar's own: it prints
  * `{"type":"SERVER_READY","port":N,"token":"…"}` on stdout once the server is listening
@@ -113,7 +113,6 @@ async function bootSidecar(
     env: {
       ...process.env,
       MONGHOUL_DATA_DIR: dataDir,
-      MIXPANEL_TOKEN: '',
       NODE_ENV: 'test',
       ...extraEnv
     },

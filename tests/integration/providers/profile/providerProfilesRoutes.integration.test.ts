@@ -3,7 +3,6 @@ import { toMongoProfileInput } from '@shared/providers/mongodb/mongoProfileInput
 import { TREE_ID_SEPARATOR } from '@shared/tree/treeIdSeparator';
 import { subscribe } from '@sidecar/platform/eventBus';
 import { PROFILE_CONFLICT_MESSAGE } from '@sidecar/providers/profile/providerProfilesShared';
-import { getTelemetry, TelemetryEvents } from '@sidecar/telemetry';
 import { providerErrorCode } from '@sidecar/trpc';
 import { connectionRows } from '@tests/helpers/app/connectionLogs';
 import { pinCollection } from '@tests/helpers/app/pins';
@@ -170,51 +169,6 @@ describe('providerProfiles.create and update', () => {
     test.mockRestore();
   });
 
-  it('reports a create, and a write protection change, to telemetry as the old routes did', async () => {
-    const track = spyOn(getTelemetry(), 'track');
-
-    const first = await addConnection(app, { name: 'T1', uri: 'mongodb+srv://h' });
-    await addConnection(app, { name: 'T2', uri: 'mongodb://h' });
-    const created = track.mock.calls.filter(
-      ([event]) => event === TelemetryEvents.CONNECTION_CREATED
-    );
-    expect(created.map(([, props]) => [props?.['is_first_ever'], props?.['is_srv']])).toEqual([
-      [true, true],
-      [false, false]
-    ]);
-    // The engine, as a SQL profile's events name theirs.
-    expect(created.map(([, props]) => props?.['provider'])).toEqual(['mongodb', 'mongodb']);
-
-    track.mockClear();
-    await app.caller.providerProfiles.update({
-      connectionId: first.id,
-      expectedConfigRevision: 1,
-      profile: toMongoProfileInput({ name: 'Renamed', uri: 'mongodb+srv://h' })
-    });
-    await app.caller.providerProfiles.update({
-      connectionId: first.id,
-      expectedConfigRevision: 1,
-      profile: toMongoProfileInput({
-        name: 'Renamed',
-        uri: 'mongodb+srv://h',
-        writeProtection: { enabled: true }
-      })
-    });
-    const protection = track.mock.calls.filter(
-      ([event]) => event === TelemetryEvents.WRITE_PROTECTION_CONFIGURED
-    );
-    // The rename is not a protection change; the second save is.
-    expect(protection.map(([, props]) => props)).toEqual([{ provider: 'mongodb', enabled: true }]);
-
-    track.mockClear();
-    await app.caller.providerProfiles.delete({ connectionId: first.id, favorites: 'keep' });
-    const deleted = track.mock.calls.filter(
-      ([event]) => event === TelemetryEvents.CONNECTION_DELETED
-    );
-    expect(deleted.map(([, props]) => props)).toEqual([{ provider: 'mongodb' }]);
-    track.mockRestore();
-  });
-
   it('a save of a missing profile answers its old NOT_FOUND text', async () => {
     const error = await rejection<TrpcError>(
       app.caller.providerProfiles.update({
@@ -364,25 +318,6 @@ describe('providerProfiles.test', () => {
     test.mockRestore();
     begin.mockRestore();
     expect(await connectionRows(app.caller)).toEqual([]);
-  });
-
-  it('the test event names the engine as `provider`, on success and on failure', async () => {
-    const track = spyOn(getTelemetry(), 'track');
-    const test = spyOn(app.runtime.profileService, 'test').mockImplementation(async () => {});
-    await testConnection(app.caller, { name: 'Good', uri: 'mongodb://h' });
-    test.mockImplementation(async () => {
-      throw new Error('Authentication failed.');
-    });
-    await rejection(testConnection(app.caller, { name: 'Bad', uri: 'mongodb://h' }));
-    const tested = track.mock.calls.filter(
-      ([event]) => event === TelemetryEvents.CONNECTION_TESTED
-    );
-    expect(tested.map(([, props]) => [props?.['provider'], props?.['success']])).toEqual([
-      ['mongodb', true],
-      ['mongodb', false]
-    ]);
-    test.mockRestore();
-    track.mockRestore();
   });
 });
 

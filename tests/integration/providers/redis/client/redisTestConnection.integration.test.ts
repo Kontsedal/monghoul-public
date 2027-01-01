@@ -21,7 +21,6 @@ import {
   redisFixtureUp
 } from '@tests/helpers/servers/redisFixture';
 import { offeredHostKey } from '@tests/helpers/servers/sshHostKey';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import { createTestApp, type TestApp } from '@tests/helpers/testApp';
 
 /**
@@ -105,27 +104,6 @@ describe.skipIf(!up)('providerProfiles.test for Redis', () => {
         database: 4,
         notices: []
       });
-    }
-  });
-
-  it("connection:tested names the server's kind and major version, and no host or user", async () => {
-    const telemetry = spyTelemetry();
-    try {
-      const input = profile('valkey8', 'admin');
-      await test(input);
-      const sent = await telemetry.next('connection:tested');
-      expect(sent).toMatchObject({
-        provider: 'redis',
-        success: true,
-        server_kind: 'valkey',
-        server_major: Number(RD_SERVERS.valkey8.version.split('.')[0])
-      });
-      const text = JSON.stringify(sent);
-      for (const word of [host, input.name, RD_FIXTURE_USERS.admin.user ?? 'default']) {
-        expect(text).not.toContain(word);
-      }
-    } finally {
-      telemetry.restore();
     }
   });
 

@@ -142,7 +142,6 @@ vi.mock('@renderer/platform/client', () => ({
       // `hasConnections`, and `providerProfiles.list` resolves `[]` here, so the member IS
       // constructed and subscribes all five preference reads. The other four are mocked above; this
       // is the fifth. Without it the failed fetch's retry never advances under fake timers.
-      getTelemetryEnabled: { query: async () => true },
       // The App root AND the sidebar child subscribe `uiState.get` via `createQuery`
       // (sidebar `collapsedSections` + the expansion seed; App `sidebarVisible`/width/bounds). Must
       // settle for the same fake-timer / `waitForIdle` reason as the reads above.

@@ -52,7 +52,7 @@ export interface MongoKernelInput {
 
 /** What the run touched, known even when it failed. */
 export interface MongoKernelObservations {
-  /** The collection methods that ran, for telemetry. */
+  /** The collection methods that ran. */
   operations: string[];
   /** The collections the run wrote to. A run that throws after a write still wrote. */
   written: readonly { dbName: string; collectionName: string }[];

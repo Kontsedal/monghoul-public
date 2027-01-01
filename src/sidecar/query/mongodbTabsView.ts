@@ -6,7 +6,6 @@ import {
   tableConfigSchema,
   treeConfigSchema
 } from '../schema/schemas';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure } from '../trpc';
 import type { WorkspaceModel } from '../workspace/workspaceModel';
 
@@ -15,12 +14,7 @@ export function tabViewProcedures({ workspaceModel }: { workspaceModel: Workspac
     saveChartConfig: procedure
       .input(z.object({ tabId: z.string(), chartConfig: chartConfigSchema }))
       .mutation(async (req) => {
-        const saved = await workspaceModel.saveChartConfig(req.input.tabId, req.input.chartConfig);
-        // Here, not in the wizard, so only persisted charts count. The type only, never fields.
-        getTelemetry().track(TelemetryEvents.CHART_CREATED, {
-          chart_type: req.input.chartConfig.chartType
-        });
-        return saved;
+        return await workspaceModel.saveChartConfig(req.input.tabId, req.input.chartConfig);
       }),
 
     setViewType: procedure
@@ -74,10 +68,6 @@ export function tabViewProcedures({ workspaceModel }: { workspaceModel: Workspac
     setEditorMode: procedure
       .input(z.object({ id: z.string(), editorMode: z.enum(['code', 'builder']) }))
       .mutation((req) => {
-        // Only the switch into the builder.
-        if (req.input.editorMode === 'builder') {
-          getTelemetry().track(TelemetryEvents.AGG_BUILDER_OPENED);
-        }
         return workspaceModel.setEditorMode(req.input.id, req.input.editorMode);
       }),
 

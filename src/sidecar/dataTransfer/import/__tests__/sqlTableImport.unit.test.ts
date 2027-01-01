@@ -25,10 +25,8 @@ import type {
 } from '@sidecar/providers/sql/transfer/sqlTableWriter';
 import { WriteReviews } from '@sidecar/providers/writes/writeReviews';
 import { ACTION_REVIEW_INVALID_TEXT } from '@sidecar/query/actions/providerActions';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { createCallerFactory } from '@sidecar/trpc';
 import { rejection } from '@tests/helpers/rejection';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 
 /**
  * Import into Table's routes and run, with a fake writer and a fake engine: the routes refuse
@@ -441,37 +439,6 @@ describe('sqlImport.start', () => {
       code: '497',
       message: `Stopped at line 2 to line 4 of orders.csv: ${message} No row was imported. The rest of the file was not read.`
     });
-  });
-
-  it('import:completed and import:failed name the engine, the format and buckets only', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      csvFile('orders.csv', 1203);
-      const done = setup(fakeWriter().writer);
-      await done.caller.start(startInput(await tokenOf(done.caller)));
-      await done.ended('op-1');
-      expect(await telemetry.next(TelemetryEvents.IMPORT_COMPLETED)).toEqual({
-        provider: 'postgresql',
-        format: 'csv',
-        doc_count_bucket: '1k-10k',
-        duration_bucket: expect.any(String)
-      });
-
-      const refused = fakeWriter({
-        outcome: () => ({ status: 'failed', code: '22P02', message: 'bad value "secret"' })
-      });
-      const failed = setup(refused.writer);
-      await failed.caller.start(startInput(await tokenOf(failed.caller)));
-      await failed.ended('op-1');
-      const properties = await telemetry.next(TelemetryEvents.IMPORT_FAILED);
-      expect(properties).toEqual({
-        provider: 'postgresql',
-        format: 'csv',
-        error_category: 'other'
-      });
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it('a batch the server refuses as a whole names its lines; a refused value names its line', async () => {

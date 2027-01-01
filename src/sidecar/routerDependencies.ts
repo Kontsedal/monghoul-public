@@ -23,7 +23,6 @@ import type { SidebarTreeModel } from './sidebar/sidebarTreeModel';
 import type { SnippetsModel } from './sidebar/snippetsModel';
 import type { ReleasesReader } from './system/releaseNotes';
 import type { ImageFetcher } from './system/remoteImages';
-import type { TelemetryService } from './telemetry';
 import type { ThemesModel } from './themes/themesModel';
 import type { UIStateModel } from './workspace/uiState/uiStateModel';
 import type { WorkspaceModel } from './workspace/workspaceModel';
@@ -47,7 +46,6 @@ export interface RouterDependencies {
   getMCPPort: () => number | null;
   /** The MCP server's state for the AI Access screens (`mcpHttpHost.ts`). */
   getMCPServerState?: () => MCPServerState | undefined;
-  telemetry?: TelemetryService;
   /** Awaited by `mcp.updateSettings` — see the note on `onSettingsChange` in `mcp/mcp.ts`. */
   onMCPSettingsChange?: () => void | Promise<void>;
   /** Built once in `app.ts`, which owns its disposal. */

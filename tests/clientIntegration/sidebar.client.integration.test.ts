@@ -28,13 +28,6 @@ import { type CtrlApi, effect } from '@kontsedal/olas-core';
 import { catalogDescriptionsQuery } from '@renderer/data/queries/catalog/providerCatalog';
 import { favoriteQueriesQuery } from '@renderer/data/queries/favoriteQueries';
 import { bindFor } from '@renderer/data/queries/rootQueries';
-import {
-  getAutoSchemaAnalysisQuery,
-  getAutoUpdateEnabledQuery,
-  getSchemaSampleSizeQuery,
-  getTelemetryEnabledQuery,
-  getTipsEnabledQuery
-} from '@renderer/data/queries/uiState';
 import type { deleteConnectionModalController } from '@renderer/features/modals/system/deleteConnectionModal/deleteConnectionModal.controller';
 import {
   DimLabel,
@@ -76,32 +69,7 @@ import { serverErrorResponse } from '@tests/clientIntegration/testTrpcClient';
 import { type Db, MongoClient } from 'mongodb';
 import { Fragment } from 'react';
 import { MdLinkOff } from 'react-icons/md';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
-/**
- * The empty-state panel's five preference reads, keyed by the tRPC path each one takes — so a
- * case can fail them by name (the `?? default` arm) or ask for them again after arranging the
- * rows (the `server` arm). None of the five writes broadcasts, which is why the refresh is
- * explicit (trap 1). Each refresh binds to the harness it is given: a case that opens a second
- * root would otherwise make the query's own helper ambiguous under olas 1.x.
- */
-const uiStateQueries: Record<string, (on: IntegrationHarness) => Promise<void>> = {
-  'uiState.getTelemetryEnabled': async (on) => {
-    await bindFor(on.trpc, getTelemetryEnabledQuery).invalidate();
-  },
-  'uiState.getTipsEnabled': async (on) => {
-    await bindFor(on.trpc, getTipsEnabledQuery).invalidate();
-  },
-  'uiState.getAutoUpdateEnabled': async (on) => {
-    await bindFor(on.trpc, getAutoUpdateEnabledQuery).invalidate();
-  },
-  'uiState.getAutoSchemaAnalysis': async (on) => {
-    await bindFor(on.trpc, getAutoSchemaAnalysisQuery).invalidate();
-  },
-  'uiState.getSchemaSampleSize': async (on) => {
-    await bindFor(on.trpc, getSchemaSampleSizeQuery).invalidate();
-  }
-};
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 /**
  * One database with a collection for every shape the tree has to draw, plus four scratch
@@ -2413,100 +2381,14 @@ describe('the empty state', () => {
     }
   }, 60_000);
 
-  /**
-   * The panel's one preference pair, `local ?? server ?? default`. The three arms are three
-   * separate arrangements, because that is the only way to tell them apart:
-   *
-   *  - **default**: the reads FAIL, so `sub.data` stays `undefined` for good. Deterministic
-   *    where "look before the fetch resolves" is a race (trap 27), and a real condition: a
-   *    sidecar that cannot answer still has to draw the panel.
-   *  - **server**: real rows, written over the wire and then asked for.
-   *  - **local**: the optimistic override, proven by moving the SERVER underneath it and
-   *    refetching: the override still wins, which is what "override-over-seed" means.
-   */
-  it('shows the consent box unticked when the read fails', async () => {
-    // A rejected read reaches the root's error sink, which logs through the module-level `logger`
-    // rather than `deps.log` (`root.ts:97`), so it prints a stack on an otherwise green
-    // run. Silenced rather than asserted on — see the observation-log note below for why.
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  it('the Add Connection button does nothing until the bridge pushes its command', async () => {
     const empty = await createIntegrationHarness({ isolate: true });
     try {
-      // Only the panel's own read.
-      empty.faults.failAlways('uiState.getTelemetryEnabled');
-      await uiStateQueries['uiState.getTelemetryEnabled']?.(empty);
-
       const bar = empty.root.api.ensureSidebar();
       await waitFor(() => bar.noConnections.items.peek().length === 1, {
         label: 'the no-connections member'
       });
       const panel = bar.noConnections.get('no-connections')!;
-
-      // Consent reads as not given while the panel knows nothing, written out rather than
-      // re-derived from the server's own default.
-      expect(panel.telemetryEnabled.peek()).toBe(false);
-
-      /*
-       * The default is shown BECAUSE the read failed, not because nothing was read: asserted on
-       * the OBSERVATION LOG, which is the panel's own behaviour, rather than on the root's error
-       * sink. With only telemetry failing, nothing else subscribes at that moment, so nothing
-       * rejects into the sink and a wait on it would time out.
-       */
-      expect(
-        empty.faults.observed.filter((op) => op.path === 'uiState.getTelemetryEnabled').length
-      ).toBeGreaterThan(0);
-    } finally {
-      errorSpy.mockRestore();
-      await empty.dispose();
-    }
-  }, 60_000);
-
-  it('reads its one preference off the sidecar, and its own override beats it', async () => {
-    const empty = await createIntegrationHarness({ isolate: true });
-    try {
-      /*
-       * ONE preference, over the wire. This case read five until first run was cut back to
-       * consent only — tips, automatic updates, schema analysis and its sample size moved to
-       * Settings, and `appMenuDrawer` is where their end-to-end coverage lives now.
-       *
-       * Arranged over the wire, then ASKED for: the write does not broadcast (trap 1), and the
-       * value is the opposite of the panel's default so the arms cannot be confused.
-       */
-      await empty.trpc.uiState.setTelemetryEnabled.mutate({ enabled: true });
-      for (const invalidate of Object.values(uiStateQueries)) await invalidate(empty);
-
-      const bar = empty.root.api.ensureSidebar();
-      await waitFor(() => bar.noConnections.items.peek().length === 1, {
-        label: 'the no-connections member'
-      });
-      const panel = bar.noConnections.get('no-connections')!;
-
-      await waitFor(() => panel.telemetryEnabled.peek() === true, {
-        label: 'the stored consent value'
-      });
-
-      // The toggle flips optimistically off the CURRENT coalesced value and persists.
-      panel.onToggleTelemetry();
-      expect(panel.telemetryEnabled.peek()).toBe(false);
-
-      // Read back through the dedicated getter, because `uiState.get` answers the layout fields
-      // only and none of the preferences. The write is fire-and-forget with its rejection
-      // swallowed, so `waitFor` takes a SYNCHRONOUS predicate (trap 30) and the read-back is its
-      // own loop.
-      await waitForServer(
-        async () => (await empty.trpc.uiState.getTelemetryEnabled.query()) === false,
-        { label: 'the consent value persisted' }
-      );
-
-      // And the override outlives a disagreeing server: move the row back behind the panel and
-      // make it refetch — the optimistic value is still what the panel shows, which is the whole
-      // point of `local ?? server` and the reason there is no seeding effect here.
-      await empty.trpc.uiState.setTelemetryEnabled.mutate({ enabled: true });
-      await bindFor(empty.trpc, getTelemetryEnabledQuery).invalidate();
-      await waitForServer(
-        async () => (await empty.trpc.uiState.getTelemetryEnabled.query()) === true,
-        { label: 'the row moved underneath' }
-      );
-      expect(panel.telemetryEnabled.peek()).toBe(false);
 
       // The Add Connection button is a pushed command, and unpushed it is a silent no-op
       // rather than a crash — headless, nothing pushes.

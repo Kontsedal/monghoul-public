@@ -6,7 +6,7 @@ import { publishRun, type RunToPublish } from '@sidecar/providers/run/runPublish
 
 type Run = RunToPublish<{ providerId: 'p'; kind: 'k' }, object, object>;
 
-function setup(fail: 'tab-result' | 'log-row' | 'log-row-twice' | 'telemetry' | 'none') {
+function setup(fail: 'tab-result' | 'log-row' | 'log-row-twice' | 'none') {
   const operations = new OperationsModel();
   operations.register('op', () => {}, { kind: 'query', title: 'Run', progressDescription: '' });
   const finished: unknown[] = [];
@@ -27,10 +27,7 @@ function setup(fail: 'tab-result' | 'log-row' | 'log-row-twice' | 'telemetry' | 
       logFinish: async (_input: unknown, outcome: { status: string }) => ({
         state: outcome.status,
         durationMs: 1
-      }),
-      track: () => {
-        if (fail === 'telemetry') throw new Error('telemetry down');
-      }
+      })
     } as never,
     input: { operationId: 'op', ...(activity ? { activity } : {}) } as never,
     verdict: {
@@ -111,16 +108,13 @@ describe('publication', () => {
     expect(finished).toEqual(['threw', { state: 'unknown', durationMs: 1 }]);
   });
 
-  it('settles the run when the log row cannot end at all, or telemetry throws', async () => {
-    for (const fail of ['log-row-twice', 'telemetry'] as const) {
-      const { publish, row } = setup(fail);
-      const { reported } = await publish('success');
-      expect({ fail, status: reported.status, row: row() }).toEqual({
-        fail,
-        status: 'success',
-        row: 'completed'
-      });
-    }
+  it('settles the run when the log row cannot end at all', async () => {
+    const { publish, row } = setup('log-row-twice');
+    const { reported } = await publish('success');
+    expect({ status: reported.status, row: row() }).toEqual({
+      status: 'success',
+      row: 'completed'
+    });
   });
 
   it('ends the executing mark of a tab whose result was lost, with what the run did', async () => {

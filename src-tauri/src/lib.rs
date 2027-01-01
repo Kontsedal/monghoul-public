@@ -1,5 +1,4 @@
 use log::{info, warn};
-use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -37,39 +36,6 @@ mod tests_mas;
 /// Windows has no mode to set, so nothing there reads this.
 #[cfg_attr(not(unix), allow(dead_code))]
 const LOG_SWEEP_INTERVAL: Duration = Duration::from_secs(30);
-
-/// Generate a stable device fingerprint from the OS-level machine ID.
-///
-/// Uses the machine-uid crate, which reads:
-///   - macOS: IOPlatformUUID (hardware UUID, survives OS reinstalls)
-///   - Linux: /etc/machine-id
-///   - Windows: MachineGuid from registry
-///
-/// Returns a 32-char hex SHA-256 hash, or `None` when the id cannot be read.
-fn get_device_fingerprint() -> Option<String> {
-    fingerprint_from_lookup(machine_uid::get().map_err(|e| e.to_string()))
-}
-
-/// The fingerprint for one machine-id lookup. A failed lookup, or an id that is only white space,
-/// has none: hashing a placeholder gave every such machine one shared identity. The id is hashed
-/// as it was read, so a machine whose lookup works keeps its fingerprint.
-fn fingerprint_from_lookup(lookup: Result<String, String>) -> Option<String> {
-    let machine_id = lookup.ok().filter(|id| !id.trim().is_empty())?;
-    Some(fingerprint_from_machine_id(&machine_id))
-}
-
-/// The derivation half, split from the OS read so it can be asserted.
-///
-/// SHA-256 of the machine id, first 32 hex characters. Telemetry identifies the device by it, so
-/// the mapping is a compatibility surface rather than an implementation detail: change it and
-/// every device looks like a new one.
-fn fingerprint_from_machine_id(machine_id: &str) -> String {
-    let hash = Sha256::digest(machine_id.as_bytes());
-    // sha2 0.11 (digest 0.11) returns a hybrid-array `Array` that does not implement LowerHex,
-    // so hex-encode the bytes by hand. The output is what `{:x}` gives.
-    let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
-    hex[..32].to_string()
-}
 
 /// The `-dev` sibling of the app data directory, for a debug build.
 ///

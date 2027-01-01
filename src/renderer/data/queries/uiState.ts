@@ -32,13 +32,6 @@ export const getKeybindingOverridesQuery = defineQuery({
   staleTime: NEVER_STALE_MS
 });
 
-/** Preference reads; a setter invalidates only where a second reader would go stale. */
-export const getTelemetryEnabledQuery = defineQuery({
-  id: 'uiState.getTelemetryEnabled',
-  key: () => [],
-  fetcher: ({ signal, deps }) => deps.trpc.uiState.getTelemetryEnabled.query(undefined, { signal })
-});
-
 /** Read when the settings drawer opens; it cannot change within a launch. */
 export const getSecretsStatusQuery = defineQuery({
   id: 'system.getSecretsStatus',

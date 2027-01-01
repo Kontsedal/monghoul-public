@@ -9,10 +9,8 @@ import {
   MONGODB_PROVIDER,
   type ProviderRegistry
 } from '@sidecar/providers/providerRegistry';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { createCallerFactory, providerErrorCode } from '@sidecar/trpc';
 import { rejection } from '@tests/helpers/rejection';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 
 /**
  * The Database Map's provider seam: the router picks the map provider of the profile's provider; a
@@ -143,21 +141,6 @@ describe('the map provider seam', () => {
       ['check', 'p1']
     ]);
     expect(touched).toEqual(['stopScan', 'setVerdict', 'setFindingHidden']);
-  });
-
-  it("a scan that starts sends database_map:scanned with its provider's engine", async () => {
-    const provider = fakeProvider([]);
-    provider.startScan = async () => ({ scanId: 's1', alreadyRunning: false });
-    const { caller } = setup({ providers: [provider] });
-    const telemetry = spyTelemetry();
-    try {
-      await caller.startScan({ connectionId: 'p1', dbName: 'shop' });
-      expect(telemetry.tracked).toEqual([
-        [TelemetryEvents.DATABASE_MAP_SCANNED, { provider: 'postgresql', kind: 'full' }]
-      ]);
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it('a provider with no map is refused before the model; a missing profile is NOT_FOUND', async () => {
