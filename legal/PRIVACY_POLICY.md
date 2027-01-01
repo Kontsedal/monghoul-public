@@ -46,7 +46,7 @@ After an update, the App also reads the release notes from GitHub's public relea
 
 The Website uses two analytics services. They answer different questions and they are treated differently, because only one of them stores anything in your browser.
 
-**Vercel Analytics (no consent needed).** Every visit is counted by Vercel Analytics. It sets no cookie, stores nothing in your browser, and does not identify you or follow you to other sites. It records the page you viewed, the referring site, your device type and browser, and a country derived from your IP address. We rely on legitimate interest for this, because it cannot identify you.
+**Cloudflare Web Analytics (no consent needed).** Every visit is counted by Cloudflare Web Analytics. It sets no cookie, stores nothing in your browser, and does not identify you or follow you to other sites. It records the page you viewed, the referring site, your device type, browser and operating system, page load times, and a country derived from your IP address. We rely on legitimate interest for this, because it cannot identify you.
 
 **Google Analytics (consent required).** Google Analytics 4 runs only after you accept it. On your first visit it loads with storage denied under Google Consent Mode, which means no `_ga` cookie is written and no identifier is stored:
 
@@ -78,7 +78,7 @@ If you install Monghoul from the Mac App Store or the Microsoft Store, or with F
 | **Apple (Mac App Store version)** | App distribution and updates | Handled by Apple directly | apple.com/legal/privacy |
 | **Microsoft (Microsoft Store version)** | App distribution and updates | Handled by Microsoft directly | privacy.microsoft.com/privacystatement |
 | **Google Analytics** | Website analytics, after you accept (see Section 1.5) | Page viewed, referring site, approximate location, device and browser | policies.google.com/privacy |
-| **Vercel** | Website hosting and cookieless analytics (see Section 1.5) | Page viewed, referring site, device and browser, country | vercel.com/legal/privacy-policy |
+| **Cloudflare** | Website hosting and cookieless analytics (see Section 1.5) | IP address and standard HTTP request headers, page viewed, referring site, device, browser and operating system, country, page load times | cloudflare.com/privacypolicy |
 
 **User-configured services:** The App connects to the database servers (MongoDB, PostgreSQL, ClickHouse and Redis), SSH servers, and authentication services (LDAP, Kerberos, AWS, and OpenID Connect identity providers) that you configure, and opens the SQLite files that you select. When you link a MongoDB Atlas account to a connection, the App also calls the MongoDB Atlas Administration API with the credentials you supply. When you choose Load on a remote image in a Markdown preview, the App reads that one image from its address, with no cookie or credential; the App never loads a remote image without that choice. These connections are initiated by you and governed by the respective service providers' policies.
 
