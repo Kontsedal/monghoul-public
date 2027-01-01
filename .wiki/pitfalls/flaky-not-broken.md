@@ -4,7 +4,6 @@ type: pitfall
 covers:
   - .github/workflows/ci.yml @1d598daefd84
   - docker/docker-compose.test.yml @e98dcb7749d3
-  - src/renderer/editor/mongodb/completion/completionTelemetry.ts @3920b3e23b0d
 edges:
   - {type: related, target: vitest-reporter-hides-console.md}
   - {type: related, target: bun-rejects-matcher.md}
@@ -81,7 +80,7 @@ client ends the server's side too, as `endLeftRuns` does in `postgresqlStop.inte
   `Query Tab/TreeView reaches its result` in `storiesRender.client.test.tsx` waits 5 seconds for
   that reason.
 - A hook that times out only under load can be a real cost that the load makes visible. Before you
-  call it contention, time what it loads. If `completionTelemetry.ts` imports `monaco-editor`
+  call it contention, time what it loads. If a completion file imports `monaco-editor`
   itself, each completion test file loads the real Monaco in its `beforeAll` in spite of the
-  `monacoSetup` mock, which takes seconds. It takes Monaco from `monacoSetup`, and
+  `monacoSetup` mock, which takes seconds. Import it from `monacoSetup`.
   `completionLoad.client.test.ts` holds that.

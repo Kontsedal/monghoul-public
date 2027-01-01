@@ -3,7 +3,6 @@ import { TRPCError } from '@trpc/server';
 import z from 'zod';
 import type { AtlasApiConfig } from '../../../connections/connectionsModel';
 import { logger } from '../../../platform/logger';
-import { getTelemetry, TelemetryEvents } from '../../../telemetry';
 import { procedure, requireFeatureProfile, router } from '../../../trpc';
 import { ProfileNotFoundError } from '../../providerUnavailable';
 import { type FeatureEntryDeps, featureProfile } from '../client/featureEntry';
@@ -224,15 +223,6 @@ export function createAtlasRouter(deps: AtlasDeps) {
 
         const config = toStoredConfig(req.input, projectId, clusterName, secretExpiresAt);
         await feature.set(req.input.connectionId, config);
-        // The auth type and whether an expiry was readable. No project id, no cluster name, no
-        // key. `has_secret_expiry` has its own field because the response shape is unverified
-        // against a live account, and a build that never reads an expiry looks the same as a
-        // project the account cannot list.
-        getTelemetry().track(TelemetryEvents.ATLAS_LINKED, {
-          success: true,
-          auth_type: config.authType,
-          has_secret_expiry: secretExpiresAt != null
-        });
         return {
           configured: true,
           authType: config.authType,

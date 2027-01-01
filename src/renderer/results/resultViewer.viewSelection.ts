@@ -26,7 +26,6 @@ import {
   VIEW_LABELS,
   ViewType
 } from '@renderer/results/values/resultTypes';
-import { trackEvent } from '@renderer/utils/telemetry';
 import type { QueryTab, ResultViewType } from '@shared/types';
 
 export interface ResultViewerViewSelectionCollaborators {
@@ -86,9 +85,6 @@ export function createResultViewerViewSelection(
 
   function handleViewChange(view: ViewType): void {
     currentView.set(view);
-    // Switching never leaves this process, so this event is the only record of which of the six
-    // result views people use.
-    trackEvent('result:view_changed', { view: view as ResultViewType });
     setViewTypeMutation
       .run({ id: tab.peek().id, viewType: view as ResultViewType })
       .catch(() => {});

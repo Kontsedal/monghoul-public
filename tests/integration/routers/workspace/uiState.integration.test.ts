@@ -182,19 +182,17 @@ describe('uiState router', () => {
   });
 
   describe('on-off preferences', () => {
-    it('default to on, except telemetry, which is opt-in', async () => {
-      expect(await app.caller.uiState.getTelemetryEnabled()).toBe(false);
+    it('default to on', async () => {
       expect(await app.caller.uiState.getAutoUpdateEnabled()).toBe(true);
       expect(await app.caller.uiState.getTipsEnabled()).toBe(true);
       expect(await app.caller.uiState.getAutoSchemaAnalysis()).toBe(true);
     });
 
     it('each stores independently of the others', async () => {
-      await app.caller.uiState.setTelemetryEnabled({ enabled: true });
+      await app.caller.uiState.setTipsEnabled({ enabled: false });
 
-      expect(await app.caller.uiState.getTelemetryEnabled()).toBe(true);
+      expect(await app.caller.uiState.getTipsEnabled()).toBe(false);
       expect(await app.caller.uiState.getAutoUpdateEnabled()).toBe(true);
-      expect(await app.caller.uiState.getTipsEnabled()).toBe(true);
       expect(await app.caller.uiState.getAutoSchemaAnalysis()).toBe(true);
     });
 

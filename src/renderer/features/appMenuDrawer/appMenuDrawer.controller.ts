@@ -13,7 +13,6 @@ import {
   getDateDisplayFormatQuery,
   getSchemaSampleSizeQuery,
   getSecretsStatusQuery,
-  getTelemetryEnabledQuery,
   getTipsEnabledQuery
 } from '@renderer/data/queries/uiState';
 import {
@@ -66,9 +65,6 @@ export const appMenuDrawerController = defineController((ctx) => {
   // `local<Name>` is the optimistic override the toggle writes, and
   // `override ?? server ?? default` is the coalescing: it is already override-over-seed, so no
   // seeding effect is needed.
-  const telemetrySub = createQuery(ctx, getTelemetryEnabledQuery, { key: () => [] });
-  const localTelemetry = signal<boolean | null>(null);
-  const telemetryEnabled = computed(() => localTelemetry.value ?? telemetrySub.data.value ?? false);
 
   /** Where the secrets key lives, said plainly: the OS keychain, or derived from the same file. */
   const secretsSub = createQuery(ctx, getSecretsStatusQuery, { key: () => [] });
@@ -148,19 +144,6 @@ export const appMenuDrawerController = defineController((ctx) => {
     revert();
     const message = error instanceof Error ? error.message : 'Unknown error';
     ctx.deps.toast.error(`Failed to save ${label}`, { detail: message });
-  }
-
-  function onToggleTelemetry(): void {
-    const next = !telemetryEnabled.value;
-    localTelemetry.set(next);
-    // The server also tracks a TELEMETRY_DISABLED event and toggles the telemetry client
-    // (`sidecar/workspace/workspace.ts`), so a bare persist preserves all of it. No invalidate —
-    // the optimistic `localTelemetry` is the truth.
-    void ctx.deps.trpc.uiState.setTelemetryEnabled
-      .mutate({ enabled: next })
-      .catch((error) =>
-        persistFailed('the telemetry setting', error, () => localTelemetry.set(!next))
-      );
   }
 
   function onToggleTips(): void {
@@ -367,7 +350,6 @@ export const appMenuDrawerController = defineController((ctx) => {
     secretsProtection,
     rememberPasswords,
     onRememberPasswordsChange,
-    telemetryEnabled,
     tipsEnabled,
     scanOffersEnabled,
     autoUpdateEnabled,
@@ -376,7 +358,6 @@ export const appMenuDrawerController = defineController((ctx) => {
     dateDisplayFormat,
 
     // Preferences — writes
-    onToggleTelemetry,
     onToggleTips,
     onToggleScanOffers,
     onToggleAutoUpdate,

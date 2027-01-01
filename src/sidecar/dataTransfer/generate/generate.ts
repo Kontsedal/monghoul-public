@@ -1,4 +1,3 @@
-import { MONGODB_PROVIDER_ID } from '@shared/providers/providerTypes';
 import { TRPCError } from '@trpc/server';
 import z from 'zod';
 import type { ConnectionData } from '../../connections/connectionsModel';
@@ -13,7 +12,6 @@ import type { MongoCatalogModel } from '../../providers/mongodb/catalog/mongoCat
 import { type FeatureEntryDeps, revisionOf } from '../../providers/mongodb/client/featureEntry';
 import type { MongoTransferFeature } from '../../providers/mongodb/mongodbFeatures';
 import { documentConfigSchema } from '../../schema/schemas';
-import { docCountBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import { procedure, requireFeatureProfile, router } from '../../trpc';
 import type { GenerateOptions, GenerateService } from './generateService';
 
@@ -103,12 +101,7 @@ function startGeneration(
             collectionName: params.collectionName
           })
           .catch(() => {});
-        if (status === 'completed') {
-          getTelemetry().track(TelemetryEvents.DATA_GENERATED, {
-            provider: MONGODB_PROVIDER_ID,
-            doc_count_bucket: docCountBucket(params.count)
-          });
-        } else if (status === 'failed') {
+        if (status === 'failed') {
           logger.error(
             { operationId: params.operationId, error: serializeError(error) },
             'Data generation failed'

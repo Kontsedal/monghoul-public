@@ -118,21 +118,8 @@ export class UIStateModel {
   }
 
   /** Record this boot and report what the previous one left. See the repository for why. */
-  recordLaunch(version: string) {
-    return this.repository.recordLaunch(version);
-  }
-
-  /** Close this session's record. The NEXT boot reports it. */
-  markSessionEnded() {
-    return this.repository.markSessionEnded();
-  }
-
-  async isTelemetryEnabled(): Promise<boolean> {
-    return this.repository.isTelemetryEnabled();
-  }
-
-  async setTelemetryEnabled(enabled: boolean): Promise<void> {
-    await this.repository.setTelemetryEnabled(enabled);
+  recordVersion(version: string): Promise<void> {
+    return this.repository.recordVersion(version);
   }
 
   async isAutoUpdateEnabled(): Promise<boolean> {

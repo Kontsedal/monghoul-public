@@ -56,7 +56,7 @@ thread ([script-worker](script-worker.md)).
 ```
 mongodbTabs.ts               router: tab.execute, with mongodbTabsOpen and mongodbTabsView
   └─ providers/run/queryRunCoordinator.ts   the owner of a run's lifecycle
-       └─ mongoQueryExecutor.ts         the MongoDB executor: text scan, pool, log row, telemetry
+       └─ mongoQueryExecutor.ts         the MongoDB executor: text scan, pool, log row
             └─ mongoKernel.ts           runMongoKernel: the native half of a run
                  ├─ worker/scriptHost   runScript: the script's worker thread
                  │    ├─ compileUserCode    wrap the user's source into an async IIFE

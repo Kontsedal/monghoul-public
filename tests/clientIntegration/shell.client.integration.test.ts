@@ -39,7 +39,6 @@ import {
   getAutoUpdateEnabledQuery,
   getDateDisplayFormatQuery,
   getSchemaSampleSizeQuery,
-  getTelemetryEnabledQuery,
   getTipsEnabledQuery
 } from '@renderer/data/queries/uiState';
 import type { AppDeps } from '@renderer/platform/deps';
@@ -150,19 +149,17 @@ afterAll(async () => {
   if (tempDir) rmSync(tempDir, { recursive: true, force: true });
 });
 
-describe('the app menu drawer — the six preferences (S)', () => {
+describe('the app menu drawer — the five preferences (S)', () => {
   it('reads each one off the sidecar, flips it optimistically, and persists it', async () => {
     const drawer = menu();
 
-    // Arrange the five through the wire, then refresh through the app's own handles: nothing
+    // Arrange four through the wire, then refresh through the app's own handles: nothing
     // broadcasts a `uiState` write (trap 1), so this is `arrange.ts`'s refetch move.
-    await harness.trpc.uiState.setTelemetryEnabled.mutate({ enabled: true });
     await harness.trpc.uiState.setTipsEnabled.mutate({ enabled: false });
     await harness.trpc.uiState.setAutoUpdateEnabled.mutate({ enabled: false });
     await harness.trpc.uiState.setAutoSchemaAnalysis.mutate({ enabled: false });
     await harness.trpc.uiState.setSchemaSampleSize.mutate({ size: 137 });
     await Promise.all([
-      getTelemetryEnabledQuery.invalidate(),
       getTipsEnabledQuery.invalidate(),
       getAutoUpdateEnabledQuery.invalidate(),
       getAutoSchemaAnalysisQuery.invalidate(),
@@ -173,17 +170,14 @@ describe('the app menu drawer — the six preferences (S)', () => {
     // yet — so these values prove the server half is live rather than the default.
     await waitFor(
       () =>
-        drawer.telemetryEnabled.peek() === true &&
         drawer.tipsEnabled.peek() === false &&
         drawer.autoUpdateEnabled.peek() === false &&
         drawer.autoSchemaEnabled.peek() === false &&
         drawer.schemaSampleSize.peek() === 137,
-      { label: 'the five preference subscriptions carry the sidecar’s values' }
+      { label: 'the four preference subscriptions carry the sidecar’s values' }
     );
 
     // Each toggle is optimistic FIRST — no await between the call and the read.
-    drawer.onToggleTelemetry();
-    expect(drawer.telemetryEnabled.peek()).toBe(false);
     drawer.onToggleTips();
     expect(drawer.tipsEnabled.peek()).toBe(true);
     drawer.onToggleAutoUpdate();
@@ -197,12 +191,11 @@ describe('the app menu drawer — the six preferences (S)', () => {
     // so this waits rather than asserting straight after the call.
     await waitForServer(
       async () =>
-        (await harness.trpc.uiState.getTelemetryEnabled.query()) === false &&
         (await harness.trpc.uiState.getTipsEnabled.query()) === true &&
         (await harness.trpc.uiState.getAutoUpdateEnabled.query()) === true &&
         (await harness.trpc.uiState.getAutoSchemaAnalysis.query()) === true &&
         (await harness.trpc.uiState.getSchemaSampleSize.query()) === 250,
-      { label: 'the five writes land on the row' }
+      { label: 'the four writes land on the row' }
     );
   });
 

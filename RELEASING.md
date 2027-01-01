@@ -421,7 +421,7 @@ its secrets only on a release tag.
 | Environment | Protection | Secrets |
 |---|---|---|
 | `updater-signing` | Deployment tags `v*` only. No required reviewer. | `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Only `sign-updates` uses it, and that job installs nothing |
-| `release-signing` | Deployment tags `v*` only. No required reviewer. | `APPLE_CERTIFICATE` (the `.p12`, base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` (the key ID), `APPLE_API_KEY_CONTENT` (the `.p8` text), and the optional `MIXPANEL_TOKEN` for official builds |
+| `release-signing` | Deployment tags `v*` only. No required reviewer. | `APPLE_CERTIFICATE` (the `.p12`, base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` (the key ID), and `APPLE_API_KEY_CONTENT` (the `.p8` text) |
 | `publish` | Required reviewer: the repository owner. Leave "Prevent self-review" off, or the owner cannot approve. Deployment tags `v*` only. | none |
 | `distribution` | Deployment tags `v*` only. | `WINGET_TOKEN`, a classic token with `public_repo` |
 
@@ -433,10 +433,6 @@ Add one when a second person can push release tags.
 Keep no release secret at the repository level. Delete any repository secret that no
 environment above names. Keep the two `TAURI_SIGNING_*` secrets out of `release-signing`: the build
 legs read that environment, and they must not see the updater key.
-
-`MIXPANEL_TOKEN` is not secret from users: `build-server.ts` bakes it into every shipped sidecar,
-where anyone can read it. It stays in `release-signing` so that pull request and local builds
-send no telemetry, not to keep it hidden.
 
 ### Actions
 

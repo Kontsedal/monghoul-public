@@ -106,9 +106,8 @@ Some things that *look* like smells here are **deliberate and must not be
 
 Good in-repo examples to emulate:
 
-- **`src/sidecar/telemetry/rendererEvents.ts`** and **`src/sidecar/platform/logger.ts`** — comments
-  that explain the *why* (why the renderer channel is closed at both ends, the Bun/pino
-  dev-vs-prod split).
+- **`src/sidecar/platform/logger.ts`** — comments that explain the *why* (the Bun/pino dev-vs-prod
+  split).
 - **`src/sidecar/api.ts`** — many small sub-routers composed explicitly, rather than
   one monolith.
 - **`runOuterOperation`** (`src/sidecar/operations/outerOperation.ts`) — the

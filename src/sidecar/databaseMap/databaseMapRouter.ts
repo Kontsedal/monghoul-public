@@ -9,7 +9,6 @@ import {
   requireProviderFeature
 } from '../providers/providerRegistry';
 import { ProfileNotFoundError, ProviderCapabilityError } from '../providers/providerUnavailable';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure, router } from '../trpc';
 import type { DatabaseMapModel } from './databaseMapModel';
 import { createMongoMapProvider, type MapProvider } from './mapProvider';
@@ -165,12 +164,6 @@ export function createDatabaseMapRouter({
           ...(req.input.resume ? { resume: true } : {}),
           ...(req.input.only ? { only: req.input.only } : {})
         });
-        if (!started.alreadyRunning) {
-          getTelemetry().track(TelemetryEvents.DATABASE_MAP_SCANNED, {
-            provider: provider.providerId,
-            kind: req.input.only ? 'collection' : req.input.resume ? 'resume' : 'full'
-          });
-        }
         return started;
       }),
 

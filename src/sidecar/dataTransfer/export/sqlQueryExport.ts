@@ -20,7 +20,6 @@ import {
   type SqlTableRead,
   type SqlTableReader
 } from '../../providers/sql/transfer/sqlTableReader';
-import { docCountBucket, durationBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import { movePart, PartKeptError, partPathOf, removePartialFile } from './partFile';
 import { createSqlRowSink, type SqlFileFormat, type SqlFileOptions } from './sqlRowWriters';
 import {
@@ -174,15 +173,7 @@ export function startSqlQueryExport(
       },
       // A stopped or failed export leaves a part file: it goes, and the chosen name stays as it was.
       // A part file goes unless it is whole and only its name failed.
-      log: async ({ status, durationMs, error }) => {
-        if (status === 'completed') {
-          getTelemetry().track(TelemetryEvents.EXPORT_COMPLETED, {
-            provider: input.providerId,
-            format,
-            doc_count_bucket: docCountBucket(rows),
-            duration_bucket: durationBucket(durationMs)
-          });
-        }
+      log: async ({ status, error }) => {
         if (status !== 'completed' && !(error instanceof PartKeptError)) {
           await removePartialFile(partPathOf(filePath, operationId), operationId);
         }

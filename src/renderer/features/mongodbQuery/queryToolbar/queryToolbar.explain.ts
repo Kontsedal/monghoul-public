@@ -3,7 +3,6 @@ import type { Ctx, ReadSignal } from '@kontsedal/olas-core';
 import { createMutation, signal } from '@kontsedal/olas-core';
 import { bindFor } from '@renderer/data/queries/rootQueries';
 import { tabGetQuery } from '@renderer/data/queries/tab';
-import { trackEvent } from '@renderer/utils/telemetry';
 import type { QueryResult, QueryTab } from '@shared/types';
 import type { MongodbVerbosity } from './queryToolbar.explainMenu';
 
@@ -98,7 +97,6 @@ export function createExplainRun(ctx: Ctx, collaborators: ExplainRunCollaborator
         explainVerbosity: verbosity.peek()
       });
       const executionTimeMs = ctx.deps.now() - startTime;
-      trackEvent('explain:opened', { success: Boolean(result.success) });
       if (result.success) {
         applyExplainResult({
           success: true,

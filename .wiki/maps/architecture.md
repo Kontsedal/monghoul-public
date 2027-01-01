@@ -47,6 +47,4 @@ and the question it answers. Back to [the router](../index.md).
 
 ## Telemetry
 
-- [telemetry](../modules/telemetry.md): where are the telemetry provider, the bucketing and the no-PII rules?
-- [provider-agnostic-telemetry](../decisions/provider-agnostic-telemetry.md): why a provider interface, and how is personal data kept out?
-- [telemetry-tracking](../guides/telemetry-tracking.md): which events does the app send, with which buckets?
+- [no-telemetry](../decisions/no-telemetry.md): why does the app send no usage data, and which unused columns stay?

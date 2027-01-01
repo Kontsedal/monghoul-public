@@ -236,11 +236,6 @@ export class ProviderProfilesRepository {
     return this.rows.providerOf(id);
   }
 
-  /** Every row, of any provider. */
-  count(): Promise<number> {
-    return this.rows.count();
-  }
-
   /** Whether any row, of any provider, has this name. */
   nameExists(name: string): Promise<boolean> {
     return this.rows.nameExists(name);

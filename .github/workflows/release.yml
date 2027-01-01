@@ -166,7 +166,6 @@ jobs:
       # none of its .sig files, and `sign-updates` signs the updater file with the real key.
       - name: Build, sign and smoke-test
         env:
-          MIXPANEL_TOKEN: ${{ secrets.MIXPANEL_TOKEN }}
           APPLE_CERTIFICATE: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_CERTIFICATE || '' }}
           APPLE_CERTIFICATE_PASSWORD: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
           APPLE_SIGNING_IDENTITY: ${{ startsWith(matrix.target, 'mac-') && env.MAC_SIGNING == 'developer-id' && secrets.APPLE_SIGNING_IDENTITY || '' }}

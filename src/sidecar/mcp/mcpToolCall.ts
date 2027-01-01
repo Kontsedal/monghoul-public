@@ -10,7 +10,6 @@ import {
   ProviderCapabilityError,
   ProviderUnavailableError
 } from '../providers/providerUnavailable';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { providerRefusal } from './access/mcpProviderGate';
 import type { MCPScopeGuard } from './access/mcpScopeGuard';
 import type { MCPSettingsManager } from './access/mcpSettings';
@@ -130,7 +129,6 @@ export async function invokeTool(
       error: `Blocked tool: ${name}, the saved tool switches cannot be read`,
       durationMs: Date.now() - startedAt
     });
-    track(name, false);
     return queryRefusal(name, toolArgs, 'TOOL_BLOCKED', {
       status: 'blocked',
       toolName: name,
@@ -144,7 +142,6 @@ export async function invokeTool(
       error: `Blocked tool: ${name}`,
       durationMs: Date.now() - startedAt
     });
-    track(name, false);
     return queryRefusal(name, toolArgs, 'TOOL_BLOCKED', {
       status: 'blocked',
       toolName: name,
@@ -159,7 +156,6 @@ export async function invokeTool(
       error: `Blocked category: ${block.category}`,
       durationMs: Date.now() - startedAt
     });
-    track(name, false);
     return queryRefusal(name, toolArgs, 'CATEGORY_BLOCKED', {
       status: 'blocked',
       toolName: name,
@@ -176,7 +172,6 @@ export async function invokeTool(
       error: firstToolText(denial as MCPToolResult),
       durationMs: Date.now() - startedAt
     });
-    track(name, false);
     return QUERY_ANSWERS.has(name)
       ? queryRefusal(name, toolArgs, 'OUT_OF_SCOPE', {
           message: firstToolText(denial as MCPToolResult) ?? 'Out of MCP scope.'
@@ -193,7 +188,6 @@ export async function invokeTool(
       error: refusal.message,
       durationMs: Date.now() - startedAt
     });
-    track(name, false);
     return queryRefusal(name, toolArgs, refusal.code, {
       status: 'error',
       code: refusal.code,
@@ -224,9 +218,7 @@ export async function invokeTool(
       ...(engine === undefined ? {} : { engine }),
       transportGeneration
     };
-    const gated = await deps.approvals.gate(input);
-    track(name, gated.isError !== true);
-    return gated;
+    return await deps.approvals.gate(input);
   }
 
   // Before the handler, since four of these tools destroy their subject.
@@ -240,7 +232,6 @@ export async function invokeTool(
     const failed = result?.isError === true;
     // A SELF_GATED handler that raised an approval owns the row the broker opened for it.
     if (store.ownsAuditRow || (!failed && NO_AUDIT_ON_SUCCESS.has(name))) {
-      track(name, !failed);
       return result;
     }
     await record(deps, {
@@ -252,7 +243,6 @@ export async function invokeTool(
       tabId: store.tabId,
       operationLogId: store.operationLogId
     });
-    track(name, !failed);
     return result;
   } catch (err) {
     // Tools answer rather than throw, so this is a bug, recorded in the trail.
@@ -266,7 +256,6 @@ export async function invokeTool(
       tabId: store.tabId,
       operationLogId: store.operationLogId
     });
-    track(name, false);
     // A provider refusal is still an answer with a code; anything else goes to the SDK.
     if (err instanceof ProviderUnavailableError) {
       return queryRefusal(name, toolArgs, err.code, {
@@ -297,9 +286,4 @@ async function record(
   await deps.activity.record(input).catch((err: unknown) => {
     logger.warn({ err, tool: input.toolName }, 'Failed to record MCP activity');
   });
-}
-
-/** Tool-level truth: a call's success is its `isError`, not the transport's status code. */
-function track(tool: string, success: boolean): void {
-  getTelemetry().track(TelemetryEvents.MCP_TOOL_CALLED, { tool, success });
 }

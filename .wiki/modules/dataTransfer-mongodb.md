@@ -131,8 +131,7 @@ The `export` router also holds `exportSqlResult`, on
   tree after the import (`navigate-to-collection`).
 - An import ends with `ImportStoppedError` when the server takes no more writes, also without Stop
   on first error, because each later batch would fail too. The text says how many it imported.
-- A copy's toast counts the documents the target refused. The copy reports `COLLECTION_COPIED` from
-  the sidecar, because a worker thread has its own module registry and its telemetry is a stub.
+- A copy's toast counts the documents the target refused.
 - An import, a generation and a copy call `collectionWritten` on the target on each outcome,
   failed and cancelled too, because such a run may have created the collection.
 

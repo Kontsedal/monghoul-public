@@ -14,7 +14,6 @@ covers:
 edges:
   - {type: uses, target: api-composition.md}
   - {type: uses, target: storage.md}
-  - {type: uses, target: telemetry.md}
   - {type: uses, target: mcp.md}
   - {type: uses, target: providers.md}
   - {type: related, target: ../decisions/sidecar-auth-token.md}
@@ -77,7 +76,7 @@ itself again through the same binary.
 `startApplication()` runs each step in order. A step takes what it needs as arguments and returns
 what it built, and it pushes the close of what it built on the module's one `DisposalStack`. There
 is no module variable that a later step reads. `startApplication()` returns the application: its
-port, its runtime, its models, its MCP host and its telemetry.
+port, its runtime, its models and its MCP host.
 
 ### 1. The store, the secrets, the models and the runtime
 
@@ -95,9 +94,6 @@ port, its runtime, its models, its MCP host and its telemetry.
   `SidebarTreeModel` comes before `FavoriteQueriesModel`, because the favorites model writes the
   sidebar node of a favorite.
 - `MCPSettingsManager.init()`, then `MCPActivityModel` over it.
-- `startTelemetry()` builds `TelemetryService` and calls `init()`. The `getFingerprint` callback
-  reads `getDeviceFingerprint`, and the random `deviceId` is the fallback identity. See
-  [telemetry](telemetry.md).
 - `startRuntime()` calls `createProviderRuntime` once, with `{ authorizeRun }`. See
   [providers-runtime](providers-runtime.md).
 - `buildTransports()` builds `DatabaseMapModel`, the map providers of PostgreSQL, ClickHouse and
@@ -195,10 +191,9 @@ after the runtime, hands it the tool context with `setDependencies`, and awaits 
   (`applySettings`). Without the await, the URL is read before the server starts. See
   [boot-critical-path](../decisions/boot-critical-path.md).
 
-After MCP starts, `recordLaunch()` records the launch (`uiStateModel.recordLaunch`). It reports the previous
-session as `app:shutdown`, with `clean` set when that session wrote an end time. It reports
-`app:first_run` or `app:updated`, then `app:started`. A failure here is logged at debug level,
-because telemetry must not stop a boot.
+After MCP starts, `recordVersion()` stores the version that ran in `ui_state.last_version`.
+`storeBackup.ts` names the backup before the next upgrade after it. A failure is logged as a warning
+and does not stop a boot.
 
 ## Graceful shutdown
 
@@ -216,16 +211,13 @@ the same stack before it exits, so it closes exactly what it built. The order:
    unattended MCP operations of its generation. It also expires the approvals still pending under it
    (`endTransportGeneration` with the operations model and the runtime's approval broker). Then it
    closes the sessions and the listener.
-2. `markSessionEnded` closes the session record. It runs before the steps that can hang, because a
-   missing end time reads as a crash at the next boot.
-3. `operationsModel.stopAll()` ends the running workers and operations.
-4. `stopWarmScriptWorker()` ends the script workers that wait for a run.
-5. Stop the event loop stall watch. Then call the runtime's `dispose()` once. It stops the approval
+2. `operationsModel.stopAll()` ends the running workers and operations.
+3. `stopWarmScriptWorker()` ends the script workers that wait for a run.
+4. Stop the event loop stall watch. Then call the runtime's `dispose()` once. It stops the approval
    broker's timers, then closes each engine's clients, then the SSH tunnels. See
    [providers-runtime](providers-runtime.md).
-6. `telemetryService.shutdown()` flushes the pending events.
-7. `AppDatabase.close()` closes SQLite.
-8. Log "Shutdown complete" and call `flushLoggerAndExit(0)`.
+5. `AppDatabase.close()` closes SQLite.
+6. Log "Shutdown complete" and call `flushLoggerAndExit(0)`.
 
 ## Host watch
 

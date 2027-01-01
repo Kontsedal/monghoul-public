@@ -11,7 +11,6 @@ covers:
   - src/sidecar/providers/redis/transfer/redisKeysImportLines.ts @5528c630c55c
   - src/sidecar/providers/redis/transfer/redisKeysImportBlock.ts @47a4f0fa9214
   - src/sidecar/providers/redis/catalog/redisScan.ts @a4962dbe0d61
-  - src/sidecar/providers/redis/redisTrack.ts @3df665f27acf
   - src/sidecar/dataTransfer/export/redisKeysExport.ts @54a9ddea05f9
   - src/sidecar/dataTransfer/export/redisKeysExportRouter.ts @f17ccf9f7714
   - src/sidecar/dataTransfer/import/redisKeysImport.ts @534d689fd1a0
@@ -36,7 +35,6 @@ edges:
   - {type: tested-by, target: ../../src/sidecar/providers/redis/transfer/__tests__/redisKeysExportRead.unit.test.ts}
   - {type: tested-by, target: ../../src/sidecar/providers/redis/transfer/__tests__/redisKeysExportLines.unit.test.ts}
   - {type: tested-by, target: ../../src/shared/providers/redis/__tests__/redisKeysImport.unit.test.ts}
-  - {type: tested-by, target: ../../src/sidecar/providers/redis/__tests__/redisTrack.unit.test.ts}
   - {type: tested-by, target: ../../tests/integration/providers/redis/redisKeysExport.integration.test.ts}
   - {type: tested-by, target: ../../tests/integration/providers/redis/redisKeysImport.integration.test.ts}
 last_verified: 2026-12-22
@@ -70,7 +68,6 @@ after it writes the summary, and the import refuses a file with no summary. Keep
 | `sidecar/dataTransfer/import/redisKeysImportRouter.ts` | The route `redisImport`. |
 | `exportCollectionModal.redis.ts`, `redisExportOptions.tsx` | The export window's Redis part. |
 | `importIntoCollectionModal.redis.ts`, `redisImportOptions.tsx` | The import window's Redis part. |
-| `sidecar/providers/redis/redisTrack.ts` | Each Redis telemetry payload and the allow list. |
 
 The paths in the table are under `src/`. The four window files are under
 `src/renderer/features/modals/dataTransfer/`.
@@ -261,13 +258,6 @@ items a call, 200 keys a facts read, 1,000,000 keys, 128 MiB of keys seen and 4 
   a long key.
 - On a connection that may not import, the window turns the mode and the Replace warning off and
   puts the refusal last, above Start.
-
-## Telemetry
-
-- `redisTrack.ts` holds each Redis payload. `redisKeysExportPayload` and `redisKeysImportPayload`
-  send `format: 'jsonl'` and the counts as buckets.
-- `REDIS_TELEMETRY_FIELDS` is the allow list. A test holds each payload to it, with planted keys,
-  passwords, hosts and names. Export and import add no event name.
 
 ## How to change the common things
 

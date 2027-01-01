@@ -22,7 +22,6 @@ import { TRPCError } from '@trpc/server';
 import { nanoid } from 'nanoid';
 import type { ActivityFinish } from '../../operations/operationLogsService';
 import { logger, serializeError } from '../../platform/logger';
-import { docCountBucket, durationBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import { writeThroughPart } from './partFile';
 import type { QueryExportResult } from './queryResultExportService';
 import { RESULT_CHANGED_TEXT } from './resultExportSource';
@@ -138,12 +137,6 @@ export async function exportRedisResult(
       state: 'success',
       counts: { returned: String(count) },
       transfer: { format: input.format }
-    });
-    getTelemetry().track(TelemetryEvents.EXPORT_COMPLETED, {
-      provider: 'redis',
-      format: input.format,
-      doc_count_bucket: docCountBucket(count),
-      duration_bucket: durationBucket(performance.now() - started)
     });
     return { success: true, documentCount: count, filePath };
   } catch (error) {

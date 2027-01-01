@@ -58,7 +58,7 @@ export function queryRouters(deps: Pick<RouterDependencies, 'runtime' | 'workspa
 ## Convention
 
 Every router factory:
-1. Receives a single object of typed deps, declared as an interface beside it (`ConnectionTreeDeps`, `TabsDeps`). `createTelemetryRouter()` needs none and takes no argument.
+1. Receives a single object of typed deps, declared as an interface beside it (`ConnectionTreeDeps`, `TabsDeps`).
 2. Returns the result of `router({...})`.
 
 ## Where the code is

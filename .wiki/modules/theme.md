@@ -265,8 +265,7 @@ active-theme writes one after another.
   `derivePaletteColors(palette)` and sets the `--color-*` variables on `:root`.
 - With no active theme stored, `ThemeProvider` takes Monghoul Dark or Monghoul Light from the
   system's color scheme and saves that choice one time.
-- A theme change calls the `themes.setActive` mutation. `theme:changed` is its telemetry event, and
-  not a signal that the window listens to.
+- A theme change calls the `themes.setActive` mutation.
 - A live font edit fires `events.themeEditorFontChanged`. `useMonacoEditor` listens and updates the
   font with no remount. A live color edit reaches Monaco through `currentTheme`.
 - `monaco.ts` derives the current line (`currentLineBackground`, halfway from `--color-background` to

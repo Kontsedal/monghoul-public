@@ -10,7 +10,6 @@ import type { ConnectionData } from '../../../connections/connectionsModel';
 import type { OperationsModel } from '../../../operations/operationsModel';
 import type { FeatureContext } from '../../../operations/outerOperation';
 import { logger } from '../../../platform/logger';
-import { getTelemetry, sampleSizeBucket, TelemetryEvents } from '../../../telemetry';
 import type { DisposeReason } from '../../profile/profileResources';
 import { ProfileNotFoundError, StaleProfileRevisionError } from '../../providerUnavailable';
 import type { MongoCatalogModel } from '../catalog/mongoCatalogModel';
@@ -282,11 +281,6 @@ export class SchemaService {
       if (keptNewer) {
         logger.info({ dbName, collectionName }, 'A newer analysis was stored first; kept it');
       }
-      // Here rather than in each caller, so a background request that joined a run already
-      // going is not counted twice.
-      getTelemetry().track(TelemetryEvents.SCHEMA_ANALYZED, {
-        sample_size_bucket: sampleSizeBucket(sampleSize)
-      });
 
       // An assistant's analysis shows no toast: its tool answers it.
       if (operationId && this.operationsModel && request.origin !== 'mcp') {

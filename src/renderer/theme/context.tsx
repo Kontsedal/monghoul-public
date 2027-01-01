@@ -4,7 +4,6 @@ import { useQuery } from '@kontsedal/olas-react';
 import { trpcClient } from '@renderer/platform/client';
 import { logger } from '@renderer/utils/logger';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { isDarkColor } from './colors';
 import { DEFAULT_THEME_VALUES, getDefaultTheme } from './defaults';
 import { applyThemeReported } from './reportedApply';
 import { validateTheme } from './resolver';
@@ -22,28 +21,6 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
-
-/**
- * Report the applied theme as telemetry context, on a real apply only: the live preview would send
- * one per drag frame. Fire-and-forget.
- */
-function reportThemeContext(theme: ThemeConfig): void {
-  // The resolved background, read back from the document variable just written.
-  const bg =
-    typeof document === 'undefined'
-      ? ''
-      : getComputedStyle(document.documentElement).getPropertyValue('--color-background').trim();
-  if (!bg) return;
-  /* `try` around the call too: a mocked client without the route throws synchronously, which
-     must not fail the theme. */
-  try {
-    void trpcClient.telemetry.setThemeContext
-      .mutate({ theme: theme.id, mode: isDarkColor(bg) ? 'dark' : 'light' })
-      .catch(() => {});
-  } catch {
-    // Reporting is best-effort. A theme that applied is not a failure because nobody counted it.
-  }
-}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
   const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(DEFAULT_THEME_VALUES);
@@ -129,7 +106,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }): Reac
         currentThemeJSONRef.current = themeJSON;
         setCurrentTheme(theme);
         applyThemeReported(theme);
-        reportThemeContext(theme);
       }
     } catch (error) {
       logger.error('Failed to load theme', error);
@@ -137,7 +113,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }): Reac
       if (fallbackTheme.id !== currentTheme.id) {
         setCurrentTheme(fallbackTheme);
         applyThemeReported(fallbackTheme);
-        reportThemeContext(fallbackTheme);
       }
     } finally {
       setIsLoading(false);

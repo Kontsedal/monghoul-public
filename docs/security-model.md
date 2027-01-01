@@ -378,14 +378,8 @@ What the pipeline does not stop:
 
 ## Telemetry
 
-Only an official build sends telemetry: `scripts/release/build-server.ts` bakes `MIXPANEL_TOKEN`, and with
-no token `src/sidecar/telemetry/telemetryService.ts` sends nothing ("uses the no-op provider when no
-token is configured" in `src/sidecar/telemetry/__tests__/telemetryService.unit.test.ts`). It is off on a new
-install. The switch "Anonymous usage analytics", in the settings drawer and on the first-run screen,
-turns it on, and turns it off after one last event that records the opt-out. An install from before
-3.0.0 keeps its stored setting, which was on by default. The events hold no query text, no names of databases,
-tables or collections, no data and no credentials. [`PRIVACY_POLICY.md`](../legal/PRIVACY_POLICY.md)
-lists each group of events.
+The app has none. `.wiki/guides/outside-servers.md` lists each server that the app contacts on its
+own.
 
 ## Known limits
 

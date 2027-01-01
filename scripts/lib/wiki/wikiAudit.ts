@@ -102,7 +102,6 @@ const FOREIGN_PREFIXES = [
   'src/auth/',
   'src/path/',
   'src/renderer/Users/',
-  'src/sidecar/telemetry/providers/',
   'src-tauri/binaries/',
   'src-tauri/target/'
 ];

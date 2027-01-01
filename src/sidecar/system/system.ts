@@ -8,7 +8,6 @@ import { installChannel } from '../platform/installKind';
 import { logger } from '../platform/logger';
 import { appPaths } from '../platform/paths';
 import { APP_VERSION } from '../platform/version';
-import { getTelemetry, preferenceChange, TelemetryEvents } from '../telemetry';
 import { procedure, router } from '../trpc';
 import { readLogTail } from './logTail';
 
@@ -58,7 +57,6 @@ export function createSystemRouter(deps: {
      * the wrong tool: it is an attachment with server logs and operations, which hold collection
      * names. Every field here is a build constant, a coarse platform string or an id this app
      * generated (the device id names the install); no connection, collection, query or home path.
-     * It meets the privacy bar of `guides/telemetry-tracking.md`.
      */
     getSupportInfo: procedure.query(async () => ({
       version: APP_VERSION,
@@ -150,11 +148,6 @@ export function createSystemRouter(deps: {
         secretsFallback
           .choose(req.input.mode, req.input.deleteStoredPasswords)
           .then((answer) => {
-            // One of the app's own options, which the privacy policy's preference line covers.
-            getTelemetry().track(
-              TelemetryEvents.PREFERENCE_CHANGED,
-              preferenceChange('remember_passwords', req.input.mode)
-            );
             return answer;
           })
           .catch((error) => {

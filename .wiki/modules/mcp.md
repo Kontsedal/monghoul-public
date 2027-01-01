@@ -48,7 +48,7 @@ that you add for one transport only gives the two transports different answers.
 |---|---|
 | The listener, the request checks, sessions, the SSE heartbeat, the token, what an MCP stop ends | [mcp-transport](mcp-transport.md) |
 | The allowlist, the scope guard, the listings that hide rows, SQL that names another database, hidden values | [mcp-scope](mcp-scope.md) |
-| The wrapper's order, tool switches, risk and permission rows, session trust, write protection, approvals, the audit trail, telemetry | [mcp-gate](mcp-gate.md) |
+| The wrapper's order, tool switches, risk and permission rows, session trust, write protection, approvals, the audit trail | [mcp-gate](mcp-gate.md) |
 | The tool names, the groups, lazy exposure, the prompt, the 1.x names, the rules of single tools | [mcp-tools](mcp-tools.md) |
 | What an assistant can read and write on a Redis connection | [redis-ai-access](redis-ai-access.md) |
 | A call from client to answer | [mcp-tool-call](../flows/mcp-tool-call.md) |

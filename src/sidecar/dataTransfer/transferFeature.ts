@@ -15,7 +15,6 @@ import {
   viewDefinitionFrom
 } from '../providers/mongodb/catalog/collectionCopy';
 import type { AdminClients } from '../providers/mongodb/client/adminClients';
-import { docCountBucket, getTelemetry, TelemetryEvents } from '../telemetry';
 import { fileNameOfCollection } from './collectionFileNames';
 import type { ExportService } from './export/exportService';
 import { writeThroughPart } from './export/partFile';
@@ -565,12 +564,6 @@ export class TransferFeature {
       (result: { documentCount: number; skippedCount?: number }) => {
         // Documents the target refused, most often a duplicate `_id`.
         const skipped = Number(result.skippedCount ?? 0);
-        // Not from the worker, whose `getTelemetry()` is an uninitialised stub.
-        getTelemetry().track(TelemetryEvents.COLLECTION_COPIED, {
-          cross_connection: source.id !== target.id,
-          doc_count_bucket: docCountBucket(Number(result.documentCount ?? 0)),
-          had_skipped: skipped > 0
-        });
         const skippedMsg = skipped > 0 ? ` (${skipped.toLocaleString()} skipped)` : '';
         this.rows.setOnSuccess(context.operationId, [
           {

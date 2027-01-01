@@ -8,7 +8,6 @@
  */
 import type { AppDeps } from '@renderer/platform/deps';
 import { type LogCommandId, openLogsCommand } from '@renderer/platform/logCommands';
-import { notePaletteAction } from '@renderer/utils/telemetryRollup';
 import { type CommandConnection, DELETED_CONNECTION_TEXT } from './commandPalette.commands';
 import type { CommandCandidate } from './commandPalette.types';
 
@@ -40,8 +39,7 @@ export function logCommandHolds(
 /**
  * Enter on a log command row: the Logs window with the scope the row bound when the palette
  * opened, which a chord's run cannot carry, and nothing else. No read of the target, no connect,
- * no retry. A deleted profile's command runs nothing and says why. Telemetry records the command
- * ID only.
+ * no retry. A deleted profile's command runs nothing and says why.
  */
 export function runLogCommand(
   deps: Pick<AppDeps, 'modals' | 'toast'>,
@@ -56,11 +54,10 @@ export function runLogCommand(
   // After the palette's own close, as a command's run is (`runPaletteCommand`), so its focus
   // return cannot land after the window's first focus.
   setTimeout(() => {
-    const opened = openLogsCommand(
+    openLogsCommand(
       (initialFilter) => deps.modals.openRegistry('logs', { initialFilter }),
       commandId,
       result.scopeConnectionId ?? null
     );
-    if (opened) notePaletteAction(commandId);
   }, 0);
 }

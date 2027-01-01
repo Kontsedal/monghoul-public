@@ -14,8 +14,6 @@ import type {
   SqlImportBatchOutcome,
   SqlTableWriter
 } from '@sidecar/providers/sql/transfer/sqlTableWriter';
-import { TelemetryEvents } from '@sidecar/telemetry';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 
 /**
  * The run of a Generate Data into a SQL table with a fake writer: committed, refused, failed,
@@ -167,20 +165,6 @@ describe('startTableGenerate', () => {
     );
     expect(taskInfo()?.onSuccess?.[1]?.type).toBe('connectionTree:invalidate');
     expect(after).toEqual(['gen-1']);
-  });
-
-  it('a finished generation sends data:generated with the engine as `provider`', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      const { writer } = fakeWriter();
-      await run(writer, 1203).ended();
-      expect(await telemetry.next(TelemetryEvents.DATA_GENERATED)).toEqual({
-        provider: 'postgresql',
-        doc_count_bucket: '1k-10k'
-      });
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it('stops at a value the writer refuses, with the row of the run', async () => {

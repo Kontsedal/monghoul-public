@@ -17,7 +17,6 @@ import type { Ctx, ReadSignal, Signal } from '@kontsedal/olas-core';
 import { signal } from '@kontsedal/olas-core';
 import { arrayMove } from '@renderer/features/mongodbQuery/aggregationBuilder/arrayMove';
 import type { SortEnd } from '@renderer/platform/viewTypes';
-import { trackEvent } from '@renderer/utils/telemetry';
 import { sameStageShape } from './aggregationBuilder.preview';
 import type { PreviewResult } from './aggregationBuilder.types';
 import type { PipelineStage } from './codegen/pipelineCodegen';
@@ -131,9 +130,6 @@ export function createAggregationBuilderStageActions(
 
   /** Returns the new stage's id, so the view can give that stage's editor the focus. */
   const handleAddStage = (operator: string): string => {
-    // The stage OPERATOR only. It is MongoDB's vocabulary, and it is what says which stages are
-    // worth building well. The body the user writes never travels.
-    trackEvent('agg_builder:stage_added', { stage: operator });
     pushHistory();
     const def = getStageDefinition(operator);
     const newStage: PipelineStage = {
@@ -148,7 +144,6 @@ export function createAggregationBuilderStageActions(
   };
 
   const handleAddStageAt = (operator: string, atIndex: number) => {
-    trackEvent('agg_builder:stage_added', { stage: operator });
     pushHistory();
     const def = getStageDefinition(operator);
     const newStage: PipelineStage = {

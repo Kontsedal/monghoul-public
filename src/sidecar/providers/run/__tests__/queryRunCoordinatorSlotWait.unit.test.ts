@@ -66,8 +66,7 @@ function setup() {
       origin: run.origin,
       target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Read' }
     }),
-    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-    track: () => {}
+    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
   };
   coordinator.register(executor);
   const row = (operationId: string) => operations.getAll().find((op) => op.id === operationId);
@@ -207,8 +206,7 @@ describe('a run that waits for an admission slot', () => {
         origin: run.origin,
         target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Script' }
       }),
-      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-      track: () => {}
+      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
     });
     const busy = coordinator.run(input('op-busy'));
     await until(() => permits.has('op-busy'));

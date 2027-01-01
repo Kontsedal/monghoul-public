@@ -67,7 +67,7 @@ export interface OuterOperationOptions
    */
   failureToast?: boolean;
   /**
-   * The entry's work when it ends (telemetry, a partial file); a failure here is logged and
+   * The entry's work when it ends (a partial file, a log line); a failure here is logged and
    * changes no outcome. The log row is `activity`'s.
    */
   log?: (outcome: OuterOutcome) => void | Promise<void>;

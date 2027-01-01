@@ -58,7 +58,7 @@ examples.
 - **Stop that one step** until the person accepts the risk, stated in one plain sentence. The risks:
   - A write to a user's database past write protection or a promised confirmation.
   - A migration of the store with no way back, or saved work lost on an upgrade.
-  - A secret in a log, an error, a URL, telemetry or a test fixture.
+  - A secret in a log, an error, a URL or a test fixture.
 - **Confirm the exact step** before a force-push, a deleted branch, a deleted or moved tag, a
   release or a post in someone's name. Skip it when the person asked for exactly that step.
 - **With no person present**, leave that step undone, record the question, and do the rest.
@@ -159,8 +159,6 @@ No script checks these. A reviewer asks for them.
 - **The store's schema.** A schema change is two edits that must agree: the head DDL and a new
   migration stage at the end of `src/sidecar/platform/storage/migrationStages.ts`. Never edit a stage
   that has landed. Read [`.wiki/guides/db-guide.md`](.wiki/guides/db-guide.md) first.
-- **Values baked at build time.** `scripts/release/build-server.ts` bakes `MIXPANEL_TOKEN` into the sidecar.
-  A build without it sends no telemetry.
 - **User-visible behaviour.** Update [`FEATURES.md`](FEATURES.md) in the same change, in the
   section it belongs to. What only PostgreSQL, ClickHouse, SQLite or Redis does goes in that
   engine's file in [`docs/features/`](docs/features/).

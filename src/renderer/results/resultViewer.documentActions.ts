@@ -27,7 +27,6 @@ import {
   generateUpdateCode
 } from '@renderer/results/values/documentCodegen';
 import { formatIdForDisplay } from '@renderer/results/values/idDisplay';
-import { countBucket, trackEvent } from '@renderer/utils/telemetry';
 import { checkWriteProtection } from '@renderer/utils/writeProtection';
 import type { ChartConfig, ExactTypeMark } from '@shared/types';
 import type { DocumentSelectionState } from './documentSelection';
@@ -175,8 +174,6 @@ export function createResultViewerDocumentActions(
     const target = editTargetFor('edit', document);
     if (!target) return;
     openGenerated(target, generateUpdateCode(target.collectionName, document), 'Edit Document');
-    // STARTED, not done: this opens a tab holding generated code the user still has to run.
-    trackEvent('document:edited', { provider: 'mongodb', mode: 'tab_started' });
   }
   function handleEditField(
     document: Record<string, unknown>,
@@ -293,12 +290,6 @@ export function createResultViewerDocumentActions(
       });
       if (!result.success) throw new Error(result.error || 'Delete failed');
       ctx.deps.toast.success(isBulk ? `Deleted ${documents.length} documents` : 'Deleted document');
-      // After the server accepted it. A delete the user confirmed and the server refused is not
-      // a delete, and the optimistic patch above has already been rolled back by then.
-      trackEvent('document:deleted', {
-        provider: 'mongodb',
-        count_bucket: countBucket(documents.length)
-      });
       return { deleted: true };
     } catch (err) {
       if (restoreSnapshot) {

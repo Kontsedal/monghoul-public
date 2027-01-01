@@ -1,5 +1,4 @@
 import { monaco } from '@renderer/editor/monacoSetup';
-import { attachCompletionTelemetry } from './completionTelemetry';
 
 /**
  * One Monaco completion provider for every `QueryEditor` on screen, routed by model URI.
@@ -61,9 +60,7 @@ export function ensureQueryGlobalProvider() {
         return { suggestions: [] };
       }
       const fn = queryEditorProviders.get(model.uri.toString());
-      // One place, so no item builder has to know telemetry exists. See the module header for
-      // why this is cheap on a list that rebuilds per keystroke.
-      return attachCompletionTelemetry(fn ? fn(model, position) : { suggestions: [] });
+      return fn ? fn(model, position) : { suggestions: [] };
     }
   });
 }

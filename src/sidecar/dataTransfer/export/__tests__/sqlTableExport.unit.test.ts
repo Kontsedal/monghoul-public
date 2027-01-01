@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import type { BrowseLocator } from '@shared/providers/providerTab';
 import type { SqlColumn } from '@shared/providers/sql/sqlResult';
-import { startSqlQueryExport } from '@sidecar/dataTransfer/export/sqlQueryExport';
 import {
   createSqlRowSink,
   delimitedLine,
@@ -21,10 +20,8 @@ import type {
   SqlExportTable,
   SqlTableReader
 } from '@sidecar/providers/sql/transfer/sqlTableReader';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { createCallerFactory } from '@sidecar/trpc';
 import { rejection } from '@tests/helpers/rejection';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import ExcelJS from 'exceljs';
 
 /**
@@ -278,59 +275,6 @@ describe('sqlExport.exportTable', () => {
       source: 'sidebar',
       target: { profileId: 'pg1', configRevision: 3, native: { locator: TABLE } }
     });
-  });
-
-  it('a table export and a query export send export:completed with the engine', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      const { caller, ended } = setup(fakeReader().reader);
-      await caller.exportTable(exportInput());
-      await ended('op1');
-      expect(await telemetry.next(TelemetryEvents.EXPORT_COMPLETED)).toEqual({
-        provider: 'postgresql',
-        format: 'csv',
-        doc_count_bucket: '<100',
-        duration_bucket: expect.any(String)
-      });
-
-      telemetry.tracked.length = 0;
-      const finished: string[] = [];
-      startSqlQueryExport(
-        {
-          operationsModel: new OperationsModel(),
-          operationLogsModel: {
-            owner: {
-              begin: () => {},
-              finish: async (operationId: string) => {
-                finished.push(operationId);
-              }
-            }
-          } as never
-        },
-        fakeReader({ providerId: 'clickhouse' }).reader,
-        {
-          profile: { id: 'ch1', name: 'Events', configRevision: 1 },
-          providerId: 'clickhouse',
-          operationId: 'op2',
-          filePath: join(dir, 'query.json'),
-          format: 'json',
-          options: {},
-          text: 'SELECT * FROM events',
-          database: 'default',
-          schema: null,
-          parameters: []
-        }
-      );
-      expect(await telemetry.next(TelemetryEvents.EXPORT_COMPLETED)).toEqual({
-        provider: 'clickhouse',
-        format: 'json',
-        doc_count_bucket: '<100',
-        duration_bucket: expect.any(String)
-      });
-      expect(finished).toEqual(['op2']);
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it("answers the server's error of the check, before the grant and any file", async () => {

@@ -176,7 +176,7 @@ text and takes no text from the caller. It checks in this order, before anything
   parameter pairs, the cap and the window's first row. It also has the result byte budget, the
   origin and the policy mode `['postgresql-v1', accessMode, statementClass]`.
 - `src/sidecar/providers/sql/run/sqlExecutorParts.ts` holds the parts that the SQL engines share: the
-  error envelope of a run that did not reach the server, the end of the log row and telemetry.
+  error envelope of a run that did not reach the server, and the end of the log row.
 - A statement of a script brings its script's `HeldLease` in `policy.held`, and the executor
   passes it on. Run all is on [postgresql-scripts](postgresql-scripts.md).
 - `readEditRefusal` decides before a read whether the read captures an edit snapshot. It answers

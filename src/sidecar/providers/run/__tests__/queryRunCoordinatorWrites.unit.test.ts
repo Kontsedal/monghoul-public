@@ -136,8 +136,7 @@ function harness(
       origin: run.origin,
       target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Write' }
     }),
-    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-    track: () => {}
+    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
   };
   coordinator.register(executor);
   return {
@@ -395,8 +394,7 @@ describe('a grid apply', () => {
         origin: run.origin,
         target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Rows' }
       }),
-      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-      track: () => {}
+      logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
     });
     // A run with no tab: this executor has no tab writes.
     const { tabId: _tab, ...headless } = input(false);

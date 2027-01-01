@@ -164,7 +164,6 @@ export function runPaletteCommand(
   deps: {
     runCommand: (id: string) => boolean;
     onUnavailable: () => void;
-    onRan: (id: string) => void;
     /**
      * Whether the tab the row named is still the current tab. A tab command runs on the current
      * tab, so after a change it would act on a tab the row did not name.
@@ -180,12 +179,9 @@ export function runPaletteCommand(
     }
     if (!deps.runCommand(commandId)) {
       // Only reachable if the owning surface unmounted between opening the palette and pressing
-      // Enter, since the list is built from the ids registered at open. Nothing ran, so nothing
-      // is counted.
+      // Enter, since the list is built from the ids registered at open.
       deps.onUnavailable();
-      return;
     }
-    deps.onRan(commandId);
   }, 0);
 }
 

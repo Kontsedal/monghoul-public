@@ -118,8 +118,7 @@ function harness(
       origin: run.origin,
       target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'List' }
     }),
-    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-    track: () => {}
+    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
   };
   coordinator.register(executor);
   return { coordinator, operations, writes, executions: () => executions };

@@ -1,8 +1,6 @@
 /** What the profile routes share: their deps, the typed refusals, and the saved profile a route looks up. */
 
 import type { ProfileSummary } from '@shared/providers/mongodb/mongoProfileInput';
-import { type ProfileConfig, sshOf } from '@shared/providers/sql/sqlProfile';
-import { isFileConfig } from '@shared/providers/sqlite/sqliteConfig';
 import { TRPCError } from '@trpc/server';
 import { FavoritesTargetError } from '../../connections/profileDelete';
 import { HostKeyServerChangedError } from '../../connections/profileHostKey';
@@ -44,14 +42,6 @@ export interface ProviderProfilesDeps {
    * save then keeps a typed password for the session (`secretsFallback.ts`).
    */
   storesPasswords?: () => Promise<boolean>;
-}
-
-/** The transport facts a connection event names: no host, no name, no user. */
-export function transportOf(config: ProfileConfig) {
-  return {
-    has_ssh: sshOf(config) !== undefined,
-    has_ssl: !isFileConfig(config) && config.tls.mode !== 'disable'
-  };
 }
 
 /** The text a stale save shows in the modal's existing save-error toast. */

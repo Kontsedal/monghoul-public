@@ -1,27 +1,15 @@
 import { MONGO_SCHEMA_MAX_DOCUMENTS } from '@shared/providers/mongodb/mongodbLimits';
-import { TRPCError } from '@trpc/server';
-import z from 'zod';
-import { broadcastEvent } from '../platform/eventBus';
-import { collapsedSectionsSchema, windowBoundsSchema } from '../schema/schemas';
-import {
-  getTelemetry,
-  preferenceChange,
-  TelemetryEvents,
-  type TelemetryService
-} from '../telemetry';
-
-/** `preference:changed` for one setting. Which defaults are wrong is the question it answers. */
-function track(props: { preference: string; value: boolean | number | string }): void {
-  getTelemetry().track(TelemetryEvents.PREFERENCE_CHANGED, props);
-}
-
 import {
   TREE_FILTER_NAME_MAX,
   TREE_FILTER_NAMES_MAX,
   TreeFilterLimitError
 } from '@shared/tree/treeChildFilters';
+import { TRPCError } from '@trpc/server';
+import z from 'zod';
+import { broadcastEvent } from '../platform/eventBus';
 import { childFiltersSchema } from '../providers/profile/profileInputSchema';
 import { sqlExplainRequestSchema } from '../providers/sql/run/sqlResultSchema';
+import { collapsedSectionsSchema, windowBoundsSchema } from '../schema/schemas';
 import { procedure, router } from '../trpc';
 import {
   FILTERED_DATABASE_NAME_MAX,
@@ -102,11 +90,8 @@ export function createWindowRouter(deps: { workspaceModel: WorkspaceModel }) {
   });
 }
 
-export function createUIStateRouter(deps: {
-  uiStateModel: UIStateModel;
-  telemetry?: TelemetryService;
-}) {
-  const { uiStateModel, telemetry } = deps;
+export function createUIStateRouter(deps: { uiStateModel: UIStateModel }) {
+  const { uiStateModel } = deps;
   return router({
     get: procedure.query(() => uiStateModel.get()),
     updateSidebarWidth: procedure
@@ -211,27 +196,12 @@ export function createUIStateRouter(deps: {
     updateMainWindowBounds: procedure
       .input(z.object({ bounds: windowBoundsSchema }))
       .mutation((req) => uiStateModel.updateMainWindowBounds(req.input.bounds)),
-    getTelemetryEnabled: procedure.query(() => uiStateModel.isTelemetryEnabled()),
-    setTelemetryEnabled: procedure
-      .input(z.object({ enabled: z.boolean() }))
-      .mutation(async (req) => {
-        // Send one last event before disabling so we can measure opt-out rate
-        if (!req.input.enabled && telemetry) {
-          telemetry.track(TelemetryEvents.TELEMETRY_DISABLED);
-        }
-        await uiStateModel.setTelemetryEnabled(req.input.enabled);
-        if (telemetry) {
-          await telemetry.setEnabled(req.input.enabled);
-        }
-      }),
     getAutoUpdateEnabled: procedure.query(() => uiStateModel.isAutoUpdateEnabled()),
     setAutoUpdateEnabled: procedure.input(z.object({ enabled: z.boolean() })).mutation((req) => {
-      track(preferenceChange('auto_update_enabled', req.input.enabled));
       return uiStateModel.setAutoUpdateEnabled(req.input.enabled);
     }),
     getTipsEnabled: procedure.query(() => uiStateModel.isTipsEnabled()),
     setTipsEnabled: procedure.input(z.object({ enabled: z.boolean() })).mutation((req) => {
-      track(preferenceChange('tips_enabled', req.input.enabled));
       return uiStateModel.setTipsEnabled(req.input.enabled);
     }),
     getDismissedTips: procedure.query(() => uiStateModel.getDismissedTips()),
@@ -242,12 +212,10 @@ export function createUIStateRouter(deps: {
     setDefaultResultView: procedure
       .input(z.object({ view: z.enum(['table', 'tree']).nullable() }))
       .mutation((req) => {
-        track(preferenceChange('default_result_view', req.input.view));
         return uiStateModel.setDefaultResultView(req.input.view);
       }),
     getAutoSchemaAnalysis: procedure.query(() => uiStateModel.isAutoSchemaAnalysis()),
     setAutoSchemaAnalysis: procedure.input(z.object({ enabled: z.boolean() })).mutation((req) => {
-      track(preferenceChange('auto_schema_analysis', req.input.enabled));
       return uiStateModel.setAutoSchemaAnalysis(req.input.enabled);
     }),
     getSchemaSampleSize: procedure.query(() => uiStateModel.getSchemaSampleSize()),
@@ -259,14 +227,12 @@ export function createUIStateRouter(deps: {
       // drawer offers (50/100/500), so it constrains nobody's real choice.
       .input(z.object({ size: z.number().int().min(1).max(MONGO_SCHEMA_MAX_DOCUMENTS) }))
       .mutation((req) => {
-        track(preferenceChange('schema_sample_size', req.input.size));
         return uiStateModel.setSchemaSampleSize(req.input.size);
       }),
     getDateDisplayFormat: procedure.query(() => uiStateModel.getDateDisplayFormat()),
     setDateDisplayFormat: procedure
       .input(z.object({ format: z.enum(['iso', 'local', 'relative', 'unix']) }))
       .mutation((req) => {
-        track(preferenceChange('date_display_format', req.input.format));
         return uiStateModel.setDateDisplayFormat(req.input.format);
       }),
     getKeybindingOverrides: procedure.query(() => uiStateModel.getKeybindingOverrides()),

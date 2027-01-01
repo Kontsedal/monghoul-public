@@ -66,8 +66,7 @@ function request(overrides: Partial<ApprovalRequestInput> = {}) {
 beforeEach(() => {
   broker = createApprovalBroker({
     activity: { record: async () => ({ id: `row-${nth}` }), resolve: async () => undefined },
-    broadcast: () => undefined,
-    track: () => undefined
+    broadcast: () => undefined
   });
 });
 

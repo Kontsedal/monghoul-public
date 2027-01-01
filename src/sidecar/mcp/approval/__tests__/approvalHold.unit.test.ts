@@ -54,7 +54,7 @@ describe('the hold of a gated MCP call', () => {
 
   it('gives a gated call no answer at 54.9 s and a pending answer at 55 s', async () => {
     jest.useFakeTimers();
-    broker = createApprovalBroker({ activity, broadcast: () => {}, track: () => {} });
+    broker = createApprovalBroker({ activity, broadcast: () => {} });
     let runs = 0;
     const gate = createApprovalGate({
       broker,

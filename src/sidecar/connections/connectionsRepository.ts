@@ -147,12 +147,6 @@ export class ConnectionsRepository {
     return row !== undefined;
   }
 
-  /** Every row, of any provider: the first-profile telemetry counts them all. */
-  async count(): Promise<number> {
-    const row = await this.db.select({ n: sql<number>`COUNT(*)` }).from(schema.connections).get();
-    return row?.n ?? 0;
-  }
-
   /** Every row's id, of any provider: the sidebar sync deletes nodes of ids it does not get. */
   async allIds(): Promise<string[]> {
     const rows = await this.db

@@ -55,7 +55,7 @@ The other providers keep their own code under `src/sidecar/providers/`. For a Po
 start at [postgresql-connections](postgresql-connections.md).
 
 The trap: the profile rows of every provider share the `connections` table, but `ConnectionsRepository`
-decodes only MongoDB rows. A reader that needs every row must use `count`, `nameExists` or `allIds`,
+decodes only MongoDB rows. A reader that needs every row must use `nameExists` or `allIds`,
 or it skips the rows of the other providers. A profile count, a name check and a sync that deletes
 what it does not get are such readers.
 
@@ -148,7 +148,7 @@ registers MongoDB, and when the row has a URI.
 
 - `getAll` and `list` leave out a row of another provider. `getConfigById` and `update` throw
   `ProviderUnavailableError` for it.
-- `count`, `allIds` and `nameExists` read every row. Therefore a row of another provider is in the
+- `allIds` and `nameExists` read every row. Therefore a row of another provider is in the
   profile count, keeps its sidebar folder and blocks its name.
 - `getAll` decodes each row with no database tree. `ConnectionData` has no `databases` field.
 - The repository is the MongoDB provider's row codec. `ProviderProfilesRepository` is the named gate

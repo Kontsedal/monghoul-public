@@ -255,8 +255,7 @@ async function main(): Promise<number> {
       env: {
         ...process.env,
         LOG_LEVEL: 'info',
-        MONGHOUL_DATA_DIR: dataDir,
-        DEVICE_FINGERPRINT: 'smoke-test'
+        MONGHOUL_DATA_DIR: dataDir
       },
       stdio: ['pipe', 'pipe', 'pipe']
     });

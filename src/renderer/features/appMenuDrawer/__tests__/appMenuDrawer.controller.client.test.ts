@@ -10,14 +10,12 @@
  * 2. **The fakes read signals**, as the two mixed services do, so flipping `openDrawers` or
  *    `visibility` *after* construction is what proves the controller tracks them rather than
  *    snapshotting.
- * 3. **All six prefs are olas-owned:** the controller `createQuery`s each read (driven by
+ * 3. **All five prefs are olas-owned:** the controller `createQuery`s each read (driven by
  *    `deps.trpc.uiState.get*` fetchers here) and writes through `deps.trpc.uiState.set*`. So every
  *    `writes.*` is a `mutate` fake, and a "server value" lands via `await c.waitForIdle()`.
  *
- * Two things the fakes deliberately do not represent: the telemetry write's *server-side* effects
- * (it tracks TELEMETRY_DISABLED and toggles the telemetry client), and the autoSchema /
- * sampleSize / dateFormat `invalidate` on success (fire-and-forget in the handler; the refetch it
- * triggers is an integration concern).
+ * The fakes do not represent the autoSchema, sampleSize and dateFormat `invalidate` on success. It is
+ * fire-and-forget in the handler, and the refetch it triggers is an integration concern.
  */
 import { signal } from '@kontsedal/olas-core';
 import { createTestController } from '@kontsedal/olas-core/testing';
@@ -60,7 +58,6 @@ interface SetupOptions {
   visibility?: Record<string, boolean>;
   /** olas-owned server reads; resolve via `await c.waitForIdle()`. */
   server?: {
-    telemetry?: boolean;
     autoSchema?: boolean;
     sampleSize?: number;
     autoUpdate?: boolean;
@@ -123,7 +120,6 @@ function setup(opts: SetupOptions = {}) {
   const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() };
 
   const writes = {
-    telemetry: vi.fn(async (_input: { enabled: boolean }) => ({})),
     autoSchema: vi.fn(async (_input: { enabled: boolean }) => ({})),
     sampleSize: vi.fn(async (_input: { size: number }) => ({})),
     autoUpdate: vi.fn(async (_input: { enabled: boolean }) => ({})),
@@ -142,13 +138,11 @@ function setup(opts: SetupOptions = {}) {
       }
     },
     uiState: {
-      getTelemetryEnabled: { query: vi.fn(async () => opts.server?.telemetry) },
       getAutoSchemaAnalysis: { query: vi.fn(async () => opts.server?.autoSchema) },
       getSchemaSampleSize: { query: vi.fn(async () => opts.server?.sampleSize) },
       getAutoUpdateEnabled: { query: vi.fn(async () => opts.server?.autoUpdate) },
       getDateDisplayFormat: { query: vi.fn(async () => opts.server?.dateFormat) },
       getTipsEnabled: { query: vi.fn(async () => opts.server?.tips) },
-      setTelemetryEnabled: { mutate: writes.telemetry },
       setAutoSchemaAnalysis: { mutate: writes.autoSchema },
       setSchemaSampleSize: { mutate: writes.sampleSize },
       setAutoUpdateEnabled: { mutate: writes.autoUpdate },
@@ -237,7 +231,6 @@ describe('appMenuDrawerController — initial state', () => {
     expect(c.api.foundVersion.value).toBeNull();
     expect(c.api.updateButtonLabel.value).toBe('Check for Updates');
     expect(c.api.updateButtonColor.value).toBeUndefined();
-    expect(c.api.telemetryEnabled.value).toBe(false);
     expect(c.api.tipsEnabled.value).toBe(true);
     expect(c.api.autoUpdateEnabled.value).toBe(true);
 
@@ -246,10 +239,9 @@ describe('appMenuDrawerController — initial state', () => {
 
   it('falls back to its defaults while the server values are still undefined', () => {
     // The bridge has not pushed anything yet — the state every drawer sees for the
-    // first round trip. `?? true` / `?? 50` / `?? 'iso'` are the hook's own. Telemetry is opt-in: `?? false`.
+    // first round trip. `?? true` / `?? 50` / `?? 'iso'` are the hook's own.
     const { c } = setup();
 
-    expect(c.api.telemetryEnabled.value).toBe(false);
     expect(c.api.tipsEnabled.value).toBe(true);
     expect(c.api.autoUpdateEnabled.value).toBe(true);
     expect(c.api.autoSchemaEnabled.value).toBe(true);
@@ -268,10 +260,9 @@ describe('appMenuDrawerController — initial state', () => {
 });
 
 describe('appMenuDrawerController — server values', () => {
-  it('shows the server values, for all six', async () => {
+  it('shows the server values, for all five', async () => {
     const { c } = setup({
       server: {
-        telemetry: false,
         autoSchema: false,
         sampleSize: 500,
         autoUpdate: false,
@@ -281,7 +272,6 @@ describe('appMenuDrawerController — server values', () => {
     });
     await c.waitForIdle();
 
-    expect(c.api.telemetryEnabled.value).toBe(false);
     expect(c.api.tipsEnabled.value).toBe(false);
     expect(c.api.autoUpdateEnabled.value).toBe(false);
     expect(c.api.autoSchemaEnabled.value).toBe(false);
@@ -294,16 +284,16 @@ describe('appMenuDrawerController — server values', () => {
   it('keeps the local override when the server value disagrees', async () => {
     // Override-over-seed: the optimistic `local` value wins over the olas read, as in
     // `local ?? sub.data ?? default`.
-    const { c } = setup({ server: { telemetry: true } });
+    const { c } = setup({ server: { tips: false } });
     await c.waitForIdle();
-    expect(c.api.telemetryEnabled.value).toBe(true);
+    expect(c.api.tipsEnabled.value).toBe(false);
 
-    c.api.onToggleTelemetry();
-    expect(c.api.telemetryEnabled.value).toBe(false);
+    c.api.onToggleTips();
+    expect(c.api.tipsEnabled.value).toBe(true);
 
     // A later settle of the same server value must not clobber the optimistic override.
     await c.waitForIdle();
-    expect(c.api.telemetryEnabled.value).toBe(false);
+    expect(c.api.tipsEnabled.value).toBe(true);
 
     c.dispose();
   });
@@ -405,23 +395,7 @@ describe('appMenuDrawerController — how the credentials are protected', () => 
 describe('appMenuDrawerController — a preference that could not be saved', () => {
   const drain = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-  it('puts the switch back and says why', async () => {
-    const { c, writes, toast } = setup();
-    writes.telemetry.mockRejectedValueOnce(new Error('disk full'));
-    expect(c.api.telemetryEnabled.value).toBe(false);
-
-    c.api.onToggleTelemetry();
-    expect(c.api.telemetryEnabled.value).toBe(true);
-    await drain();
-
-    expect(c.api.telemetryEnabled.value).toBe(false);
-    expect(toast.error).toHaveBeenCalledWith('Failed to save the telemetry setting', {
-      detail: 'disk full'
-    });
-    c.dispose();
-  });
-
-  it('does the same for the three other switches', async () => {
+  it('puts each switch back and says why', async () => {
     const { c, writes, toast } = setup();
     writes.tips.mockRejectedValueOnce(new Error('disk full'));
     writes.autoUpdate.mockRejectedValueOnce(new Error('disk full'));
@@ -475,18 +449,6 @@ describe('appMenuDrawerController — a preference that could not be saved', () 
 });
 
 describe('appMenuDrawerController — preference toggles', () => {
-  it('toggles telemetry optimistically and tells the sidecar', () => {
-    const { c, writes } = setup();
-
-    expect(c.api.telemetryEnabled.value).toBe(false);
-    c.api.onToggleTelemetry();
-
-    expect(c.api.telemetryEnabled.value).toBe(true);
-    expect(writes.telemetry).toHaveBeenCalledWith({ enabled: true });
-
-    c.dispose();
-  });
-
   it('toggles tips optimistically and tells the sidecar', () => {
     const { c, writes } = setup();
 

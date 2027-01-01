@@ -445,9 +445,8 @@ async function run(channel: string | undefined): Promise<CspRunResult> {
       }
     });
     const trpc = createArrangeClient(sidecar.port, sidecar.token);
-    // As the video stage sets them: no tips and no first-run question over the journey.
+    // As the video stage sets them: no tips over the journey.
     await trpc.uiState.setTipsEnabled.mutate({ enabled: false });
-    await trpc.uiState.setTelemetryEnabled.mutate({ enabled: false });
     const world = await arrangeWorld(trpc, sidecar, work);
 
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

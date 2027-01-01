@@ -4,10 +4,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { OperationInfo } from '@shared/operations';
 import { setBundlePath } from '@sidecar/platform/workerPaths';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { activityRows, targetOf } from '@tests/helpers/app/activityRows';
 import { rejection } from '@tests/helpers/rejection';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import { createTestApp, seedConnection, type TestApp } from '@tests/helpers/testApp';
 import { MongoClient, ObjectId } from 'mongodb';
 
@@ -621,62 +619,6 @@ describe('data transfer routers', () => {
   });
 
   // import
-
-  describe('telemetry', () => {
-    it('generate, export and import name the engine as `provider`, as the SQL engines do', async () => {
-      const telemetry = spyTelemetry();
-      try {
-        const generated = ids('telgen');
-        await app.caller.generate.generateDataV2({
-          connectionId,
-          dbName: DB,
-          collectionName: generated.collectionName,
-          operationId: generated.operationId,
-          count: 5,
-          documentConfig: { fields: [literalString('title', 'generated')] }
-        });
-        await waitForOperation(generated.operationId);
-        expect(await telemetry.next(TelemetryEvents.DATA_GENERATED)).toEqual({
-          provider: 'mongodb',
-          doc_count_bucket: '<100'
-        });
-
-        const exported = ids('telexp');
-        const filePath = join(workDir, `${exported.operationId}.json`);
-        await app.caller.export.exportToJSON({
-          connectionId,
-          dbName: DB,
-          collectionName: generated.collectionName,
-          grant: app.grant(filePath, 'write'),
-          operationId: exported.operationId,
-          jsonFormat: 'array'
-        });
-        await waitForOperation(exported.operationId);
-        expect(await telemetry.next(TelemetryEvents.EXPORT_COMPLETED)).toMatchObject({
-          provider: 'mongodb',
-          format: 'json',
-          doc_count_bucket: '<100'
-        });
-
-        const imported = ids('telimp');
-        await app.caller.import.importFromJSON({
-          connectionId,
-          dbName: DB,
-          collectionName: imported.collectionName,
-          grant: app.grant(filePath, 'read'),
-          operationId: imported.operationId
-        });
-        await waitForOperation(imported.operationId);
-        expect(await telemetry.next(TelemetryEvents.IMPORT_COMPLETED)).toMatchObject({
-          provider: 'mongodb',
-          format: 'json',
-          doc_count_bucket: '<100'
-        });
-      } finally {
-        telemetry.restore();
-      }
-    });
-  });
 
   describe('import.importFromJSON', () => {
     it('inserts every document from a JSON array file', async () => {

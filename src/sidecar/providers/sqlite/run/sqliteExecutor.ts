@@ -28,12 +28,7 @@ import type {
   QueryRunInput
 } from '../../run/queryRunTypes';
 import { sqliteExecutionDigest } from '../../run/requestDigest';
-import {
-  sqlErrorEnvelope,
-  sqlLogFinish,
-  sqlOutcomeOf,
-  sqlTrack
-} from '../../sql/run/sqlExecutorParts';
+import { sqlErrorEnvelope, sqlLogFinish, sqlOutcomeOf } from '../../sql/run/sqlExecutorParts';
 import { recordedWrite } from '../../sql/writes/sqlRecordedWrite';
 import {
   profileRecheck,
@@ -352,9 +347,6 @@ export function createSqliteExecutor(
       ...(input.policy.statementClass === 'read' ? {} : { command: input.policy.command })
     }),
 
-    logFinish: (input, outcome, meta) =>
-      sqlLogFinish(deps.operationLogsModel, input, outcome, meta),
-
-    track: (input, outcome, durationMs) => sqlTrack(SQLITE_PROVIDER_ID, input, outcome, durationMs)
+    logFinish: (input, outcome, meta) => sqlLogFinish(deps.operationLogsModel, input, outcome, meta)
   };
 }

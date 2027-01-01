@@ -66,17 +66,14 @@ describe('ApprovalBroker', () => {
   let broker: ApprovalBroker;
   let activity: FakeActivity;
   let events: AtomicEvent[];
-  let telemetry: Array<{ event: string; properties?: Record<string, unknown> }>;
 
   beforeEach(() => {
     activity = fakeActivity();
     events = [];
-    telemetry = [];
     nth = 0;
     broker = createApprovalBroker({
       activity,
-      broadcast: (event) => events.push(event),
-      track: (event, properties) => telemetry.push({ event, properties })
+      broadcast: (event) => events.push(event)
     });
   });
 
@@ -107,7 +104,6 @@ describe('ApprovalBroker', () => {
   }
 
   const types = () => events.map((event) => event.type);
-  const names = () => telemetry.map((entry) => entry.event);
 
   describe('request', () => {
     it('opens a pending approval, announces it, and records it as pending', async () => {
@@ -118,7 +114,6 @@ describe('ApprovalBroker', () => {
       expect(approval.holdUntil).toBeGreaterThan(approval.requestedAt);
       expect(approval.expiresAt).toBeGreaterThan(approval.holdUntil);
       expect(types()).toEqual(['mcp:approval-requested']);
-      expect(names()).toEqual(['mcp:approval_requested']);
       expect(activity.rows).toHaveLength(1);
       expect(activity.rows[0]?.input.outcome).toBe('pending');
       expect(activity.rows[0]?.input.riskClass).toBe('destructive');
@@ -177,16 +172,6 @@ describe('ApprovalBroker', () => {
       expect(events.length).toBe(before);
       expect(activity.rows).toHaveLength(1);
       expect(broker.listPending()).toHaveLength(1);
-    });
-
-    /** Counted as the request it was, so the retry rate is measurable rather than invisible. */
-    it('still reports the request, marked as coalesced', async () => {
-      await request(retry);
-      await request(retry);
-
-      expect(names()).toEqual(['mcp:approval_requested', 'mcp:approval_requested']);
-      expect(telemetry[1]?.properties?.['coalesced']).toBe(true);
-      expect(telemetry[0]?.properties?.['coalesced']).toBeUndefined();
     });
 
     /**
@@ -326,7 +311,6 @@ describe('ApprovalBroker', () => {
       });
       expect(activity.rows).toHaveLength(1);
       expect(activity.rows[0]?.patches[0]?.outcome).toBe('rejected');
-      expect(names()).toEqual(['mcp:approval_requested', 'mcp:approval_resolved']);
     });
 
     /** A second click is a stale button, not an error. */
@@ -894,7 +878,6 @@ describe('ApprovalBroker', () => {
       expect(broker.get(second.id)?.status).toBe('rejected');
       expect(broker.listPending()).toEqual([]);
       expect(types()).toContain('mcp:approval-expired');
-      expect(names()).toContain('mcp:approval_expired');
       expect(activity.rows[0]?.patches[0]?.outcome).toBe('expired');
     });
   });
@@ -1170,7 +1153,7 @@ describe('ApprovalBroker: fingerprints, capacity and a narrower scope', () => {
   let activity: FakeActivity;
   beforeEach(() => {
     activity = fakeActivity();
-    broker = createApprovalBroker({ activity, broadcast: () => {}, track: () => {} });
+    broker = createApprovalBroker({ activity, broadcast: () => {} });
   });
   afterEach(() => broker.clearForTests());
 

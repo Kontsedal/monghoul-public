@@ -387,7 +387,7 @@ describe('createDbProxy observations', () => {
       explained: false,
       hasWriteStage: false,
       mayHaveWritten: false,
-      // The call itself is still recorded. It is what `query:executed` reports as `operation`.
+      // The call itself is still recorded.
       operations: ['find'],
       written: [],
       reshaped: false

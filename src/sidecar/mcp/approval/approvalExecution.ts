@@ -4,7 +4,6 @@
  */
 import type { MCPApprovalSummary } from '@shared/mcp/mcpApprovals';
 import { logger } from '../../platform/logger';
-import { durationBucket, TelemetryEvents } from '../../telemetry';
 import { type MCPActivityContext, runWithMCPActivityContext } from '../activity/mcpActivityContext';
 import type { BrokerEntry, MCPToolResult } from './approvalContract';
 import { firstToolText } from './approvalRecords';
@@ -13,7 +12,7 @@ import type { ApprovalStore } from './approvalStore';
 
 export function createApprovalExecution(
   store: Pick<ApprovalStore, 'get'>,
-  { track, emit, settleActivity }: ApprovalReports
+  { emit, settleActivity }: ApprovalReports
 ) {
   /**
    * Inline for a live holder, else here for `operation_get`; `executionClaimed` makes it run once.
@@ -105,7 +104,6 @@ export function createApprovalExecution(
     clearTimeout(entry.expiryTimer);
     const decidedAt = Date.now();
     const latencyMs = decidedAt - entry.summary.requestedAt;
-    const inline = entry.holders > 0;
     entry.executionClaimed = true;
     entry.summary = {
       ...entry.summary,
@@ -118,13 +116,6 @@ export function createApprovalExecution(
     entry.settledAt = decidedAt;
     entry.settle('approved');
     emit(entry, 'mcp:approval-resolved');
-    track(TelemetryEvents.MCP_APPROVAL_RESOLVED, {
-      tool: entry.summary.toolName,
-      risk: entry.summary.risk,
-      decision: 'approved',
-      inline,
-      time_to_decision: durationBucket(latencyMs)
-    });
     void settleActivity(entry, {
       approval: { decision: 'approved', decidedAt, latencyMs },
       modifiedByUser: claim.modifiedByUser,

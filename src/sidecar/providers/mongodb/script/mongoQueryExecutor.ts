@@ -14,14 +14,6 @@ import { mongoTarget } from '../../../operations/activity/mongoTarget';
 import type { OperationLogsModel } from '../../../operations/operationLogsModel';
 import { logger, serializeError } from '../../../platform/logger';
 import { watchQuery } from '../../../query/eventLoopStall';
-import {
-  docCountBucket,
-  durationBucket,
-  errorCategory,
-  getTelemetry,
-  queryShape,
-  TelemetryEvents
-} from '../../../telemetry';
 import { abortOutcome } from '../../run/abortReasons';
 import type { ExecutorOutcome, QueryExecutor, QueryRunInput } from '../../run/queryRunCoordinator';
 import { mongoExecutionDigest } from '../../run/requestDigest';
@@ -35,8 +27,7 @@ import { AUTO_RUN_NETWORK_DENIED_MESSAGE } from './sandboxGlobals';
  *
  * It owns the MongoDB half of a run: the source-text protection scan before registration, the
  * pooled client, the kernel (`mongoKernel.ts`), the tab payload, the log row with its stored
- * response, the telemetry and the report of written collections. The coordinator owns the
- * lifecycle around it.
+ * response and the report of written collections. The coordinator owns the lifecycle around it.
  */
 
 export type MongoRunInput = QueryRunInput<MongoRequest, MongoRunPolicy, ConnectionData>;
@@ -323,41 +314,6 @@ export function createMongoQueryExecutor(
         // `superseded` is a reason, not a status: the row is `cancelled`.
         ...(superseded ? { reason: 'superseded' } : {})
       };
-    },
-
-    track(input, outcome, durationMs) {
-      const origin = input.policy.sandboxOrigin;
-      // Absent when the executor threw and the coordinator built the failure itself.
-      const shape = {
-        provider: MONGODB_PROVIDER_ID,
-        ...queryShape(outcome.observations?.operations ?? [])
-      };
-      if (outcome.status === 'success') {
-        const value = outcome.result.value;
-        getTelemetry().track(TelemetryEvents.QUERY_EXECUTED, {
-          success: true,
-          duration_bucket: durationBucket(durationMs),
-          doc_count_bucket: docCountBucket(Array.isArray(value) ? value.length : 1),
-          // A human or an assistant: an AI-driven query is not evidence of what a person does.
-          origin,
-          ...shape
-        });
-      } else if (outcome.status === 'cancelled') {
-        // A query people stop is a query that took too long, and the bucket says how long they
-        // waited. Counting it as a failure would put it beside an auth error.
-        getTelemetry().track(TelemetryEvents.QUERY_CANCELLED, {
-          duration_bucket: durationBucket(durationMs),
-          origin,
-          ...shape
-        });
-      } else {
-        getTelemetry().track(TelemetryEvents.QUERY_FAILED, {
-          error_category: errorCategory(outcome.message ?? ''),
-          duration_bucket: durationBucket(durationMs),
-          origin,
-          ...shape
-        });
-      }
     }
   };
 }

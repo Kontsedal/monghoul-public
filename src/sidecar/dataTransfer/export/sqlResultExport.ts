@@ -33,7 +33,6 @@ import { postgresqlTarget } from '../../operations/activity/postgresqlTarget';
 import { sqliteActivityTarget } from '../../operations/activity/sqliteTarget';
 import type { ActivityFinish, OperationLogsService } from '../../operations/operationLogsService';
 import { logger, serializeError } from '../../platform/logger';
-import { docCountBucket, durationBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import type { WorkspaceModel } from '../../workspace/workspaceModel';
 import { CSV_BOM } from './exportWriters';
 import { writeThroughPart } from './partFile';
@@ -201,12 +200,6 @@ export async function exportSqlResult(
       state: 'success',
       counts: { returned: String(rowCount) },
       transfer: { format: input.format }
-    });
-    getTelemetry().track(TelemetryEvents.EXPORT_COMPLETED, {
-      provider: tab.providerId,
-      format: input.format,
-      doc_count_bucket: docCountBucket(rowCount),
-      duration_bucket: durationBucket(performance.now() - started)
     });
     return { success: true, documentCount: rowCount, filePath };
   } catch (error) {

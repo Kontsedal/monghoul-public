@@ -274,11 +274,3 @@ Complex DnD interactions between tree nodes.
 | Auto-dismiss | Wait 12 seconds | Tip disappears |
 | Disable tips | Footer → "Monghoul vX" → uncheck "Show contextual tips" | No more tips appear |
 
----
-
-## Telemetry
-
-| Test | Steps | Expected |
-|---|---|---|
-| Switch off | Footer → "Monghoul vX" → uncheck "Anonymous usage analytics" | No analytics sent |
-| First launch prompt | Fresh install | Welcome screen with the analytics checkbox unticked |

@@ -88,11 +88,9 @@ wait must not. A close of a client inside the section blocks each later profile 
   The tRPC router and the MCP tools (`MCPDependencies.profileService`) get the same instance.
 - The service owns create, edit, delete, disconnect, test, `updateDisplay` and the host key
   writes. No route and no tool writes a profile itself.
-- `create` counts each saved row with `count()`, checks the name, and then writes. It returns
-  the profile and the count before the write, which the route sends as the telemetry event's
-  `is_first_ever`.
+- `create` checks the name and then writes. It returns the profile.
 - `edit` reads the row, and checks the name only when the name changes.
-  It returns `{ previous, write }`. The repository update does not write the database tree.
+  It returns `{ write }`. The repository update does not write the database tree.
 - `createSql` and `editSql` do the same for a SQL or Redis profile. A SQLite save passes a
   `prepare` step, and the service runs it only after the name and the revision pass.
 - `test` writes nothing and runs outside the section. The MCP `profile_create` calls `create`.
