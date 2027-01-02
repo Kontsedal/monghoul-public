@@ -471,7 +471,7 @@ Apache License
 - `@aws-sdk/credential-provider-env` 3.972.91 (sidecar)
 - `@aws-sdk/credential-provider-ini` 3.974.2 (sidecar)
 - `@aws-sdk/credential-provider-node` 3.973.2 (sidecar)
-- `@aws-sdk/credential-providers` 3.1194.0 (sidecar)
+- `@aws-sdk/credential-providers` 3.1197.0 (sidecar)
 - `@aws-sdk/token-providers` 3.1194.0 (sidecar)
 - `@aws-sdk/xml-builder` 3.972.45 (sidecar)
 - `@smithy/credential-provider-imds` 4.6.0 (sidecar)
@@ -15598,7 +15598,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-- `react-resizable-panels` 4.27.5 (renderer)
+- `react-resizable-panels` 4.28.1 (renderer)
 
 ```
 The MIT License (MIT)
