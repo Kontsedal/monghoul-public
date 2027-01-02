@@ -9,8 +9,8 @@
  *   bun run scripts/release/build-server.ts --redis-harness [target|--all]
  *   bun run scripts/release/build-server.ts --no-trim  # keep the whole Bun runtime (see `trimFlags`)
  *
- * A harness flag builds `scripts/harness/<engine>/harness.ts` instead, with no telemetry token and
- * no PE patch; one harness flag a run.
+ * A harness flag builds `scripts/harness/<engine>/harness.ts` instead, with no
+ * PE patch; one harness flag a run.
  */
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -156,22 +156,12 @@ async function buildTarget(key: string, harness: Harness | null = null) {
     `Building ${harness ? `the ${harness.label}` : 'sidecar'} for ${key} (${target.triple})...`
   );
 
-  // Bake env values with --define, as `process.env.X` and `__X__`; a harness bakes none.
-  const envKeys = harness ? [] : ['MIXPANEL_TOKEN'];
   const defineArgs: string[] = [
     '--define',
     `process.env.NODE_ENV=${JSON.stringify('production')}`,
     '--define',
     `__APP_VERSION__=${JSON.stringify(APP_VERSION)}`
   ];
-  for (const k of envKeys) {
-    if (process.env[k]) {
-      defineArgs.push('--define', `process.env.${k}=${JSON.stringify(process.env[k])}`);
-      defineArgs.push('--define', `__${k}__=${JSON.stringify(process.env[k])}`);
-    } else {
-      console.warn(`  ⚠️  ${k} not set in environment`);
-    }
-  }
 
   // A release build: `CI` or `--release`. It patches the Windows PE (`patchWindowsPE`).
   const isReleaseBuild = Boolean(process.env['CI']) || process.argv.includes('--release');

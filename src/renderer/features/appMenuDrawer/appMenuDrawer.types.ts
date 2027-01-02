@@ -67,8 +67,6 @@ export interface AppMenuDrawerController {
   onRememberPasswordsChange: (choice: RememberPasswords) => void;
 
   // Preferences
-  telemetryEnabled: boolean;
-  onToggleTelemetry: () => void;
   tipsEnabled: boolean;
   onToggleTips: () => void;
   /** Offer to scan a MongoDB database for its map when it opens. */

@@ -1,5 +1,4 @@
 import z from 'zod';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure, router } from '../trpc';
 import type { ThemesModel } from './themesModel';
 
@@ -23,7 +22,6 @@ export function createThemesRouter(deps: ThemesDeps) {
 
     setActive: procedure.input(z.string().nullable()).mutation(async (req) => {
       await themesModel.setActiveThemeId(req.input);
-      getTelemetry().track(TelemetryEvents.THEME_CHANGED, { is_custom: req.input !== null });
       return { success: true };
     }),
 
@@ -38,11 +36,6 @@ export function createThemesRouter(deps: ThemesDeps) {
           req.input.themeId,
           req.input.expectedActiveId
         );
-        if (result.applied) {
-          getTelemetry().track(TelemetryEvents.THEME_CHANGED, {
-            is_custom: !result.theme.isBuiltIn
-          });
-        }
         return result;
       }),
 
@@ -55,9 +48,6 @@ export function createThemesRouter(deps: ThemesDeps) {
         })
       )
       .mutation((req) => {
-        // That a custom theme was authored. NOT its name, which the user wrote, and not its
-        // colours. `theme:changed` already reports which theme is in use.
-        getTelemetry().track(TelemetryEvents.THEME_CREATED);
         return themesModel.create(req.input);
       }),
 

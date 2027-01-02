@@ -55,7 +55,6 @@ The trap: a missed step often fails nothing. Each recipe says which steps no che
 | Nothing: run the tests of one engine | [below](#run-the-tests-of-one-engine) |
 | A chart kind or a chart option | [chart-view](../modules/chart-view.md#how-to-change-the-common-things) |
 | An MCP tool or a tool group | [mcp-tools](../modules/mcp-tools.md#how-to-change-the-common-things) |
-| A telemetry event | [telemetry-tracking](telemetry-tracking.md#adding-new-events) |
 | An aggregation operator or stage | [editor-completion](../modules/editor-completion.md#how-to-change-the-common-things) |
 
 ## Finish each change

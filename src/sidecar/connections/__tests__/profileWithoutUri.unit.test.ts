@@ -44,8 +44,7 @@ describe('the MongoDB row codec and a row with no URI', () => {
       ['m2', 'unsupported'],
       ['pg1', 'unsupported']
     ]);
-    // Every row still counts and keeps its name (the name check, the sidebar sync).
-    expect(await repo.count()).toBe(3);
+    // Every row keeps its name (the name check, the sidebar sync).
     expect(await repo.nameExists('No URI')).toBe(true);
     expect(await repo.allIds()).toEqual(['m1', 'm2', 'pg1']);
   });

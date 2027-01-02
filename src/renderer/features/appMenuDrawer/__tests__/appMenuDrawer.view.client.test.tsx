@@ -38,8 +38,6 @@ function makeController(overrides: Partial<AppMenuDrawerController> = {}): AppMe
     updateButtonColor: undefined,
     onCheckForUpdates: vi.fn(),
     onInstallUpdate: vi.fn(),
-    telemetryEnabled: true,
-    onToggleTelemetry: vi.fn(),
     tipsEnabled: true,
     onToggleTips: vi.fn(),
     scanOffersEnabled: true,
@@ -70,13 +68,10 @@ function renderView(controller: AppMenuDrawerController) {
 }
 
 describe('AppMenuDrawerView', () => {
-  /**
-   * First run names its one setting from the same table (`noConnections.view.client.test.tsx`), so a
-   * setting has one name on both screens: a word typed into this view fails here.
-   */
-  it('names each setting with the shared wording, as first run does', () => {
+  /** A word typed into this view, and not read from the table, fails here. */
+  it('names each setting with the shared wording', () => {
     renderView(makeController());
-    for (const setting of ['telemetry', 'tips', 'autoUpdate', 'autoSchema'] as const) {
+    for (const setting of ['tips', 'autoUpdate', 'autoSchema'] as const) {
       expect(
         screen.getByRole('checkbox', { name: new RegExp(PREFERENCE_COPY[setting].label) })
       ).toBeInTheDocument();
@@ -101,7 +96,6 @@ describe('AppMenuDrawerView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check for Updates' }));
     fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
     fireEvent.click(screen.getByRole('button', { name: 'Leave a review' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Anonymous usage analytics/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Show contextual tips/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Offer to scan databases/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Automatic updates/ }));
@@ -110,7 +104,6 @@ describe('AppMenuDrawerView', () => {
     expect(controller.onCheckForUpdates).toHaveBeenCalledOnce();
     expect(controller.onOpenGitHub).toHaveBeenCalledOnce();
     expect(controller.onOpenFeedback).toHaveBeenCalledOnce();
-    expect(controller.onToggleTelemetry).toHaveBeenCalledOnce();
     expect(controller.onToggleTips).toHaveBeenCalledOnce();
     expect(controller.onToggleScanOffers).toHaveBeenCalledOnce();
     expect(controller.onToggleAutoUpdate).toHaveBeenCalledOnce();

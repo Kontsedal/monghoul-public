@@ -15,7 +15,6 @@ covers:
   - src/sidecar/app.ts @ba9512107000
 edges:
   - {type: uses, target: ../modules/mcp.md}
-  - {type: documented-in, target: ../guides/telemetry-tracking.md}
   - {type: related, target: ../pitfalls/mcp-lazy-tools-not-callable-in-claude-code.md}
   - {type: related, target: mcp-approval.md}
   - {type: related, target: mcp-v2-catalog.md}
@@ -40,8 +39,7 @@ event stream never learns that it is there.
    write that port back to the settings. `MCPSettingsManager` holds the settings, and
    `MCPSettingsRepository` stores them. A setting that cannot be read acts at its strictest until
    the user saves it again.
-3. **The AI client connects** to `http://127.0.0.1:<port>/mcp` and opens a session. Telemetry:
-   `mcp:session_started`.
+3. **The AI client connects** to `http://127.0.0.1:<port>/mcp` and opens a session.
 4. **The server lists its tools, lazily.** The server registers each tool of `TOOL_NAMES`. The first
    `tools/list` shows only the tools of the `essentials` and `meta` groups
    (`TOOL_CATEGORIES` in `toolCategories.ts`). The others stay hidden until the client calls
@@ -57,8 +55,7 @@ event stream never learns that it is there.
    runs, so that call has no audit row. The guards read a flat view of the arguments
    (`toolArgsView` in `mcpTargetArgs.ts`), so they see the target of a `query_execute` request.
 7. **The server answers the client.**
-   - Telemetry: `mcp:tool_called` with the tool name, and `success` from the tool result's
-     `isError`. The HTTP status is 200 for a failed call too, so the status cannot tell success.
+   - Result: a tool that failed answers with `isError`. The HTTP status is 200 for a failed call too, so the status cannot tell success.
    - Audit: the wrapper writes one `mcp_activity` row for each call, scope denials included,
      through `MCPActivityModel`. A successful `operation_get` or `result_get` gets no row, so polls
      do not evict destructive calls from the trail. For a gated call, `approvalBroker` opens the row as `pending`, and
@@ -72,7 +69,6 @@ event stream never learns that it is there.
 - The same checks apply to both. `profile_create` and the tRPC `providerProfiles.create` both call
   `ProviderProfilesService.create`, so a taken name fails the same way. The tool answers with an
   `isError` reply that carries the check's message.
-- Telemetry names the tool (`mcp:tool_called`), so the AI's use stays apart from the user's.
 
 ## What the user sees
 
@@ -100,4 +96,3 @@ event stream never learns that it is there.
 
 - [modules/mcp](../modules/mcp.md)
 - [flows/mcp-v2-catalog](mcp-v2-catalog.md): the v2 tool contract
-- [guides/telemetry-tracking](../guides/telemetry-tracking.md): the `mcp:*` events

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, spyOn } from 'bun:test';
+import { afterEach, describe, expect, it } from 'bun:test';
 import type { ConnectionData } from '@sidecar/connections/connectionsModel';
 import { toActivity } from '@sidecar/operations/activity/activityDecoder';
 import { OperationLogsModel } from '@sidecar/operations/operationLogsModel';
@@ -15,7 +15,6 @@ import {
 import { AUTO_RUN_NETWORK_DENIED_MESSAGE } from '@sidecar/providers/mongodb/script/sandboxGlobals';
 import { RequestConflictError } from '@sidecar/providers/providerUnavailable';
 import { QueryRunCoordinator } from '@sidecar/providers/run/queryRunCoordinator';
-import { getTelemetry, TelemetryEvents } from '@sidecar/telemetry';
 import { UIStateModel } from '@sidecar/workspace/uiState/uiStateModel';
 import { UIStateRepository } from '@sidecar/workspace/uiState/uiStateRepository';
 import { cleanupTestDatabase, createTestDatabase } from '@tests/helpers/database';
@@ -23,8 +22,7 @@ import { rejection } from '@tests/helpers/rejection';
 
 /**
  * The MongoDB executor under the run coordinator: the lifecycle half of a run, with its log row,
- * its operation, its telemetry, its connect cancel, its read preference and its sibling
- * databases.
+ * its operation, its connect cancel, its read preference and its sibling databases.
  *
  * The client is a stand-in that records what the driver was asked; the URI is unroutable.
  */
@@ -291,29 +289,6 @@ describe('the MongoDB executor under the coordinator', () => {
     await run("await db.collection('orders').insertOne({}); throw new Error('after')");
 
     expect(written).toEqual([{ dbName: 'shop', collectionName: 'orders' }]);
-  });
-
-  it('tracks the operations the run called', async () => {
-    const tracked: Array<[string, Record<string, unknown> | undefined]> = [];
-    const spy = spyOn(getTelemetry(), 'track').mockImplementation((event, properties) => {
-      tracked.push([event, properties as Record<string, unknown>]);
-    });
-    restore = () => spy.mockRestore();
-    const { run } = setup();
-
-    await run("db.collection('orders').find()");
-    await run("throw new Error('x')");
-
-    expect(tracked[0]).toEqual([
-      TelemetryEvents.QUERY_EXECUTED,
-      expect.objectContaining({ success: true, operation: 'find', operation_count: 1 })
-    ]);
-    expect(tracked[1]?.[0]).toBe(TelemetryEvents.QUERY_FAILED);
-    // The engine, as the SQL engines' run events name theirs.
-    expect(tracked.map(([, properties]) => properties?.['provider'])).toEqual([
-      'mongodb',
-      'mongodb'
-    ]);
   });
 
   it('a superseded run logs reason superseded', async () => {

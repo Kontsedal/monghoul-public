@@ -2,9 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import type { ConnectionData } from '@sidecar/connections/connectionsModel';
 import { SSHTunnelService } from '@sidecar/platform/sshTunnelService';
 import { ConnectionPool } from '@sidecar/providers/mongodb/client/connectionPool';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { rejection } from '@tests/helpers/rejection';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 
 /**
  * The pool's reuse half: what happens once a connection is already in the pool. That is the
@@ -158,19 +156,6 @@ describe('ConnectionPool — reusing a live connection', () => {
 
     expect(pool.has('conn1')).toBe(true);
     expect(client.closes).toBe(0);
-  });
-
-  it('a connect that fails sends connection:opened with the engine as `provider`', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      await rejection(new ConnectionPool(new SSHTunnelService()).getOrCreate(UNCONNECTABLE));
-      expect(await telemetry.next(TelemetryEvents.CONNECTION_OPENED)).toMatchObject({
-        provider: 'mongodb',
-        success: false
-      });
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it('evicts and closes a client whose ping actually fails, then reconnects', async () => {

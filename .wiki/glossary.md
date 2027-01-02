@@ -119,11 +119,3 @@ The tab kinds:
 | **Approval** | The user's answer to a call that must ask. See [mcp-approval](flows/mcp-approval.md). |
 | **Lazy tools** | Tools that the server shows only after the client calls `enable_tools`, so its first list is short. See [mcp-tools](modules/mcp-tools.md). |
 
-## Telemetry
-
-| Term | Meaning |
-|---|---|
-| **Fingerprint** | A hash of the machine ID that the shell passes to the sidecar in `DEVICE_FINGERPRINT`. It can be absent. |
-| **Device ID** | A random ID in `ui_state.device_id`. Telemetry uses it when there is no fingerprint. |
-| **Bucket** | A coarse range, such as `<100ms`, sent in place of an exact number. See [telemetry](modules/telemetry.md). |
-| **Session ID** | A random ID that is made at each start of the sidecar and groups the events of that session. |

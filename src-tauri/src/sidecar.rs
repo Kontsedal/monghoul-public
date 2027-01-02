@@ -1,11 +1,11 @@
 //! The Bun sidecar: its spawn, the SERVER_READY handshake, the forwarding of its log lines, and
 //! its shutdown.
 
+use crate::dev_data_dir;
 use crate::dialog_grant::HostSecret;
 use crate::locked::locked;
 use crate::secret_key;
 use crate::startup::{self, StartupState};
-use crate::{dev_data_dir, get_device_fingerprint};
 use log::{error, info, warn};
 use serde_json::Value;
 use std::io::{BufRead, BufReader};
@@ -344,20 +344,6 @@ pub(crate) fn spawn_sidecar(app: &AppHandle) {
         Command::new(exe_dir.join(sidecar_name))
     };
 
-    let fingerprint = get_device_fingerprint();
-    match &fingerprint {
-        Some(fingerprint) => info!(target: "sidecar", "Device fingerprint: {}", &fingerprint[..8]),
-        None => warn!(
-            target: "sidecar",
-            "The machine id could not be read, so telemetry uses the app's random device id"
-        ),
-    }
-    // With no fingerprint the variable stays unset, and the sidecar's telemetry falls back to the
-    // random id in its store (`TelemetryService.init`).
-    if let Some(fingerprint) = &fingerprint {
-        cmd.env("DEVICE_FINGERPRINT", fingerprint);
-    }
-
     cmd.env("MONGHOUL_DATA_DIR", &data_dir_str)
         .env(SHUTDOWN_GRACE_ENV, shutdown_grace_ms())
         .stdout(Stdio::piped())
@@ -628,13 +614,8 @@ fn assign_process_to_job(child: &Child) {
 /// host passes this value in `SHUTDOWN_GRACE_ENV`, and `shutdownTimeoutMs` in `hostWatch.ts` ends
 /// the sidecar's own deadline `SHUTDOWN_MARGIN_MS` before it, so the sidecar logs its timeout
 /// before the kill. A quit that visibly hangs is worse than anything the wait protects, so it is
-/// short and the kill below is unconditional. A kill loses no committed store write, because the
-/// session's end is written first. It loses the tidy close of remote clients and the last log
-/// lines.
-///
-/// **The wait is for the CLEANUP, not for telemetry.** The sidecar writes the session's end to
-/// `ui_state` and the next boot reports it, so nothing about the measurement depends on this
-/// duration. A session record left open is read as a crash.
+/// short and the kill below is unconditional. A kill loses no committed store write. It loses the
+/// tidy close of remote clients and the last log lines.
 const SHUTDOWN_GRACE: Duration = Duration::from_millis(1500);
 
 /// The variable that tells the sidecar `SHUTDOWN_GRACE`. `hostWatch.ts` ends its own deadline a

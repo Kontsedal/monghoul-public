@@ -1,4 +1,4 @@
-import { describe, expect, it, spyOn } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import type { RedisResult } from '@shared/providers/redis/redisResult';
 import type { RedisRunInput } from '@sidecar/providers/redis/run/redisConsoleRun';
 import {
@@ -9,11 +9,10 @@ import {
 } from '@sidecar/providers/redis/run/redisExecutor';
 import { redisExecutionDigest } from '@sidecar/providers/run/requestDigest';
 import { WRITES_UNAVAILABLE_TEXT } from '@sidecar/providers/sql/writes/sqlWriteRules';
-import { getTelemetry } from '@sidecar/telemetry';
 
 /**
- * The Redis console's executor: its digest, its refusal, the log row and telemetry, none of which
- * holds a value or a password.
+ * The Redis console's executor: its digest, its refusal and the log row, which
+ * hold no value and no password.
  */
 
 const executor = createRedisExecutor({
@@ -172,34 +171,6 @@ describe('the Redis executor', () => {
       error: { code: 'QUERY_CANCELLED' },
       reason: 'superseded'
     });
-  });
-
-  it('telemetry sends the engine and the code, never the message', () => {
-    const sent: [string, Record<string, unknown> | undefined][] = [];
-    const spy = spyOn(getTelemetry(), 'track').mockImplementation((event, properties) => {
-      sent.push([event, properties]);
-    });
-    try {
-      executor.track(
-        inputOf('GET a'),
-        {
-          status: 'error',
-          result: result({
-            status: 'error',
-            error: { code: 'QUERY_FAILED', message: 'secret-text', retryable: false }
-          })
-        },
-        5
-      );
-      executor.track(inputOf('GET a'), { status: 'success', result: result({}) }, 5);
-    } finally {
-      spy.mockRestore();
-    }
-    expect(sent.map(([event, properties]) => [event, properties?.['provider']])).toEqual([
-      ['query:failed', 'redis'],
-      ['query:executed', 'redis']
-    ]);
-    expect(JSON.stringify(sent)).not.toContain('secret-text');
   });
 });
 

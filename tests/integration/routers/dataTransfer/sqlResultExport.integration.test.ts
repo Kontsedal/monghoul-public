@@ -21,14 +21,12 @@ import {
 import { RESULT_CHANGED_TEXT } from '@sidecar/dataTransfer/export/resultExportSource';
 import { CUT_VALUES_TEXT, ROWS_NOT_SAVED_TEXT } from '@sidecar/dataTransfer/export/sqlResultExport';
 import { setBundlePath } from '@sidecar/platform/workerPaths';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { forgetProviderResult } from '@sidecar/workspace/tabs/providerSessionResults';
 import { ProviderTabRuns } from '@sidecar/workspace/tabs/providerTabRuns';
 import { activityRows } from '@tests/helpers/app/activityRows';
 import { activityOf } from '@tests/helpers/app/logRows';
 import { rejection } from '@tests/helpers/rejection';
 import { REPO_ROOT } from '@tests/helpers/repoRoot';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import { createTestApp, type TestApp } from '@tests/helpers/testApp';
 import ExcelJS from 'exceljs';
 
@@ -235,27 +233,6 @@ describe('export.exportSqlResult', () => {
       native: { locator: { kind: 'schema', database: 'shop', schema: 'sales' } }
     });
     expect(rows[0]!.parentOperationId).toBeNull();
-  });
-
-  it('a written export sends export:completed with the engine, the format and buckets', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      await ranAs('op-1');
-      await exportAs('op-1', 'csv', 'rows.csv');
-      expect(telemetry.tracked).toEqual([
-        [
-          TelemetryEvents.EXPORT_COMPLETED,
-          {
-            provider: 'postgresql',
-            format: 'csv',
-            doc_count_bucket: '<100',
-            duration_bucket: expect.any(String)
-          }
-        ]
-      ]);
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it('a write that fails ends its row as an error', async () => {

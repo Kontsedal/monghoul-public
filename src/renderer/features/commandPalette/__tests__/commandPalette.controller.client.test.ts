@@ -37,7 +37,6 @@ import { formatChord } from '@renderer/keybindings/chord';
 import type { CommandId } from '@renderer/keybindings/types';
 import { createAppEvents } from '@renderer/platform/events';
 import { consumeFreshTab } from '@renderer/utils/freshTabs';
-import { flushNow, resetRollup } from '@renderer/utils/telemetryRollup';
 import { fakeCatalogRoutes, profilesFrom } from '@tests/helpers/client/fakeCatalog';
 import { fakeProfileRoutes } from '@tests/helpers/client/fakeProfiles';
 import { asKind, fieldOf, rowsOf } from '@tests/helpers/client/paletteRows';
@@ -58,13 +57,6 @@ vi.mock('@renderer/features/commandPalette/commandPalette.navigate', async (impo
     navigation.env = env;
     return navigation.spy(result, action);
   }
-}));
-
-/** Every telemetry event the renderer sends, in order. */
-const telemetry = vi.hoisted(() => ({ sent: [] as Array<[string, unknown]> }));
-vi.mock('@renderer/utils/telemetry', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@renderer/utils/telemetry')>()),
-  trackEvent: (event: string, properties: unknown) => telemetry.sent.push([event, properties])
 }));
 
 /** A new query tab formats its code first. Identity formatting keeps Prettier out of the run. */
@@ -2037,44 +2029,6 @@ describe('commandPaletteController — a name that starts with @, # or >', () =>
         expect.objectContaining({ collectionName: name }),
         'primary'
       );
-    }
-    c.dispose();
-  });
-});
-
-describe('commandPaletteController — telemetry', () => {
-  beforeEach(() => {
-    resetRollup();
-    telemetry.sent.length = 0;
-  });
-  afterEach(() => resetRollup());
-
-  it('sends only the usage event with the command ID, and no typed text, path or code', async () => {
-    const { c, trpc } = await mount({ registeredCommands: ['sidebar.toggle'] });
-    await useRealNavigation();
-
-    // A search with a collection name and a code fragment, then a command.
-    c.api.open();
-    c.api.setSearch('orders db.users.find({ ssn: "123-45-6789" })');
-    c.api.setSearch('>toggle');
-    c.api.select('command:sidebar.toggle');
-    await flush();
-
-    // A row open: a new tab for `shop.orders`.
-    c.api.open();
-    c.api.setSearch('@orders');
-    c.api.select('collection:c1:shop:orders');
-    await flush();
-    await flush();
-    expect(trpc.tab.addQuery.mutate).toHaveBeenCalledTimes(1);
-
-    flushNow();
-    expect(telemetry.sent).toEqual([
-      ['palette:used', { action: 'sidebar.toggle', count_bucket: '1', window_minutes: 1 }]
-    ]);
-    const sent = JSON.stringify(telemetry.sent);
-    for (const fragment of ['orders', 'shop', 'ssn', '123-45-6789', 'db.users', 'find', 'c1']) {
-      expect(sent).not.toContain(fragment);
     }
     c.dispose();
   });

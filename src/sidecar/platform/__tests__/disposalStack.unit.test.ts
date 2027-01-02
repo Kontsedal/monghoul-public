@@ -21,7 +21,7 @@ async function startUp(stack: DisposalStack, names: string[], closed: string[], 
   }
 }
 
-const STEPS = ['database', 'telemetry', 'provider runtime', 'timers', 'HTTP server'];
+const STEPS = ['database', 'sessions', 'provider runtime', 'timers', 'HTTP server'];
 
 describe('DisposalStack', () => {
   it('closes in the reverse of the order things were built, once', async () => {
@@ -58,15 +58,15 @@ describe('DisposalStack', () => {
       failedLine: 'x'
     });
     stack.push({
-      name: 'telemetry',
+      name: 'sessions',
       close: async () => {
-        throw new Error('flush failed');
+        throw new Error('close failed');
       },
-      failedLine: 'Error shutting down telemetry'
+      failedLine: 'Error closing the sessions'
     });
     await stack.dispose();
     expect(closed).toEqual(['store']);
-    expect(errors.mock.calls.map((call) => call[1])).toContain('Error shutting down telemetry');
+    expect(errors.mock.calls.map((call) => call[1])).toContain('Error closing the sessions');
     expect(infos.mock.calls.map((call) => call[0])).toContain('Store closed');
   });
 
@@ -85,7 +85,7 @@ describe('DisposalStack', () => {
     });
     await shutdown;
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(closed).toEqual(['telemetry', 'database', 'late runtime']);
+    expect(closed).toEqual(['sessions', 'database', 'late runtime']);
     // A second shutdown closes nothing again.
     await stack.dispose();
     expect(closed).toHaveLength(3);

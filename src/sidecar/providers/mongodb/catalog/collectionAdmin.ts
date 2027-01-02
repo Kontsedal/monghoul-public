@@ -4,7 +4,6 @@ import {
   assertNotWriteProtected,
   bypassWriteProtection
 } from '../../../connections/writeProtectionGuard';
-import { docCountBucket, getTelemetry, TelemetryEvents } from '../../../telemetry';
 import { procedure } from '../../../trpc';
 import { adminProfile, type CollectionAdminDeps, runAdminWrite } from './adminWrite';
 import { createRenameDatabaseProcedure } from './databaseRename';
@@ -55,10 +54,6 @@ export function createCollectionAdminProcedures(deps: CollectionAdminDeps) {
             });
           }
         );
-        getTelemetry().track(TelemetryEvents.COLLECTION_DROPPED, {
-          // Whether the user had to confirm.
-          write_protected: Boolean(req.input.bypassWriteProtection)
-        });
       }),
 
     clearCollection: procedure
@@ -100,10 +95,6 @@ export function createCollectionAdminProcedures(deps: CollectionAdminDeps) {
             });
           }
         );
-        getTelemetry().track(TelemetryEvents.COLLECTION_CLEARED, {
-          doc_count_bucket: docCountBucket(cleared?.deletedCount ?? 0),
-          write_protected: Boolean(req.input.bypassWriteProtection)
-        });
         return cleared;
       }),
 
@@ -141,7 +132,6 @@ export function createCollectionAdminProcedures(deps: CollectionAdminDeps) {
             });
           }
         );
-        getTelemetry().track(TelemetryEvents.DATABASE_CREATED);
       }),
 
     createCollection: procedure
@@ -183,7 +173,6 @@ export function createCollectionAdminProcedures(deps: CollectionAdminDeps) {
             });
           }
         );
-        getTelemetry().track(TelemetryEvents.COLLECTION_CREATED);
       }),
 
     dropDatabase: procedure
@@ -209,9 +198,6 @@ export function createCollectionAdminProcedures(deps: CollectionAdminDeps) {
             });
           }
         );
-        getTelemetry().track(TelemetryEvents.DATABASE_DROPPED, {
-          write_protected: Boolean(req.input.bypassWriteProtection)
-        });
       }),
 
     renameDatabase: createRenameDatabaseProcedure(deps),

@@ -27,7 +27,6 @@ import type {
   SqlImportDescribed,
   SqlTableWriter
 } from '../../providers/sql/transfer/sqlTableWriter';
-import { docCountBucket, getTelemetry, TelemetryEvents } from '../../telemetry';
 import { sqlActivityTarget, tableLabel } from '../export/sqlTableExport';
 import { newBatchTally, rowsText, runSqlBatches, SqlBatchStop, withNotes } from '../sqlBatchRun';
 import { createSqlRowGenerator } from './sqlRowGenerator';
@@ -104,12 +103,6 @@ export function startTableGenerate(
         })
       },
       log: ({ status, error }) => {
-        if (status === 'completed') {
-          getTelemetry().track(TelemetryEvents.DATA_GENERATED, {
-            doc_count_bucket: docCountBucket(count),
-            provider: locator.providerId
-          });
-        }
         // The stop's text names no value; another error is the app's own (a programming error).
         if (status === 'failed' && !stopped) {
           logger.error(

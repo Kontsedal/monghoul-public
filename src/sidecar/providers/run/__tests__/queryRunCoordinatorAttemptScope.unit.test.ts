@@ -67,8 +67,7 @@ function setup(options: { logs?: 'none' | 'broken' } = {}) {
       origin: run.origin,
       target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Read' }
     }),
-    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-    track: () => {}
+    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
   };
   coordinator.register(executor);
   const run = async (

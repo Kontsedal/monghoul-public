@@ -28,7 +28,7 @@ window does not wait for after that line.
 
 ## Phases
 
-1. **Process spawn (Rust shell).** Tauri starts the compiled binary and passes the data folder, the key of the stored passwords and the device fingerprint in the environment. The list is in [modules/tauri-shell](../modules/tauri-shell.md#the-environment-of-the-sidecar).
+1. **Process spawn (Rust shell).** Tauri starts the compiled binary and passes the data folder and the key of the stored passwords in the environment. The list is in [modules/tauri-shell](../modules/tauri-shell.md#the-environment-of-the-sidecar).
 
 2. **`src/sidecar/index.ts` dispatches.** A SQLite host process (`MONGHOUL_SQLITE_HOST=1`) loads `sqliteHostMain` only ([modules/sqlite](../modules/sqlite.md)). A worker thread (`!isMainThread`) whose `workerData.kind` is `mongo-script` loads `scriptWorkerMain` only ([flows/query-execution](query-execution.md)). Any other worker thread loads `workerEntry`, which checks the payload's `workerType`. App mode → `await import('./app')`.
 
@@ -38,9 +38,8 @@ window does not wait for after that line.
    2. `ensureAppDirectories()` creates the folders. Then `openStore()`: `AppDatabase.getInstance()` opens the store: `prepareStore`, then `upgradeStore` (the backup and the pending stages), then `ensureDefaultWorkspace`. See [AppDatabase](../entities/AppDatabase.md). Before each slow step of this, the copy of `monghoul.db`, a new backup, each pending stage and the startup `VACUUM`, the sidecar writes a `STORE_MIGRATING` line on stdout.
    3. `openSecrets()` resolves the secret key, then moves stored secrets to their current form (`migrateSecrets`), in the key states where that is safe. A failed sweep is logged and the start goes on. See [modules/password-storage](../modules/password-storage.md#the-sweep-at-start).
    4. `buildModels()`: `mcpActivityRepo.expireStalePending()` settles every MCP request that a quit left `pending`, because its broker lived in memory. Then the models, and `recoverInterruptedWork` settles what a crash left before any new work marks a tab or begins a log row ([modules/operation-logs](../modules/operation-logs.md)). `SidebarTreeModel` comes before `FavoriteQueriesModel`, because the favorites model writes the sidebar node of a favorite through it. `MCPSettingsManager.init()` follows, and must come after the sweep, because it reads the token.
-   5. `startTelemetry()`: `TelemetryService` is constructed with provider callbacks, and `init()` runs. The fingerprint callback reads `getDeviceFingerprint` (`telemetry/deviceFingerprint.ts`).
-   6. `startRuntime()`: `createProviderRuntime(models, { authorizeRun })` builds the one runtime of tunnel manager, the engines' clients and the services ([modules/providers-runtime](../modules/providers-runtime.md)). `authorizeRun` reads the AI Access settings for each run, so switching AI Access off stops the next MCP run.
-   7. `buildTransports()` builds the Database Map model, the map providers, the tRPC router (`getRouter`) and the MCP dependencies, all over the same runtime ([modules/api-composition](../modules/api-composition.md)). It makes the per-start `authToken` (`nanoid(32)`) and the host secret.
+   5. `startRuntime()`: `createProviderRuntime(models, { authorizeRun })` builds the one runtime of tunnel manager, the engines' clients and the services ([modules/providers-runtime](../modules/providers-runtime.md)). `authorizeRun` reads the AI Access settings for each run, so switching AI Access off stops the next MCP run.
+   6. `buildTransports()` builds the Database Map model, the map providers, the tRPC router (`getRouter`) and the MCP dependencies, all over the same runtime ([modules/api-composition](../modules/api-composition.md)). It makes the per-start `authToken` (`nanoid(32)`) and the host secret.
 
    Then `startApplication` calls `markStoreServed`, which records that this store served the app, and starts the event loop stall watch (`startEventLoopStallWatch`).
 
@@ -55,7 +54,7 @@ window does not wait for after that line.
 
 5. **Print `SERVER_READY`** with `console.log(serverReadyLine(port, token, hostSecret))` (`hostLines.ts`). This is the point that the shell and the window wait for. Tauri's Rust shell parses this line from sidecar stdout, stores `port`, `token` and `hostSecret`, and emits `sidecar-ready` to the webview. The renderer gets the token and never the host secret ([flows/dialog-grant](dialog-grant.md)).
 
-   Right after it, `warmScriptWorkers()` starts an idle MongoDB script worker, so the first script finds one. Everything after this line is off the renderer's critical path. The line claims only that the tRPC server is listening. MCP binds its own port, and telemetry does not wait. See [../decisions/boot-critical-path](../decisions/boot-critical-path.md).
+   Right after it, `warmScriptWorkers()` starts an idle MongoDB script worker, so the first script finds one. Everything after this line is off the renderer's critical path. The line claims only that the tRPC server is listening. MCP binds its own port. See [../decisions/boot-critical-path](../decisions/boot-critical-path.md).
 
 6. **Renderer connects.** From here, every tRPC call carries `Authorization: Bearer <token>`, also the event stream.
 
@@ -63,7 +62,7 @@ window does not wait for after that line.
 
 8. **`MCPHttpHost.start()`** (`mcp/transport/mcpHttpHost.ts`) runs only when AI Access is on. It tries the saved port first, then takes any free one. It does not write the bound port back to the saved setting. Each start opens a new MCP transport generation, and the MCP stop cancels that generation's unattended runs. **`./transport`, which holds `handleMCPRequest`, is a dynamic `import()`** inside `MCPHttpHost.start`, so the MCP SDK and its tool modules are not evaluated at all in the default (disabled) case.
 
-9. **The launch record.** `recordLaunch` stamps the launch and gives the telemetry service its install date and launch number. It reports the previous session as `APP_SHUTDOWN` (clean or not), the first run or an update as `APP_FIRST_RUN` or `APP_UPDATED`, and this start as `APP_STARTED`. A failure here is logged at debug level and does not stop the start.
+9. **The version that ran.** `recordVersion` stores it in `ui_state.last_version`, which names the backup before the next upgrade. A failure is logged and does not stop the start.
 
 ## The store upgrade
 
@@ -88,7 +87,7 @@ build with `--minify`. `--bytecode` starts faster and was rejected because of th
 - **The sidecar exits with no line**, for example on a crash in Bun itself. The host sees its stdout close before `SERVER_READY` and reports `SIDECAR_EXITED` to the renderer. See [flows/renderer-sidecar-handshake](renderer-sidecar-handshake.md) for what the host and the renderer do with these lines.
 - **MCP saved port unavailable.** The host binds a dynamic port and logs a warning. It does not write that port to the saved setting. The settings read reports the bound port as `activePort`.
 - **The shell dies before the sidecar is ready.** The watch of the parent process (`watchHost` in `platform/hostWatch.ts`) sees it at its next check, 5 seconds apart, and calls `gracefulShutdown('orphan')`.
-- **A slow network does not delay the start.** `telemetryService.init()` is awaited, but it reads only the local setting and the fingerprint and sends nothing. An event before it does nothing.
+- **A slow network does not delay the start.** No step of the start makes a network call to another machine.
 
 ## Related
 

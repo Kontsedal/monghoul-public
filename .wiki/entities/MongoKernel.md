@@ -12,7 +12,6 @@ edges:
   - {type: related, target: ../flows/query-execution.md}
   - {type: related, target: ../modules/query-run-coordinator.md}
   - {type: related, target: ../modules/query.md}
-  - {type: documented-in, target: ../guides/telemetry-tracking.md}
   - {type: related, target: ../pitfalls/user-code-wrapping.md}
 last_verified: 2026-12-22
 confidence: high
@@ -94,8 +93,6 @@ the pipeline the query built.
   because a `cancelled` answer would invite a retry that writes twice. A stop that cuts only the
   reading of the result leaves such a run its success.
 
-Cancelled queries are excluded from `query:failed`.
-
 **`vm`'s `timeout` bounds the synchronous run and nothing after the first `await`.** The script
 runs in a worker of its own ([modules/script-worker](../modules/script-worker.md)), so CPU work in
 a continuation holds that worker's event loop and not the sidecar's. The abort timer fires, and the
@@ -106,10 +103,6 @@ kernel ends the worker with `terminate()`.
   awaited or cancelled first.
 - `query/eventLoopStall.ts` measures a probe timer's lateness in the sidecar and logs which query
   was running.
-
-## Error categorization
-
-On error, the message is classified by `errorCategory()` (`src/sidecar/telemetry/events.ts`) into one of: `permission`, `auth`, `timeout`, `network`, `syntax`, `cancelled`, `other`. This category becomes the `error_category` property of `query:failed`.
 
 ## Who uses these parts
 
@@ -123,4 +116,3 @@ On error, the message is classified by `errorCategory()` (`src/sidecar/telemetry
 
 - [flows/query-execution](../flows/query-execution.md) — full execution walkthrough.
 - [modules/query-run-coordinator](../modules/query-run-coordinator.md): the coordinator, the MongoDB executor and the kernel. It runs the tab run and the MCP query run.
-- [telemetry-tracking](../guides/telemetry-tracking.md): the telemetry properties.

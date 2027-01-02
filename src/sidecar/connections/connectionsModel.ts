@@ -72,13 +72,7 @@ export type AtlasApiConfig = AtlasApiKeyConfig | AtlasServiceAccountConfig;
  */
 export type ConnectionRows = Pick<
   ConnectionsRepository,
-  | 'getConfigById'
-  | 'getAtlasConfig'
-  | 'setAtlasConfig'
-  | 'clearAtlasConfig'
-  | 'list'
-  | 'count'
-  | 'allIds'
+  'getConfigById' | 'getAtlasConfig' | 'setAtlasConfig' | 'clearAtlasConfig' | 'list' | 'allIds'
 >;
 
 export class ConnectionsModel {
@@ -110,11 +104,6 @@ export class ConnectionsModel {
 
   async list(): Promise<{ id: string; name: string; color?: string; sortOrder: number }[]> {
     return this.repository.list();
-  }
-
-  /** Every saved connection, of any provider. */
-  async count(): Promise<number> {
-    return this.repository.count();
   }
 
   async allIds(): Promise<string[]> {

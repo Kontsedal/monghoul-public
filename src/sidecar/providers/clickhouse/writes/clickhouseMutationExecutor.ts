@@ -23,7 +23,6 @@ import { clickhouseTarget } from '../../../operations/activity/clickhouseTarget'
 import { logger } from '../../../platform/logger';
 import { WRITE_BUSY_TEXT } from '../../providerUnavailable';
 import type { ExecutorOutcome, QueryExecutor, QueryRunInput } from '../../run/queryRunCoordinator';
-import { sqlMutationTrack } from '../../sql/run/sqlExecutorParts';
 import { withheldErrorMessage } from '../../sql/run/sqlResultSchema';
 import { PREVIEW_EXPIRED_TEXT } from '../../sql/writes/sqlMutationStore';
 import { type RecordedWriteDeps, recordedWrite } from '../../sql/writes/sqlRecordedWrite';
@@ -301,10 +300,6 @@ export function createClickhouseMutationExecutor(
         error: { code, message: withheldErrorMessage(code) },
         ...writeOutcome
       };
-    },
-
-    // One `mutation:applied` a batch, with no value.
-    track: (_input, outcome, durationMs) =>
-      sqlMutationTrack(CLICKHOUSE_PROVIDER_ID, outcome, durationMs)
+    }
   };
 }

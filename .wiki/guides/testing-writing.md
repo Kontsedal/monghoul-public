@@ -74,8 +74,7 @@ bunx vitest run sidebar.controller           # one client test, by a part of its
 
 ## What each suite is for
 
-- **The unit tests** — one thing in isolation: auth strategies, URI/options builders, the telemetry
-  opt-in gate, MCP tool categories, models.
+- **The unit tests** — one thing in isolation: auth strategies, URI/options builders, MCP tool categories, models.
   Some are not unit tests and say so. `src/sidecar/platform/storage/__tests__/schemaParity.unit.test.ts` compares a test
   database with a fresh store of the real `AppDatabase`: the structure, the connection pragmas
   and the Drizzle columns. `createTestDatabase` runs the head `createTables()` and keeps no copy
@@ -116,7 +115,7 @@ bunx vitest run sidebar.controller           # one client test, by a part of its
   `TestApp.profiles()` of `createTestApp`. `createTestApp(name, { storePath })` opens an existing store, such as one the v1 upgrade made, with its own workspace and no seed. `tests/integration/storage/v1Exercise.integration.test.ts` uses it: it upgrades a v1 store file, opens the result with the real routers and reads and writes saved tabs and favorites through them. `tests/helpers/store/v1StoreFile.ts` (`asV1Store`) turns a head store back into a v1 file. It re-adds each column that a stage after `v1-baseline` drops, because every 1.14.1 store has it and inspection stops a v1 file that lacks it. Stage 10's `tabs.page_size` is the first.
 - **`src-tauri/src/tests.rs`** — the deterministic host helpers: the `STORE_MIGRATING` and
   `STARTUP_FAILED` parse and the `SIDECAR_EXITED` failure, the pino message formatter and level
-  map, the device-fingerprint derivation. `src-tauri/src/tests_handshake.rs` holds the
+  map. `src-tauri/src/tests_handshake.rs` holds the
   `SERVER_READY` parse and the `HandshakeGate` that sorts the stdout lines, and
   `src-tauri/src/tests_mas.rs` the Mac App Store helpers.
 

@@ -36,8 +36,6 @@ The trap: `initBridge` in `platform/bridge.ts` must finish before any tRPC clien
 | `writeProtection.ts` | Re-exports `checkWriteProtection` from `@shared/writeProtection`. It adds `adminProtection`, the one place where the administration call sites get their confirmation props and their `bypassWriteProtection` flag |
 | `cn.ts` | `cn()`: tailwind-merge, taught the app's five custom font sizes (`text-9` to `text-13`) so they do not conflict with text colours |
 | `focusInTextField.ts` | `focusInTextField`: whether a key event belongs to a text field or a Monaco editor, so a view-level Ctrl+Z leaves the field's own undo alone |
-| `telemetry.ts` | `trackEvent`: sends one renderer telemetry event through tRPC, fire and forget. `countBucket` buckets a count |
-| `telemetryRollup.ts` | Counts shortcuts, autocomplete acceptances and palette actions. It sends one event per distinct action per 10-minute window of active use |
 | `windowBounds.ts` | `readLogicalWindowBounds`: a window's bounds in logical units, or `null` when they must not be stored |
 
 Tests are in `src/renderer/utils/__tests__/`.
@@ -79,7 +77,7 @@ These helpers live beside the code that owns them. The paths are under `src/rend
 
 ## Conventions
 
-- Most files here are pure: no React hooks, no tRPC, no contexts. `logger.ts` and `telemetry.ts` call tRPC, as `platform/diagnostics.ts` does, and `dateDisplayFormat.tsx` exports the `useDateDisplayFormat` hook. Code with React lifetime belongs in `hooks/` or a controller.
+- Most files here are pure: no React hooks, no tRPC, no contexts. `logger.ts` calls tRPC, as `platform/diagnostics.ts` does, and `dateDisplayFormat.tsx` exports the `useDateDisplayFormat` hook. Code with React lifetime belongs in `hooks/` or a controller.
 - Never use `console.*` in renderer code. The rule applies on both sides: see [pitfalls/console-log-in-sidecar](../pitfalls/console-log-in-sidecar.md).
 - A renderer helper may re-export shared code (`writeProtection.ts`). The rest of the renderer then imports from one prefix and does not care whether the code crosses the boundary.
 - Keep the font sizes in `cn.ts` in step with the `@utility text-N` blocks in `main.css`.

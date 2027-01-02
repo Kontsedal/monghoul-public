@@ -23,13 +23,6 @@ import type {
   SqlImportDescribed,
   SqlTableWriter
 } from '../../providers/sql/transfer/sqlTableWriter';
-import {
-  docCountBucket,
-  durationBucket,
-  errorCategory,
-  getTelemetry,
-  TelemetryEvents
-} from '../../telemetry';
 import { sqlActivityTarget, tableLabel } from '../export/sqlTableExport';
 import { newBatchTally, rowsText, runSqlBatches, SqlBatchStop, withNotes } from '../sqlBatchRun';
 import {
@@ -130,22 +123,7 @@ export function startTableImport(
             : {})
         })
       },
-      log: ({ status, durationMs, error }) => {
-        if (status === 'completed') {
-          getTelemetry().track(TelemetryEvents.IMPORT_COMPLETED, {
-            provider: locator.providerId,
-            format: input.file.format,
-            doc_count_bucket: docCountBucket(tally.committed),
-            duration_bucket: durationBucket(durationMs)
-          });
-        } else if (status === 'failed') {
-          // The stop's code only: the server's text can quote a value of the file.
-          getTelemetry().track(TelemetryEvents.IMPORT_FAILED, {
-            provider: locator.providerId,
-            format: input.file.format,
-            error_category: errorCategory(stopped?.code ?? '')
-          });
-        }
+      log: ({ status, error }) => {
         // The stop's text names no value; another error is the app's own (a programming error).
         if (status === 'failed' && !stopped) {
           logger.error({ operationId, error: serializeError(error) }, 'SQL table import failed');

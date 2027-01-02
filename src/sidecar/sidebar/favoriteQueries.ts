@@ -14,7 +14,6 @@ import {
   tableConfigSchema,
   treeConfigSchema
 } from '../schema/schemas';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure, router } from '../trpc';
 import type { WorkspaceModel } from '../workspace/workspaceModel';
 import type { FavoriteQueriesModel, FavoriteQuery } from './favoriteQueriesModel';
@@ -350,7 +349,6 @@ export function createFavoriteQueriesRouter(deps: FavoriteQueriesDeps) {
             createdAt: result.createdAt
           }
         });
-        getTelemetry().track(TelemetryEvents.FAVORITE_SAVED, { type: req.input.type ?? 'query' });
         return result;
       }),
 

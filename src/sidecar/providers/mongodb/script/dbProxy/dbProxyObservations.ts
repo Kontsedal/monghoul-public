@@ -23,7 +23,7 @@ export interface DbProxyObservations {
   /**
    * The collection methods this script actually CALLED, in order, deduped.
    *
-   * Recorded for telemetry, and recorded here rather than scanned from the source because the
+   * `readsStoredDocuments` reads it. Recorded here rather than scanned from the source because the
    * source cannot answer it. A text scan counts a commented-out call and a match inside a string,
    * and misses one reached through a variable. The proxy sees the resolved call, so bracket
    * notation, an alias and a variable method name all arrive as the same name.

@@ -40,7 +40,6 @@ edges:
   - {type: related, target: mcp-v2-catalog.md}
   - {type: related, target: ../decisions/event-bus-atomic-events.md}
   - {type: related, target: ../pitfalls/trpc-and-mcp-share-one-runtime.md}
-  - {type: documented-in, target: ../guides/telemetry-tracking.md}
 last_verified: 2026-12-22
 confidence: high
 ---
@@ -104,7 +103,7 @@ These mechanics hold it up:
   does not exist yet.
 
 A coalesced call writes no audit row of its own. One operation has one row, settled by the single
-decision. Telemetry shows the retry: `mcp:approval_requested` carries `coalesced: true`, and the
+decision. The
 broker logs the repeat count at info level. A request that names its own operation ID (the tab
 path) does not use the fingerprint. The broker matches it by operation ID and `submittedDigest`.
 
@@ -467,13 +466,6 @@ that is the one approval surface above a modal backdrop are in
   `ProviderRuntime.approvalBroker`. There is no module singleton. The dispose of the runtime calls
   `approvalBroker.dispose()`, which stops the expiry timers and the sweep. See
   [pitfalls/trpc-and-mcp-share-one-runtime](../pitfalls/trpc-and-mcp-share-one-runtime.md).
-
-## Telemetry
-
-The events are `mcp:approval_requested`, `mcp:approval_resolved` and `mcp:approval_expired`. All
-three carry the tool and the risk. `requested` also carries the kind, and `coalesced` on a collapsed
-retry. `resolved` also carries the decision, `inline` and bucketed `time_to_decision`. See
-[guides/telemetry-tracking](../guides/telemetry-tracking.md).
 
 ## Related
 

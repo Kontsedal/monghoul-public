@@ -13,7 +13,6 @@ import {
   rdFixtureHost,
   redisFixtureUp
 } from '@tests/helpers/servers/redisFixture';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import { createTestApp, type TestApp } from '@tests/helpers/testApp';
 
 /**
@@ -208,27 +207,6 @@ describe.skipIf(!up)('Export keys on a live server', () => {
     const none = await exportKeys(connectionId, { pattern: 'no-such-key:*' });
     expect(await settled(none.operationId)).toBe('success');
     expect(linesOf(none.filePath).summary).toMatchObject({ keys: 0, ended: 'complete' });
-  }, 60_000);
-
-  it('export:completed holds the buckets and no key, pattern or host', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      const connectionId = await create('valkey8');
-      const { operationId } = await exportKeys(connectionId, { pattern: 'str:*' });
-      expect(await settled(operationId)).toBe('success');
-      const sent = await telemetry.next('export:completed');
-      expect(sent).toEqual({
-        provider: 'redis',
-        format: 'jsonl',
-        doc_count_bucket: '<100',
-        duration_bucket: expect.any(String),
-        skipped_bucket: '<100'
-      });
-      const text = JSON.stringify(telemetry.tracked);
-      for (const word of ['str:', host, 'hello']) expect(text).not.toContain(word);
-    } finally {
-      telemetry.restore();
-    }
   }, 60_000);
 
   it('the key limit ends the file at that many keys and says so', async () => {

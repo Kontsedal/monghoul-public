@@ -35,7 +35,6 @@ import { runRedisScan } from '../../providers/redis/catalog/redisScan';
 import type { RedisConnections, RedisLease } from '../../providers/redis/client/redisConnections';
 import { RedisConnectionError, RedisServerError } from '../../providers/redis/client/redisErrors';
 import type { RedisArgument } from '../../providers/redis/client/redisReplies';
-import { redisKeysExportPayload } from '../../providers/redis/redisTrack';
 import type { RedisRunProfile } from '../../providers/redis/run/redisConsoleRun';
 import {
   headerLineOf,
@@ -48,7 +47,6 @@ import {
   readExportFacts,
   readExportKey
 } from '../../providers/redis/transfer/redisKeysExportRead';
-import { getTelemetry, TelemetryEvents } from '../../telemetry';
 import { writeChunk } from './exportWriters';
 import { movePart, PartKeptError, partPathOf, removePartialFile } from './partFile';
 
@@ -410,7 +408,6 @@ export function startRedisKeysExport(deps: RedisKeysExportDeps, input: RedisKeys
   const title = exportKeysTitle(database);
   let written = 0;
   let failed = 0;
-  let finalSummary: RedisExportSummary | undefined;
   let lastProgress = 0;
   void runOuterOperation(
     operationsModel,
@@ -466,17 +463,8 @@ export function startRedisKeysExport(deps: RedisKeysExportDeps, input: RedisKeys
                 : {}
       },
       // A stopped or failed export removes its part file; a whole one that kept it says where.
-      log: async ({ status, durationMs, error }) => {
-        if (status === 'completed') {
-          getTelemetry().track(
-            TelemetryEvents.EXPORT_COMPLETED,
-            redisKeysExportPayload(
-              finalSummary ?? { keys: written, skipped: noSkips(), ended: 'complete' },
-              durationMs
-            )
-          );
-          return;
-        }
+      log: async ({ status, error }) => {
+        if (status === 'completed') return;
         if (!(error instanceof PartKeptError)) {
           const part = partPathOf(filePath, operationId);
           // A part file that stays is named to the user, not only in the app log.
@@ -508,7 +496,6 @@ export function startRedisKeysExport(deps: RedisKeysExportDeps, input: RedisKeys
           );
         });
         written = summary.keys;
-        finalSummary = summary;
         failed =
           summary.skipped.gone +
           summary.skipped.changed +

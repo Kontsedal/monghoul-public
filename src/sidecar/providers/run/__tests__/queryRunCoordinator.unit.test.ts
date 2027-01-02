@@ -146,8 +146,7 @@ function harness(
         durationMs: meta.durationMs,
         ...(meta.superseded ? { reason: 'superseded' as const } : {})
       };
-    },
-    track: () => {}
+    }
   };
   coordinator.register(executor);
   return { coordinator, operations, writes, logRows, gates, signals };

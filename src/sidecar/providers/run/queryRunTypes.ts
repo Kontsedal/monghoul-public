@@ -222,12 +222,6 @@ export interface QueryExecutor<
     outcome: TOutcome,
     meta: { durationMs: number; superseded: boolean }
   ): Promise<ActivityFinish>;
-  /** Telemetry, after the log row. Never throws. */
-  track(
-    input: QueryRunInput<TRequest, TPolicy, TProfile>,
-    outcome: TOutcome,
-    durationMs: number
-  ): void;
 }
 
 /**

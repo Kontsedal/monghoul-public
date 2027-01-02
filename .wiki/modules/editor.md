@@ -21,7 +21,6 @@ covers:
   - src/renderer/editor/revealStore.ts @b657622bd84c
   - src/renderer/editor/mongodb/queryEditorState.ts @db8cd7f662cb
   - src/renderer/editor/mongodb/completion/completionRegistry.ts @06d205f75189
-  - src/renderer/editor/mongodb/completion/completionTelemetry.ts @3920b3e23b0d
 edges:
   - {type: related, target: theme.md}
   - {type: related, target: ../pitfalls/monaco-paints-before-its-theme-and-its-tokenizer-exist.md}
@@ -83,7 +82,6 @@ From a source file, `bun run wiki:for <path>` names the page.
 | `revealStore.ts` | Per-tab functions that move, focus or insert into a tab's editor. |
 | `mongodb/queryEditorState.ts` | The current selection of each query tab. |
 | `mongodb/completion/completionRegistry.ts` | One completion provider for every query editor, routed by model URI. |
-| `mongodb/completion/completionTelemetry.ts` | The count of accepted completions. |
 | `sql/` | The SQL editor. See the PostgreSQL pages. |
 | `redis/` | The Redis console's editor. See [redis-console](redis-console.md). |
 | `src/renderer/editor/monacoSetup.ts` | Module-scope setup: the loader, the JavaScript diagnostics, the Escape claim, the font measurement. |
@@ -176,9 +174,6 @@ globals.
 - `monacoSetup.ts` turns off the syntax, semantic and suggestion diagnostics of `javascript`. The
   stage editor's body is a bare `{ … }`, which JavaScript reads as labelled statements, so it would
   show "Unused label." markers.
-- `completionTelemetry.ts` counts a completion when the user accepts it, through the item's
-  `command`, because Monaco has no acceptance event. One frozen command object for each kind
-  keeps the cost low on a list of a thousand items.
 
 ## How to change the common things
 

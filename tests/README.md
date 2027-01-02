@@ -32,12 +32,6 @@ an uncategorised tool permanently ENABLED, outside the lazy-loading scheme. The 
 server under `MONGHOUL_MCP_EXPOSE_ALL` and compares the registered surface against the map in both
 directions. If it fails, the message names the offending tool.
 
-**The telemetry tests are a privacy gate.** Telemetry sends only when `initialized && enabled`, and most of
-the file is attempts to get an event out of a service that never got consent — before `init`, after
-`setEnabled(false)`, after `shutdown`, and on the failure paths where an exception could leave a
-flag half-set. The provider is a recording stub and the assertion throughout is whether a call
-reached it at all, since that is the moment data would leave the machine.
-
 **`routers/operations/operationLogsRetention.integration.test.ts` writes through the MODEL, not the DB.** Retention is
 enforced inside `operationLogsRepository.create`, so the direct SQLite inserts the sibling
 `operationLogs.integration.test.ts` uses would bypass the thing under test. The router has no "create a log"

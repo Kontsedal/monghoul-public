@@ -8,7 +8,6 @@ import {
   runAdminWrite
 } from '../providers/mongodb/catalog/adminWrite';
 import { createIndexOptionsFrom } from '../providers/mongodb/catalog/collectionCopy';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure } from '../trpc';
 import { assertNotWriteProtected, bypassWriteProtection } from './writeProtectionGuard';
 
@@ -94,24 +93,6 @@ export function createIndexProcedures(deps: IndexProceduresDeps) {
             });
           }
         );
-        /*
-         * The index's SHAPE, never its fields. A field name is the user's schema.
-         *
-         * `direction_kinds` is the sorted set of the directions used, which is MongoDB's own
-         * vocabulary after the zod narrowing above: 1, -1, or one of the five index types. It
-         * answers which index types are worth supporting well, and `key_count` separates a
-         * single-field index from a compound one.
-         */
-        const directions = Object.values(req.input.keys).map(String);
-        getTelemetry().track(TelemetryEvents.INDEX_CREATED, {
-          key_count: directions.length,
-          direction_kinds: [...new Set(directions)].sort().join(','),
-          is_unique: Boolean(req.input.options?.unique),
-          is_partial: Boolean(req.input.options?.partialFilterExpression),
-          is_sparse: Boolean(req.input.options?.sparse),
-          // A name the user typed is their vocabulary, so only WHETHER they named it travels.
-          is_named: Boolean(req.input.options?.name)
-        });
         return created;
       }),
 
@@ -160,10 +141,6 @@ export function createIndexProcedures(deps: IndexProceduresDeps) {
             });
           }
         );
-        // The index NAME is the user's, so only the fact of a drop travels.
-        getTelemetry().track(TelemetryEvents.INDEX_DROPPED, {
-          write_protected: Boolean(req.input.bypassWriteProtection)
-        });
         return dropped;
       }),
 

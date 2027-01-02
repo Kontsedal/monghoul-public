@@ -1,23 +1,15 @@
 /**
- * The app preferences, named and explained once for the two screens that offer them (first run and
- * the settings drawer). One label each, not a long and a short one: first run's columns are about
- * 360px and the longest label sets at about 130px in `text-10`, so a second spelling would only
- * invite drift.
+ * The app preferences, named and explained once for the settings drawer.
  */
 import type { SecretsProtection } from '@renderer/features/appMenuDrawer/appMenuDrawer.types';
 
 export interface PreferenceCopy {
   label: string;
-  /** Shown as a `Checkbox` description in the drawer and inside an `InfoTip` on first run. */
+  /** Shown as a `Checkbox` description in the drawer. */
   description: string;
 }
 
 export const PREFERENCE_COPY = {
-  telemetry: {
-    label: 'Anonymous usage analytics',
-    description:
-      'Help improve Monghoul by sending anonymous feature usage data. No queries, credentials, or personal information are ever collected.'
-  },
   tips: {
     label: 'Show contextual tips',
     description: 'Display one-time hints about hidden features as you discover them.'

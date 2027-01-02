@@ -14,7 +14,6 @@
  *   stores the request as `redactRedisText` writes it. A success logs the count of the reply's
  *   items and no response. An error logs its code and its scrubbed message, or the code only when
  *   the profile keeps no result data, because a server's error can quote a value.
- * - **Telemetry** sends the code and the engine, never a value.
  */
 import type { CommandRequest } from '@shared/providers/command/commandRequest';
 import {
@@ -25,7 +24,6 @@ import {
 import { isRedisKeyPlan } from '@shared/providers/redis/redisKeyPlans';
 import { REDIS_RESULT_VERSION, type RedisResult } from '@shared/providers/redis/redisResult';
 import type { ActivityFinish } from '../../../operations/operationLogsService';
-import { docCountBucket, errorCategory, getTelemetry, TelemetryEvents } from '../../../telemetry';
 import { StatementNotSupportedError, WRITE_BUSY_TEXT } from '../../providerUnavailable';
 import type { ProviderTabResults } from '../../run/providerTabResults';
 import type { ExecutorOutcome, QueryExecutor } from '../../run/queryRunTypes';
@@ -39,7 +37,6 @@ import {
 import type { ProviderWriteReceiptsModel } from '../../writes/providerWriteReceiptsModel';
 import { checkRedisPlan } from '../inspector/redisApplyCheck';
 import { checkRedisKeyPlan } from '../inspector/redisKeyCheck';
-import { redisRunBase } from '../redisTrack';
 import { planRedisText } from './redisCommandPlan';
 import {
   type RedisConsoleDeps,
@@ -294,25 +291,6 @@ export function createRedisExecutor(
         error,
         ...(superseded ? { reason: 'superseded' } : {})
       };
-    },
-    track(input, outcome, durationMs) {
-      // The engine, the time, the origin and the command counts; the text stays here.
-      const base = redisRunBase(input.request.text, input.origin, durationMs);
-      if (outcome.status === 'success') {
-        getTelemetry().track(TelemetryEvents.QUERY_EXECUTED, {
-          success: true,
-          doc_count_bucket: docCountBucket(returnedOf(outcome.result)),
-          ...base
-        });
-      } else if (outcome.status === 'cancelled') {
-        getTelemetry().track(TelemetryEvents.QUERY_CANCELLED, base);
-      } else {
-        // The code only: a server's error can quote a value.
-        getTelemetry().track(TelemetryEvents.QUERY_FAILED, {
-          error_category: errorCategory(outcome.result.error?.code ?? ''),
-          ...base
-        });
-      }
     }
   };
 }

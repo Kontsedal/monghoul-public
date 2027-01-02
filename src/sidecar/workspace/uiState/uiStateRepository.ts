@@ -205,88 +205,12 @@ export class UIStateRepository {
       .run();
   }
 
-  /**
-   * Telemetry is opt-in: a new row stores it off. A row that a build before 3.0.0 made keeps its
-   * value, which was on by default.
-   */
-  async isTelemetryEnabled(): Promise<boolean> {
-    await this.ensureExists();
-    const row = await this.db.query.uiState.findFirst({
-      where: eq(schema.uiState.id, 1)
-    });
-    return row?.telemetryEnabled ?? false;
-  }
-
-  /**
-   * Record this boot and return what the previous one left. `launchNumber` 1 also marks an upgrade.
-   */
-  async recordLaunch(version: string): Promise<{
-    launchNumber: number;
-    installedAt: Date;
-    previousVersion: string | null;
-    isFirstRun: boolean;
-    previousSession: {
-      startedAt: Date;
-      endedAt: Date | null;
-      version: string | null;
-    } | null;
-  }> {
-    await this.ensureExists();
-    const row = await this.db.query.uiState.findFirst({
-      where: eq(schema.uiState.id, 1)
-    });
-
-    const isFirstRun = !row?.installedAt;
-    /* Truncated to seconds, the column's precision. */
-    const installedAt = row?.installedAt ?? new Date(Math.floor(Date.now() / 1000) * 1000);
-    const launchNumber = (row?.launchCount ?? 0) + 1;
-    const previousVersion = row?.lastVersion ?? null;
-
-    /* Read before overwriting: a null `endedAt` means that session crashed. */
-    const previousSession = row?.sessionStartedAt
-      ? {
-          startedAt: row.sessionStartedAt,
-          endedAt: row.sessionEndedAt ?? null,
-          version: row.sessionVersion ?? null
-        }
-      : null;
-
-    await this.db
-      .update(schema.uiState)
-      .set({
-        installedAt,
-        launchCount: launchNumber,
-        lastVersion: version,
-        // This session's record opens here and closes in `markSessionEnded`, or not at all.
-        sessionStartedAt: new Date(Math.floor(Date.now() / 1000) * 1000),
-        sessionEndedAt: null,
-        sessionVersion: version,
-        updatedAt: new Date()
-      })
-      .where(eq(schema.uiState.id, 1))
-      .run();
-
-    return { launchNumber, installedAt, previousVersion, isFirstRun, previousSession };
-  }
-
-  /** Close the record on graceful shutdown; the next boot reports it. */
-  async markSessionEnded(): Promise<void> {
+  /** The version that ran last. A backup before an upgrade is named after it (`storeBackup.ts`). */
+  async recordVersion(version: string): Promise<void> {
     await this.ensureExists();
     await this.db
       .update(schema.uiState)
-      .set({
-        sessionEndedAt: new Date(Math.floor(Date.now() / 1000) * 1000),
-        updatedAt: new Date()
-      })
-      .where(eq(schema.uiState.id, 1))
-      .run();
-  }
-
-  async setTelemetryEnabled(enabled: boolean): Promise<void> {
-    await this.ensureExists();
-    await this.db
-      .update(schema.uiState)
-      .set({ telemetryEnabled: enabled, updatedAt: new Date() })
+      .set({ lastVersion: version, updatedAt: new Date() })
       .where(eq(schema.uiState.id, 1))
       .run();
   }

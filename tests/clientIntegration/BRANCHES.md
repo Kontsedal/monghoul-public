@@ -298,7 +298,7 @@ it** (that is E, and it also tests the sidecar's half).
     `tab.get`, and that abort is logged as an uncaught controller error.
 39. **`uiState.get` answers the LAYOUT fields only** — width, visibility, expanded items,
     collapsed sections, window bounds (`uiStateRepository.ts:73-81`). Every preference
-    (telemetry, tips, auto-update, auto-schema, sample size, date format, default view, feature
+    (tips, auto-update, auto-schema, sample size, date format, default view, feature
     visibility, keybindings) has its own getter, so a read-back through `uiState.get` silently
     answers `undefined` for all of them and a `waitForServer` on it never holds.
 40. *(Retired: the condition it described is gone. The number stays, so the references to the

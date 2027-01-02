@@ -13,7 +13,6 @@ covers:
 edges:
   - {type: uses, target: sidecar-bootstrap.md}
   - {type: related, target: ../flows/renderer-sidecar-handshake.md}
-  - {type: related, target: telemetry.md}
   - {type: related, target: ../pitfalls/windows-zombie-children.md}
   - {type: related, target: password-storage.md}
   - {type: related, target: mac-app-store.md}
@@ -39,7 +38,7 @@ The files are in `src-tauri/src/`.
 | File | What it holds |
 |---|---|
 | `main.rs` | Calls `run()` in `lib.rs`. |
-| `lib.rs` | `run()`: the plugins, the managed state, the commands and `setup`. Also the device fingerprint, the log directory and the deep links. |
+| `lib.rs` | `run()`: the plugins, the managed state, the commands and `setup`. Also the log directory and the deep links. |
 | `sidecar.rs` | The start of the sidecar, the `SERVER_READY` line, the forwarding of its log, the Windows job object and the stop. |
 | `startup.rs` | The lines before `SERVER_READY` (`STORE_MIGRATING`, `STARTUP_FAILED`), and a sidecar that exits before or after it. |
 | `dialog_grant.rs` | The dialog commands, the host secret and the grant request to the sidecar. See [dialog-grant](../flows/dialog-grant.md). |
@@ -133,7 +132,6 @@ nothing changes.
 | Variable | What it carries |
 |---|---|
 | `MONGHOUL_DATA_DIR` | The data folder. `paths.ts` in the sidecar takes it before its own default. |
-| `DEVICE_FINGERPRINT` | The first 32 hex characters of the SHA-256 of the machine ID (`machine_uid`). It is absent when the lookup fails or reads only white space, and telemetry then uses the random `ui_state.device_id`. `src-tauri/src/tests.rs` pins the value, because a change makes each device look new. See [telemetry](telemetry.md). |
 | `MONGHOUL_SECRET_KEY` | The key of the stored passwords, in base64. It is absent when the keychain cannot be read. A debug build uses a key in a `0600` file instead, because its signature changes with each build and macOS would ask each time. |
 | `MONGHOUL_SECRET_KEY_SOURCE` | `keychain` or `devfile`. |
 | `MONGHOUL_INSTALL_CHANNEL` | `msstore` or `macappstore` in a store build, so the app does not update itself. |
@@ -222,4 +220,3 @@ A `monghoul://` link brings the app to the front and does nothing else. The rend
 
 - [sidecar-bootstrap](sidecar-bootstrap.md): the other side of the start
 - [sidecar-startup](../flows/sidecar-startup.md): what the sidecar does before `SERVER_READY`
-- [telemetry](telemetry.md): where the fingerprint goes

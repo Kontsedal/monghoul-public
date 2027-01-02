@@ -1,5 +1,5 @@
 ---
-title: MCP call gate (blocks, permissions, approvals, the audit trail and telemetry)
+title: MCP call gate (blocks, permissions, approvals and the audit trail)
 type: module
 covers:
   - src/sidecar/mcp/mcpServer.ts @e46bfe0ddc37
@@ -38,7 +38,6 @@ edges:
   - {type: related, target: write-protection.md}
   - {type: related, target: ../flows/mcp-approval.md}
   - {type: related, target: ../flows/mcp-tool-call.md}
-  - {type: documented-in, target: ../guides/telemetry-tracking.md}
   - {type: tested-by, target: ../../src/sidecar/mcp/toolInfo/__tests__/toolRisk.unit.test.ts}
   - {type: tested-by, target: ../../src/sidecar/mcp/toolInfo/__tests__/toolTouches.unit.test.ts}
   - {type: tested-by, target: ../../src/sidecar/mcp/toolInfo/__tests__/toolPresenters.unit.test.ts}
@@ -272,16 +271,6 @@ would name the target.
   redacted by its engine. `trailEngineOf` looks the engine up from the connection or the tab. An
   engine it cannot find keeps the code's size only, because SQL's rules would keep a Redis `AUTH`.
 - `full` blanks each query parameter's value.
-
-## Telemetry
-
-The events are in [telemetry-tracking](../guides/telemetry-tracking.md).
-
-- `mcp:toggled`: the user turned MCP on or off.
-- `mcp:session_started`: a client opened a session.
-- `mcp:tool_called`: the wrapper sends it for each call, with the tool's own `success`.
-- `mcp:approval_requested`, `mcp:approval_resolved`, `mcp:approval_expired`: `approvalBroker.ts`
-  sends them. `approvalExecution.ts` sends the resolved event of a claimed query review.
 
 ## How to change the common things
 

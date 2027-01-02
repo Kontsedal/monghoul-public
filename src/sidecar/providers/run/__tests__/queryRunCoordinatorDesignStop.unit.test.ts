@@ -73,8 +73,7 @@ function coordinatorWithExecutor() {
       origin: run.origin,
       target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Analyze' }
     }),
-    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-    track: () => {}
+    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
   };
   coordinator.register(executor);
   // A run with no tab, as a design's run is.

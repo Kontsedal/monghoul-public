@@ -1,11 +1,10 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, spyOn } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { PostgresqlConfig } from '@shared/providers/postgresql/postgresqlConfig';
 import type { PgEditValue, PgRowChange } from '@shared/providers/postgresql/postgresqlEdit';
 import { type broadcastEvent, subscribe } from '@sidecar/platform/eventBus';
-import { getTelemetry } from '@sidecar/telemetry';
 import { rejection } from '@tests/helpers/rejection';
 import {
   FIXTURE_CONNECT_TIMEOUT_MS,
@@ -1135,7 +1134,7 @@ describe.skipIf(!up)('providerMutations.apply: edge cases', () => {
         expect(await rowsOf(server, name)).toHaveLength(3);
       });
 
-      it('the log row of a failed apply, an export of the tab and telemetry hold no draft value', async () => {
+      it('the log row of a failed apply, and an export of the tab hold no draft value', async () => {
         const name = `failed_${server}`;
         await table(
           server,
@@ -1146,10 +1145,6 @@ describe.skipIf(!up)('providerMutations.apply: edge cases', () => {
           await profile(server),
           `SELECT * FROM se_apply.${name} ORDER BY id`
         );
-        const tracked: unknown[] = [];
-        const spy = spyOn(getTelemetry(), 'track').mockImplementation((event, properties) => {
-          tracked.push([event, properties]);
-        });
         const dir = mkdtempSync(join(tmpdir(), 'monghoul-se10-'));
         try {
           const operationId = nextId();
@@ -1184,19 +1179,7 @@ describe.skipIf(!up)('providerMutations.apply: edge cases', () => {
           const text = readFileSync(file, 'utf8');
           expect(text).toContain('b,x');
           expect(text).not.toContain('secret-x');
-          expect(JSON.stringify(tracked)).not.toContain('secret-x');
-          // The apply's own event: the engine and the outcome, no value.
-          expect(tracked).toContainEqual([
-            'mutation:applied',
-            {
-              provider: 'postgresql',
-              success: false,
-              duration_bucket: expect.any(String),
-              error_category: 'other'
-            }
-          ]);
         } finally {
-          spy.mockRestore();
           rmSync(dir, { recursive: true, force: true });
         }
       });

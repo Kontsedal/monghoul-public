@@ -93,7 +93,7 @@ In this order, because each step is cheaper than the one after it:
    A scene without a claim becomes a tour, and a tour is what makes a demo boring.
 2. **Split it into arrange and act.** Anything a user did last week, such as adding the
    connection, is `arrange`. Only what the claim is about happens on camera. The harness itself turns
-   the tips and the telemetry off.
+   the tips off.
 3. **Add the scene to `scenes/index.ts`.** A run and `--probe` find it there.
 4. **Find the ids.** `--probe` prints every visible testid and holds the window open until Ctrl+C. If the control you need has
    none, **add one to the client** rather than matching its words: that is the standing decision

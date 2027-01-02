@@ -68,8 +68,7 @@ function harness(setup: Setup) {
       origin: run.origin,
       target: { kind: 'saved', version: 1, profileId: 'p', label: 'Run' }
     }),
-    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-    track: () => {}
+    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
   };
   coordinator.register(executor);
   const input = (operationId: string): QueryRunInput<Req, object, { id: string }> => ({

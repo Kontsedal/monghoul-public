@@ -64,7 +64,7 @@ machine with the app already open, such a run measures nothing and reports succe
 `bun run scripts/release/build-server.ts --postgresql-harness [target|--all]`
 builds the PostgreSQL harness as a compiled binary at
 `out/harness/postgresql/postgresql-harness-<triple>`. It uses the compile flags and the targets
-of the sidecar. It bakes no telemetry token and has no Windows PE patch. On macOS it strips the
+of the sidecar. It has no Windows PE patch. On macOS it strips the
 Bun signature and signs ad hoc. `bash scripts/harness/postgresql/run-harness.sh [launcher ...]
 <binary>` runs it and passes only when the harness prints the completion line
 `PostgreSQL harness: all checks pass` and exactly nine PASS lines. A zero exit alone is not

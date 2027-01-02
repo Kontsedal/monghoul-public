@@ -35,7 +35,6 @@ import { logger, serializeError } from '../../platform/logger';
 import type { RedisConnections, RedisLease } from '../../providers/redis/client/redisConnections';
 import { RedisConnectionError, RedisServerError } from '../../providers/redis/client/redisErrors';
 import type { RedisArgument } from '../../providers/redis/client/redisReplies';
-import { redisKeysImportPayload } from '../../providers/redis/redisTrack';
 import type { RedisRunProfile } from '../../providers/redis/run/redisConsoleRun';
 import {
   classifyImportReplies,
@@ -45,7 +44,6 @@ import {
 } from '../../providers/redis/transfer/redisKeysImportBlock';
 import type { RedisImportRecord } from '../../providers/redis/transfer/redisKeysImportLines';
 import { parseImportLine } from '../../providers/redis/transfer/redisKeysImportLines';
-import { getTelemetry, TelemetryEvents } from '../../telemetry';
 import { scrubRedisExportError } from '../export/redisKeysExport';
 import { importFileLines } from './redisKeysImportFile';
 
@@ -372,21 +370,8 @@ export function startRedisKeysImport(deps: RedisKeysImportDeps, input: RedisKeys
           };
         }
       },
-      log: async ({ status, durationMs, error }) => {
-        if (status === 'completed') {
-          getTelemetry().track(
-            TelemetryEvents.IMPORT_COMPLETED,
-            redisKeysImportPayload(counts.written, kept(counts) + faults(counts), durationMs)
-          );
-          return;
-        }
+      log: async ({ status, error }) => {
         if (status === 'failed') {
-          getTelemetry().track(TelemetryEvents.IMPORT_FAILED, {
-            provider: 'redis',
-            format: 'jsonl',
-            error_category:
-              error instanceof Error && error.name !== 'Error' ? error.name : 'OPERATION_FAILED'
-          });
           logger.error({ operationId, error: serializeError(error) }, 'Redis keys import failed');
         }
       }

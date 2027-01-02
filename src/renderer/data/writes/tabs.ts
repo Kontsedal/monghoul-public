@@ -16,7 +16,6 @@ import type { TrpcClient } from '@renderer/platform/deps';
 import { tipsService, toastService } from '@renderer/platform/services';
 import { markTabAsFreshlyCreated } from '@renderer/utils/freshTabs';
 import { logger } from '@renderer/utils/logger';
-import { trackEvent } from '@renderer/utils/telemetry';
 import { detachedWindowOptions } from '@shared/detachedWindow';
 import type { SplitPlacement, Tab } from '@shared/types';
 import {
@@ -236,7 +235,6 @@ export async function addClusterMonitorTab(
     () => trpc.tab.addClusterMonitor.mutate(input),
     'Failed to open cluster monitor'
   );
-  trackEvent('cluster_monitor:opened', {});
   return opened;
 }
 
@@ -249,7 +247,6 @@ export async function addUserManagementTab(
     () => trpc.tab.addUserManagement.mutate(input),
     'Failed to open user management'
   );
-  trackEvent('users:opened', {});
   return opened;
 }
 
@@ -366,8 +363,6 @@ export async function splitAndMoveTab(
   );
   try {
     await trpc.panel.splitAndMoveTab.mutate({ ...vars, newPanelId });
-    // Tracked on SUCCESS. A split the sidecar refused and this rolled back is not a split.
-    trackEvent('panel:split', { direction });
     tipsService.show('split-panel');
   } catch (err) {
     snapshot.rollback();
@@ -379,7 +374,6 @@ export async function splitAndMoveTab(
 
 /** The sidecar allocates the window; the URL carries the tab id. Answers whether it moved. */
 export async function detachTab(trpc: TrpcClient, vars: { tabId: string }): Promise<boolean> {
-  trackEvent('window:detached', {});
   let result: { id: string; tabId: string } | null | undefined;
   try {
     result = await trpc.window.detachTab.mutate(vars);

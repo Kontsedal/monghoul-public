@@ -108,7 +108,7 @@ Run here. It runs one Vitest file, and the command took 4 seconds:
 
 ```text
  Test Files  1 passed (1)
-      Tests  3 passed (3)
+      Tests  2 passed (2)
 ```
 
 ## 6. Make a change and watch the test catch it
@@ -123,7 +123,7 @@ Run here, in 4 seconds. The test fails and names the change:
  FAIL  src/renderer/workspace/settings/__tests__/preferenceCopy.client.test.ts > PREFERENCE_COPY > names each setting exactly once, in full
 AssertionError: expected 'Show tips' to be 'Show contextual tips' // Object.is equality
  Test Files  1 failed (1)
-      Tests  1 failed | 2 passed (3)
+      Tests  1 failed | 1 passed (2)
 ```
 
 Put the label back, and the test passes again: run here, in 4 seconds. A real rename changes the
@@ -139,7 +139,7 @@ Each exited 0.
 | `bun run typecheck` | 26 s | the four TypeScript projects |
 | `bun run check:ci` | 5 s | Biome checked 4,952 files |
 | `bun test scripts/dev/__tests__/ensureSidecar.unit.test.ts` | 0.4 s | 6 pass, one server unit test file |
-| `bun run test:client -- preferenceCopy appMenuDrawer noConnections` | 8 s | 9 files, 127 tests |
+| `bun run test:client -- preferenceCopy appMenuDrawer noConnections` | 8 s | 9 files, 111 tests |
 
 The Rust shell was not compiled for this page, and no Docker-backed suite was run.
 

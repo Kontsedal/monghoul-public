@@ -23,7 +23,6 @@ import {
 import { extractRawValue, toExtendedJSON } from '@renderer/results/values/extendedJSON';
 import { expandPathSegments, extractFieldPath } from '@renderer/results/values/pathUtils';
 import { type ResultType, supportsEditing } from '@renderer/results/values/resultTypes';
-import { trackEvent } from '@renderer/utils/telemetry';
 import { checkWriteProtection } from '@renderer/utils/writeProtection';
 import { collectionCall } from '@shared/codeLiterals';
 import { editChanged } from './resultViewer.editorKind';
@@ -495,7 +494,6 @@ export function createResultViewerInlineEdit(
         }
       }
       ctx.deps.toast.success('Saved');
-      trackEvent('document:edited', { provider: 'mongodb', mode: 'inline_saved' });
     } catch (err) {
       setSuppressViewReset(true);
       updateResultValue(opened, originalValue, undefined, keyAfterEdit);

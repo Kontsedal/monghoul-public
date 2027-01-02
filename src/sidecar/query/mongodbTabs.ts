@@ -16,7 +16,6 @@ import { needsPassword } from '../providers/profile/sessionPasswords';
 import type { QueryRunCoordinator } from '../providers/run/queryRunCoordinator';
 import { readPreferenceSchema } from '../schema/schemas';
 import type { FavoriteQueriesModel } from '../sidebar/favoriteQueriesModel';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure, requireConnection, router } from '../trpc';
 import type { WorkspaceModel } from '../workspace/workspaceModel';
 import { assertMongoProfile, tabOpenProcedures } from './mongodbTabsOpen';
@@ -103,11 +102,7 @@ export function createTabsRouter(deps: TabsDeps) {
       .mutation((req) => workspaceModel.updatePollInterval(req.input.id, req.input.pollIntervalMs)),
 
     remove: procedure.input(z.object({ id: z.string() })).mutation(async (req) => {
-      // Read before the remove, since the renderer holds only an id.
-      const tab = await workspaceModel.getTab(req.input.id);
-      const result = await workspaceModel.removeTab(req.input.id);
-      if (tab) getTelemetry().track(TelemetryEvents.TAB_CLOSED, { tab_type: tab.type });
-      return result;
+      return await workspaceModel.removeTab(req.input.id);
     }),
 
     restoreTab: procedure

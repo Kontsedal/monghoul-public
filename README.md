@@ -124,11 +124,9 @@ it.
   it. By default, each query that an assistant sends with `query_execute` waits for your approval,
   and its read tools, such as a schema sample, do not. If you set "Reaching your databases" to
   "Allow", its MongoDB queries are JavaScript that runs with no review.
-- **Usage data is off until you turn it on.** "Anonymous usage analytics" in Settings, or on the
-  first screen, sends usage events to Mixpanel. They hold no query text, no database, table or
-  collection names, no data and no credentials. An update from a version before 3.0.0 keeps your
-  setting, which was on by default. A build from source sends nothing. The
-  [privacy policy](legal/PRIVACY_POLICY.md) lists what is sent.
+- **There is no telemetry.** The app sends no usage data and no crash reports. It contacts GitHub to
+  check for updates and to read the release notes, and you can turn the automatic check off. The
+  [privacy policy](legal/PRIVACY_POLICY.md) has the details.
 
 The [security model](docs/security-model.md) says what the app protects, from whom, and what it
 does not.

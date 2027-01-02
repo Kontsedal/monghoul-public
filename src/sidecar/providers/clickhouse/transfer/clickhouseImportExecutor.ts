@@ -257,8 +257,6 @@ export function createClickhouseImportExecutor(
             durationMs,
             error: { code, message: withheldErrorMessage(code) }
           };
-    },
-
-    track() {}
+    }
   };
 }

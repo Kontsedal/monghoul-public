@@ -2162,17 +2162,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
-name = "machine-uid"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cfe0d6336d341b10ae80e099b8f3c59f34bf8aef66ef25e83aa98bf2955c0ae7"
-dependencies = [
- "libc",
- "windows-registry",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "markup5ever"
 version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2243,13 +2232,12 @@ dependencies = [
 
 [[package]]
 name = "monghoul"
-version = "3.0.2"
+version = "3.1.0"
 dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.4",
  "keyring",
  "log",
- "machine-uid",
  "objc2",
  "objc2-foundation",
  "serde",

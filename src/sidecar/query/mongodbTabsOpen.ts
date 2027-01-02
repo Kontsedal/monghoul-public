@@ -12,7 +12,6 @@ import {
   tableConfigSchema,
   treeConfigSchema
 } from '../schema/schemas';
-import { getTelemetry, TelemetryEvents } from '../telemetry';
 import { procedure } from '../trpc';
 import type { WorkspaceModel } from '../workspace/workspaceModel';
 
@@ -75,9 +74,7 @@ export function tabOpenProcedures({ workspaceModel, providerOf }: TabOpenDeps) {
       )
       .mutation(async (req) => {
         await assertMongoProfile(providerOf, req.input.connectionId);
-        const tab = await workspaceModel.addQueryTab(req.input);
-        getTelemetry().track(TelemetryEvents.TAB_CREATED, { tab_type: 'query' });
-        return tab;
+        return await workspaceModel.addQueryTab(req.input);
       }),
 
     addMarkdown: procedure
@@ -92,9 +89,7 @@ export function tabOpenProcedures({ workspaceModel, providerOf }: TabOpenDeps) {
         })
       )
       .mutation(async (req) => {
-        const tab = await workspaceModel.addMarkdownTab(req.input);
-        getTelemetry().track(TelemetryEvents.TAB_CREATED, { tab_type: 'markdown' });
-        return tab;
+        return await workspaceModel.addMarkdownTab(req.input);
       }),
 
     addClusterMonitor: procedure
@@ -117,7 +112,6 @@ export function tabOpenProcedures({ workspaceModel, providerOf }: TabOpenDeps) {
             ? { ...req.input, providerId }
             : req.input
         );
-        getTelemetry().track(TelemetryEvents.TAB_CREATED, { tab_type: 'cluster-monitor' });
         return tab;
       }),
 
@@ -132,9 +126,7 @@ export function tabOpenProcedures({ workspaceModel, providerOf }: TabOpenDeps) {
       )
       .mutation(async (req) => {
         await assertMongoProfile(providerOf, req.input.connectionId);
-        const tab = await workspaceModel.addUserManagementTab(req.input);
-        getTelemetry().track(TelemetryEvents.TAB_CREATED, { tab_type: 'user-management' });
-        return tab;
+        return await workspaceModel.addUserManagementTab(req.input);
       }),
 
     openDatabaseMap: procedure
@@ -153,11 +145,7 @@ export function tabOpenProcedures({ workspaceModel, providerOf }: TabOpenDeps) {
       .mutation(async (req) => {
         // By the profile's provider: one that registers the map.
         await assertMapProfile(req.input.connectionId);
-        const opened = await workspaceModel.openDatabaseMapTab(req.input);
-        if (!opened.existed) {
-          getTelemetry().track(TelemetryEvents.TAB_CREATED, { tab_type: 'database-map' });
-        }
-        return opened;
+        return await workspaceModel.openDatabaseMapTab(req.input);
       })
   };
 }

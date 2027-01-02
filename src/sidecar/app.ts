@@ -28,8 +28,7 @@ import { reportStartupFailed, serverReadyLine } from './platform/hostLines';
 import { type HostRoutes, handleHostRoute } from './platform/hostRoutes';
 import { shutdownTimeoutMs, watchHost } from './platform/hostWatch';
 import { createHttpServer } from './platform/httpServer';
-import { distributionChannel } from './platform/installKind';
-import { flushLoggerAndExit, logger } from './platform/logger';
+import { flushLoggerAndExit, logger, serializeError } from './platform/logger';
 import { appPaths, ensureAppDirectories } from './platform/paths';
 import { initSecretKey } from './platform/secrets/secretKey';
 import { createSecretsProvider, type SecretsProvider } from './platform/secrets/secrets';
@@ -67,16 +66,12 @@ import { SnippetsModel } from './sidebar/snippetsModel';
 import { SnippetsRepository } from './sidebar/snippetsRepository';
 import { createReleasesReader } from './system/releaseNotes';
 import { createImageFetcher } from './system/remoteImages';
-import { durationBucket, TelemetryEvents, TelemetryService } from './telemetry';
 import { ThemesModel } from './themes/themesModel';
 import { ThemesRepository } from './themes/themesRepository';
 import { UIStateModel } from './workspace/uiState/uiStateModel';
 import { UIStateRepository } from './workspace/uiState/uiStateRepository';
 import { WorkspaceModel } from './workspace/workspaceModel';
 import { WorkspaceRepository } from './workspace/workspaceRepository';
-
-// Injected by build-server.ts; undefined in dev, which reads process.env.
-declare const __MIXPANEL_TOKEN__: string;
 
 // The worker bundle path: Bun.main is right on every platform, compiled or not.
 setBundlePath(Bun.main);
@@ -116,7 +111,6 @@ interface Application {
   readonly runtime: ProviderRuntime;
   readonly models: AppModels;
   readonly mcpHost: MCPHttpHost;
-  readonly telemetry: TelemetryService;
 }
 
 /** Throws `StartupStopped` once the shutdown began, so no later step builds anything. */
@@ -228,39 +222,6 @@ async function buildModels(
   };
 }
 
-/** Telemetry, whose shutdown flushes its pending events. */
-async function startTelemetry(models: AppModels, version: string): Promise<TelemetryService> {
-  // The device fingerprint is the telemetry identity; the random `deviceId` is its fallback.
-  const { getDeviceFingerprint } = await import('./telemetry/deviceFingerprint');
-  const { uiStateModel } = models;
-  const channel = distributionChannel();
-  const telemetry = new TelemetryService(
-    {
-      token:
-        (typeof __MIXPANEL_TOKEN__ !== 'undefined' ? __MIXPANEL_TOKEN__ : undefined) ??
-        process.env['MIXPANEL_TOKEN'] ??
-        '',
-      provider: 'mixpanel'
-    },
-    {
-      getDeviceId: () => uiStateModel.getDeviceId().then((id) => id ?? ''),
-      ensureDeviceId: () => uiStateModel.ensureDeviceId(),
-      getFingerprint: () => getDeviceFingerprint(),
-      isTelemetryEnabled: () => uiStateModel.isTelemetryEnabled(),
-      setTelemetryEnabled: (enabled) => uiStateModel.setTelemetryEnabled(enabled),
-      getAppVersion: () => version,
-      getDistributionChannel: () => channel
-    }
-  );
-  await telemetry.init();
-  disposals.push({
-    name: 'telemetry',
-    close: () => telemetry.shutdown(),
-    failedLine: 'Error shutting down telemetry'
-  });
-  return telemetry;
-}
-
 /** The one provider runtime for tRPC and MCP. */
 function startRuntime(
   db: AppDatabase,
@@ -320,7 +281,6 @@ async function startApplication(): Promise<Application> {
   // After the settings manager, which it reads `activityArgsMode` off per write. One instance for
   // both transports: tRPC reads the trail, MCP writes it.
   const mcpActivityModel = new MCPActivityModel(models.mcpActivityRepo, mcpSettings);
-  const telemetry = await startTelemetry(models, APP_VERSION);
   checkNotStopping();
   const runtime = startRuntime(db, models, getSecrets, mcpSettings);
   const mcpHost = new MCPHttpHost({
@@ -337,7 +297,6 @@ async function startApplication(): Promise<Application> {
     mcpSettings,
     mcpActivityModel,
     mcpHost,
-    telemetry,
     dialogGrants
   });
 
@@ -364,12 +323,6 @@ async function startApplication(): Promise<Application> {
     closedLine: 'All operations terminated',
     failedLine: 'Error stopping operations'
   });
-  // Before the operations stop, since a missing end time reads as a crash.
-  disposals.push({
-    name: 'session record',
-    close: () => models.uiStateModel.markSessionEnded(),
-    failedLine: 'Could not close the session record'
-  });
   disposals.push({
     name: 'MCP server',
     close: () => mcpHost.stop(),
@@ -388,8 +341,8 @@ async function startApplication(): Promise<Application> {
   logger.info('MCP dependencies initialized');
   // After SERVER_READY, so the renderer never waits for the MCP port.
   if (mcpSettings.get().enabled) await mcpHost.start();
-  await recordLaunch(models.uiStateModel, telemetry, APP_VERSION);
-  return { port, runtime, models, mcpHost, telemetry };
+  await recordVersion(models.uiStateModel, APP_VERSION);
+  return { port, runtime, models, mcpHost };
 }
 
 /** The tRPC router and the MCP dependencies, over one runtime and one Database Map model. */
@@ -401,7 +354,6 @@ function buildTransports(parts: {
   mcpSettings: MCPSettingsManager;
   mcpActivityModel: MCPActivityModel;
   mcpHost: MCPHttpHost;
-  telemetry: TelemetryService;
   dialogGrants: DialogGrants;
 }) {
   const { db, models, runtime, getSecrets } = parts;
@@ -480,7 +432,6 @@ function buildTransports(parts: {
     databaseMapModel,
     mcpSettings: parts.mcpSettings,
     mcpActivityModel: parts.mcpActivityModel,
-    telemetry: parts.telemetry,
     getMCPUrl: () => parts.mcpHost.url() ?? '',
     getMCPPort: () => parts.mcpHost.port() ?? null,
     getMCPServerState: () => parts.mcpHost.state(),
@@ -566,45 +517,13 @@ function startHttpServer(
   return port;
 }
 
-/** The launch's telemetry, after the handshake; telemetry never fails a boot. */
-async function recordLaunch(
-  uiStateModel: UIStateModel,
-  telemetry: TelemetryService,
-  version: string
-): Promise<void> {
+/** Stores the version that ran, after the handshake. A failure is logged and never fails a boot. */
+async function recordVersion(uiStateModel: UIStateModel, version: string): Promise<void> {
   try {
-    const launch = await uiStateModel.recordLaunch(version);
-    telemetry.setLifecycle(launch.installedAt, launch.launchNumber);
-    // An open previous record means it crashed.
-    const previous = launch.previousSession;
-    if (previous) {
-      const clean = previous.endedAt !== null;
-      telemetry.track(TelemetryEvents.APP_SHUTDOWN, {
-        clean,
-        session_version: previous.version ?? 'unknown',
-        // Only a clean end has a duration.
-        ...(clean && previous.endedAt
-          ? {
-              uptime_bucket: durationBucket(
-                previous.endedAt.getTime() - previous.startedAt.getTime()
-              )
-            }
-          : {})
-      });
-    }
-    if (launch.isFirstRun) {
-      telemetry.track(TelemetryEvents.APP_FIRST_RUN, { os: process.platform });
-    } else if (launch.previousVersion && launch.previousVersion !== version) {
-      // Only a version change counts.
-      telemetry.track(TelemetryEvents.APP_UPDATED, {
-        from_version: launch.previousVersion,
-        to_version: version
-      });
-    }
+    await uiStateModel.recordVersion(version);
   } catch (error) {
-    logger.debug({ error }, 'Could not record the launch lifecycle');
+    logger.warn({ error: serializeError(error) }, 'Could not record the version that ran');
   }
-  telemetry.track(TelemetryEvents.APP_STARTED, { os: process.platform });
 }
 
 let shuttingDown = false;
@@ -620,8 +539,8 @@ async function gracefulShutdown(signal: string) {
     flushLoggerAndExit(1);
   }, timeoutMs);
   if (forceExitTimer.unref) forceExitTimer.unref();
-  // The HTTP and MCP servers, the session record, the operations, the timers, the runtime,
-  // telemetry and the store: the reverse of the order start-up built them in.
+  // The HTTP and MCP servers, the operations, the timers, the runtime and the store: the reverse
+  // of the order start-up built them in.
   await disposals.dispose();
   logger.info('Shutdown complete');
   flushLoggerAndExit(0);

@@ -13,7 +13,6 @@ import z from 'zod';
 import { nextHostKey, withHostKey } from '../../connections/profileHostKey';
 import { withOperation } from '../../operations/withOperation';
 import { logger, serializeError } from '../../platform/logger';
-import { errorCategory, getTelemetry, TelemetryEvents } from '../../telemetry';
 import { procedure, requireConnection } from '../../trpc';
 import type { ClickhouseTestResponse } from '../clickhouse/client/clickhouseTest';
 import { runNetworkTest, testAttemptOf } from '../connectionTestLog';
@@ -22,7 +21,6 @@ import type { PostgresqlTestResponse } from '../postgresql/client/postgresqlTest
 import type { ProviderRegistry } from '../providerRegistry';
 import { ProviderUnavailableError } from '../providerUnavailable';
 import type { RedisTestResponse } from '../redis/client/redisTest';
-import { redisTestFields } from '../redis/redisTrack';
 import { type SqliteTestResponse, testSqlite } from '../sqlite/host/sqliteTest';
 import { sqliteTestPath } from '../sqlite/sqliteProfileFile';
 import { mongoConnectionSecrets, networkConnectionSecrets } from './connectionSecrets';
@@ -35,7 +33,6 @@ import {
   KEEPS_ITS_TYPE,
   type ProviderProfilesDeps,
   profileLookups,
-  transportOf,
   wordProfileError
 } from './providerProfilesShared';
 import {
@@ -142,7 +139,6 @@ export function profileTestProcedures(deps: ProviderProfilesDeps, registry: Prov
                 throw new TRPCError({ code: 'BAD_REQUEST', message: KEEPS_ITS_TYPE });
               }
             }
-            const tested = { provider: input.providerId, ...transportOf(input.config) };
             try {
               // The operation registers before any network or credential work.
               const answer = await withOperation(
@@ -169,19 +165,8 @@ export function profileTestProcedures(deps: ProviderProfilesDeps, registry: Prov
                   );
                 }
               );
-              // No host, name or user.
-              getTelemetry().track(TelemetryEvents.CONNECTION_TESTED, {
-                success: true,
-                ...tested,
-                ...('serverKind' in answer ? redisTestFields(answer) : {})
-              });
               return answer;
             } catch (error) {
-              getTelemetry().track(TelemetryEvents.CONNECTION_TESTED, {
-                success: false,
-                ...tested,
-                error_category: errorCategory((error as Error)?.message ?? '')
-              });
               logger.warn({ error: serializeError(error) }, 'Connection test failed');
               if (error instanceof TRPCError) throw error;
               // The cause keeps a host-key refusal's code and keys (`surfaceHostKey`).
@@ -232,20 +217,7 @@ export function profileTestProcedures(deps: ProviderProfilesDeps, registry: Prov
                   (steps) => profileService.test(payload, signal, steps, req.input)
                 )
             );
-            getTelemetry().track(TelemetryEvents.CONNECTION_TESTED, {
-              provider: MONGODB_PROVIDER_ID,
-              success: true,
-              auth_method: payload.authMethod ?? 'none',
-              has_ssh: Boolean(payload.sshConfig?.enabled),
-              has_ssl: Boolean(payload.sslConfig?.enabled)
-            });
           } catch (error) {
-            getTelemetry().track(TelemetryEvents.CONNECTION_TESTED, {
-              provider: MONGODB_PROVIDER_ID,
-              success: false,
-              auth_method: payload.authMethod ?? 'none',
-              error_category: errorCategory((error as Error)?.message ?? '')
-            });
             logger.warn({ error: serializeError(error) }, 'Connection test failed');
             // The cause keeps a host-key refusal's code and keys (`surfaceHostKey`).
             throw new TRPCError({
@@ -281,7 +253,6 @@ export function profileTestProcedures(deps: ProviderProfilesDeps, registry: Prov
           }
         }
         const path = sqliteTestPath(input, grants(), await savedSqlitePath(savedId));
-        const tested = { provider: input.providerId, has_ssh: false, has_ssl: false };
         const attempt = { operationId: req.input.operationId, providerId: input.providerId };
         try {
           const answer = await withOperation(
@@ -301,14 +272,8 @@ export function profileTestProcedures(deps: ProviderProfilesDeps, registry: Prov
                     () => testSqlite(path, input.config.queryTimeoutMs, signal)
                   )
           );
-          getTelemetry().track(TelemetryEvents.CONNECTION_TESTED, { success: true, ...tested });
           return answer;
         } catch (error) {
-          getTelemetry().track(TelemetryEvents.CONNECTION_TESTED, {
-            success: false,
-            ...tested,
-            error_category: errorCategory((error as Error)?.message ?? '')
-          });
           logger.warn({ error: serializeError(error) }, 'Connection test failed');
           if (error instanceof TRPCError) throw error;
           throw new TRPCError({

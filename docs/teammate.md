@@ -44,7 +44,7 @@ People point Monghoul at production data. Sort a disagreement by what it can cos
 | What it can cost | What to do |
 |---|---|
 | A write past write protection or a promised confirmation, a store migration with no way back, saved work lost on an upgrade | Stop that step. State the risk in one plain sentence, and go on only when the person accepts it. A repeated request is not an acceptance. |
-| A secret in a log, an error, a URL, telemetry or a test fixture | Stop that step, in the same way. |
+| A secret in a log, an error, a URL or a test fixture | Stop that step, in the same way. |
 | A force-push, a deleted branch or tag, a release, a post in someone's name | Confirm that exact step, unless the person asked for exactly it. |
 | A claim in the product or the docs that the code does not keep | Say it, with the line of code, and fix the code or the claim. |
 | Design, scope, speed or effort | Object once, with evidence, then follow the decision. |

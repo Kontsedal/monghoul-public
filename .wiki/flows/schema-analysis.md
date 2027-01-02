@@ -23,7 +23,6 @@ covers:
 edges:
   - {type: uses, target: ../modules/services.md}
   - {type: uses, target: ../modules/database-map.md}
-  - {type: documented-in, target: ../guides/telemetry-tracking.md}
   - {type: documented-in, target: ../guides/modal-conventions-tasks.md}
 last_verified: 2026-12-22
 confidence: high
@@ -124,9 +123,6 @@ every key of the schema on read.
 8. **Count.** `estimatedDocumentCount` with a 5-second limit gives `documentCount`. A view cannot
    count, so a failure leaves it out.
 9. **Commit.** `schemaStore.commitAnalysis` projects the values and stores the result.
-10. **Telemetry.** `SchemaService` sends `schema:analyzed` with `sample_size_bucket` once per
-    run, so a background request that joins a run adds no second event. The Map scan does not use
-    the service, so it sends none.
 
 ## What a field records
 
@@ -237,4 +233,3 @@ can keep rows off disk.
 ## Related
 
 - [modules/services](../modules/services.md)
-- [telemetry-tracking](../guides/telemetry-tracking.md) for `schema:analyzed`

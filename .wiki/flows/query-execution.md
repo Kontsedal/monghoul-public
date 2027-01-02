@@ -28,7 +28,6 @@ edges:
   - {type: uses, target: ../entities/MongoKernel.md}
   - {type: uses, target: ../modules/query-run-coordinator.md}
   - {type: related, target: run-action.md}
-  - {type: documented-in, target: ../guides/telemetry-tracking.md}
   - {type: tested-by, target: ../../src/sidecar/providers/run/__tests__/tabRunSupersede.unit.test.ts}
 last_verified: 2026-12-23
 confidence: high
@@ -146,11 +145,9 @@ stop it, but it is not a security sandbox.
      (`reshaped`, `operations`), and `sourceDocuments.ts` reads the report. The rows are stored
      documents only when the script returned what the proxy answered. The result menus use the
      stamp. See [result-menus-binding](result-menus-binding.md).
-9. **Log row and telemetry.** The coordinator began the log row when the run registered, from the
+9. **Log row.** The coordinator began the log row when the run registered, from the
    executor's `logStart`. It ends the row once, from the executor's `logFinish`. A log write that
-   fails does not fail the run. See [modules/operation-logs](../modules/operation-logs.md). The
-   executor then tracks `query:executed`, `query:failed` or `query:cancelled` (a stopped run) with
-   the `origin`, the duration and the document count buckets. After the run, the executor reports
+   fails does not fail the run. See [modules/operation-logs](../modules/operation-logs.md). After the run, the executor reports
    the collections the run wrote, even when the code threw after a write.
 10. **Settle.** The publisher completes, fails or marks `unknown` the operation once. The
     coordinator returns the run's own result to its caller, with its `verdict` and `publication`.
@@ -260,7 +257,6 @@ from the other databases of the connection.
   what the run did and that its result could not be saved (`setUnsaved` in `runPublisher.ts`).
 - A Stop that arrives after the executor answered stops nothing (`setSettling`). The run ends as
   its verdict says, also while its result is being stored.
-- Cancelled queries are excluded from the `query:failed` telemetry event.
 
 ## Two runs on one tab
 
@@ -307,14 +303,6 @@ use `runMongoKernel`, because it does not cap or materialize the result. It answ
 export route owns the one outer operation and closes the handle in a cleanup. See
 [modules/dataTransfer](../modules/dataTransfer.md).
 
-## Errors
-
-`query:failed` categorizes the error message with `errorCategory()` in
-`src/sidecar/telemetry/events.ts`: `permission`, `auth`, `timeout`, `network`, `syntax`,
-`cancelled`, `other`. See [telemetry-tracking](../guides/telemetry-tracking.md) for the pattern
-table.
-
 ## Related
 
 - [modules/query-run-coordinator](../modules/query-run-coordinator.md), [entities/MongoKernel](../entities/MongoKernel.md), [modules/services](../modules/services.md).
-- [modules/telemetry](../modules/telemetry.md) for the event surface.

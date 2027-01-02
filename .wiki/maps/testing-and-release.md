@@ -71,7 +71,7 @@ answers. Back to [the router](../index.md).
 - [release-log-style](../guides/release-log-style.md): how are release notes written, and what does `lint:release-log` check?
 - [features-compact](../guides/features-compact.md): what is the short summary of the features?
 - [features-split-by-engine](../decisions/features-split-by-engine.md): why do the engines have their own feature files?
-- [env-vars-baked-at-compile-time](../pitfalls/env-vars-baked-at-compile-time.md): why does a key missing from the build script fail silently?
+- [env-vars-baked-at-compile-time](../pitfalls/env-vars-baked-at-compile-time.md): which values are fixed when the sidecar is built?
 - [tauri-dev-does-not-restart-the-sidecar](../pitfalls/tauri-dev-does-not-restart-the-sidecar.md): why does `tauri dev` run old sidecar code?
 - [vite-monaco-optimize-chunk](../pitfalls/vite-monaco-optimize-chunk.md): why does the dev renderer crash on Monaco's large files?
 - [monaco-editor-worker-not-bundled](../pitfalls/monaco-editor-worker-not-bundled.md): why did the packaged app draw every diff blank?

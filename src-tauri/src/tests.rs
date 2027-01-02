@@ -18,10 +18,7 @@ use super::startup::{
     SIDECAR_EXITED, StartupFailure, StartupStatus, StoreMigrating, exit_failure,
     parse_startup_failed, parse_store_migrating,
 };
-use super::{
-    dev_data_dir, fingerprint_from_lookup, fingerprint_from_machine_id, is_log_file,
-    redact_deep_link,
-};
+use super::{dev_data_dir, is_log_file, redact_deep_link};
 use base64::Engine as _;
 use serde_json::json;
 use std::time::Duration;
@@ -238,66 +235,6 @@ fn treats_an_unknown_or_missing_level_as_info() {
     assert_eq!(pino_level(Some(0)), log::Level::Info);
     assert_eq!(pino_level(Some(35)), log::Level::Info);
     assert_eq!(pino_level(Some(999)), log::Level::Info);
-}
-
-// A COMPATIBILITY surface, not an implementation detail: telemetry identifies a device by this
-// mapping, so changing it makes every device look new.
-
-#[test]
-fn derives_a_32_char_lowercase_hex_fingerprint() {
-    let fp = fingerprint_from_machine_id("some-machine-id");
-    assert_eq!(fp.len(), 32);
-    assert!(
-        fp.chars()
-            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
-    );
-}
-
-#[test]
-fn is_the_first_32_chars_of_the_sha256_hex() {
-    // A known vector guards the whole chain — hashing, hex encoding, and the 32-char cut.
-    // SHA-256("") = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-    assert_eq!(
-        fingerprint_from_machine_id(""),
-        "e3b0c44298fc1c149afbf4c8996fb924"
-    );
-}
-
-#[test]
-fn is_stable_and_distinct() {
-    assert_eq!(
-        fingerprint_from_machine_id("device-a"),
-        fingerprint_from_machine_id("device-a")
-    );
-    assert_ne!(
-        fingerprint_from_machine_id("device-a"),
-        fingerprint_from_machine_id("device-b")
-    );
-}
-
-#[test]
-fn a_machine_id_that_reads_keeps_its_fingerprint() {
-    // The identity of every install whose lookup works must not change.
-    assert_eq!(
-        fingerprint_from_lookup(Ok("some-machine-id".to_string())),
-        Some(fingerprint_from_machine_id("some-machine-id"))
-    );
-    assert_eq!(
-        fingerprint_from_lookup(Ok(" id with spaces\n".to_string())),
-        Some(fingerprint_from_machine_id(" id with spaces\n"))
-    );
-}
-
-#[test]
-fn a_failed_lookup_has_no_fingerprint() {
-    // It used to hash the literal "unknown", so every such machine shared one telemetry
-    // identity. With none, the sidecar falls back to the random device id in its store.
-    assert_eq!(
-        fingerprint_from_lookup(Err("no machine id".to_string())),
-        None
-    );
-    assert_eq!(fingerprint_from_lookup(Ok(String::new())), None);
-    assert_eq!(fingerprint_from_lookup(Ok(" \n".to_string())), None);
 }
 
 // An earlier version's `monghoul://activate-license?license_key=...` link carries a secret, so a

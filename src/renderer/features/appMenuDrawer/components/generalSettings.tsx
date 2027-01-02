@@ -222,8 +222,6 @@ function SecuritySection({ controller }: SettingsSectionProps) {
 function PreferencesSection({ controller }: SettingsSectionProps) {
   const {
     updatesFromStore,
-    telemetryEnabled,
-    onToggleTelemetry,
     tipsEnabled,
     onToggleTips,
     autoUpdateEnabled,
@@ -244,20 +242,11 @@ function PreferencesSection({ controller }: SettingsSectionProps) {
       <div className="px-3 pb-2.5 pt-1">
         <Checkbox
           size="sm"
-          checked={telemetryEnabled}
-          onChange={onToggleTelemetry}
-          label={PREFERENCE_COPY.telemetry.label}
-          description={PREFERENCE_COPY.telemetry.description}
+          checked={tipsEnabled}
+          onChange={onToggleTips}
+          label={PREFERENCE_COPY.tips.label}
+          description={PREFERENCE_COPY.tips.description}
         />
-        <div className="mt-2.5 pt-2.5" style={{ borderTop: '1px solid var(--color-border)' }}>
-          <Checkbox
-            size="sm"
-            checked={tipsEnabled}
-            onChange={onToggleTips}
-            label={PREFERENCE_COPY.tips.label}
-            description={PREFERENCE_COPY.tips.description}
-          />
-        </div>
         {!updatesFromStore && (
           <div className="mt-2.5 pt-2.5" style={{ borderTop: '1px solid var(--color-border)' }}>
             <Checkbox

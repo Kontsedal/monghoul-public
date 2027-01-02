@@ -40,8 +40,7 @@ function executor<T>(
     logFinish: async (_input, outcome, meta) => ({
       state: outcome.status,
       durationMs: meta.durationMs
-    }),
-    track: () => {}
+    })
   };
 }
 

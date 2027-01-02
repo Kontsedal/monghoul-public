@@ -265,8 +265,7 @@ export function createTestKeyValueProvider(deps: {
               code: outcome.result.error?.code ?? 'QUERY_FAILED',
               message: outcome.result.error?.message ?? 'failed'
             }
-          },
-    track: () => {}
+          }
   };
   deps.coordinator.register(executor as never);
 

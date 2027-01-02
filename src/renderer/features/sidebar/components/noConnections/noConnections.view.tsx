@@ -1,7 +1,5 @@
 import { Button } from '@renderer/primitives/form/button';
-import { Checkbox } from '@renderer/primitives/form/checkbox';
 import { isMac } from '@renderer/utils/platform';
-import { PREFERENCE_COPY } from '@renderer/workspace/settings/preferenceCopy';
 import { memo } from 'react';
 import { MdAdd } from 'react-icons/md';
 import type { NoConnectionsController } from './noConnections.view.types';
@@ -54,13 +52,6 @@ export const NoConnectionsView = memo(function NoConnectionsView({
           </kbd>
         </Button>
 
-        {/*
-          CONSENT ONLY, and the explanation is shown rather than hidden.
-
-          A first-time user has no basis for deciding about tip overlays or schema sample sizes,
-          so those live in Settings (`appMenuDrawer`). The one choice made here is a privacy
-          choice, so its terms are on screen, not in a tooltip.
-        */}
         <div
           className="w-full rounded-lg border p-3 mt-2 text-left"
           style={{
@@ -69,17 +60,7 @@ export const NoConnectionsView = memo(function NoConnectionsView({
               'color-mix(in srgb, var(--color-background-secondary) 50%, transparent)'
           }}
         >
-          <Checkbox
-            size="sm"
-            checked={controller.telemetry.checked}
-            onChange={controller.telemetry.onToggle}
-            label={PREFERENCE_COPY.telemetry.label}
-            description={PREFERENCE_COPY.telemetry.description}
-          />
-          <div
-            className="flex items-center justify-between gap-2 mt-2.5 pt-2.5"
-            style={{ borderTop: '1px solid var(--color-border)' }}
-          >
+          <div className="flex items-center justify-between gap-2">
             <span className="text-10" style={{ color: 'var(--color-foreground-tertiary)' }}>
               Tips, updates and schema analysis
             </span>

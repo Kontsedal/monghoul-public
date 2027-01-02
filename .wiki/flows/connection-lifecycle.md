@@ -37,7 +37,7 @@ revision must not serve a query after an edit.
 3. The router calls `runtime.profileService.create` (`ProviderProfilesService`, [modules/providers](../modules/providers.md)). The MCP tool `profile_create` calls the same method.
 4. **Name check** — inside one critical section, `create` checks the name over every saved row (`nameExists`) and then writes. A name that is taken throws `ProfileNameTakenError`, which the router words as `CONFLICT`.
 5. `ProviderProfilesModel.create` fills the default database filter when the input names none (it ignores `admin`, `config` and `local`). `ProviderProfilesRepository.add` then persists through `ConnectionsRepository` (JSON blobs for `auth_config`/`filter_config`/`ssh_config`/`ssl_config`/`write_protection`). The new row starts at `config_revision` 1.
-6. Telemetry: `connection:created` with `auth_method`, `connection_type`, `has_ssh`, `has_ssl`, sent by the `providerProfiles` router. The route answers the new `ProfileSummary`. The service then holds a session-only password (`persist: false`) and sends `providerProfiles:invalidate` to every window. An edit does the same after its dispose. `providerProfiles.updateDisplay` saves only the name and the color: it keeps the revision, ends no generation and sends the same event. `providerProfiles.get` reads one profile with the presence of each secret.
+6. The route answers the new `ProfileSummary`. The service then holds a session-only password (`persist: false`) and sends `providerProfiles:invalidate` to every window. An edit does the same after its dispose. `providerProfiles.updateDisplay` saves only the name and the color: it keeps the revision, ends no generation and sends the same event. `providerProfiles.get` reads one profile with the presence of each secret.
 
 ## Edit
 
@@ -51,7 +51,6 @@ The modal side of an edit: the form seeds from the view and its secret boxes sta
 2. `ConnectionService.testConnection` builds a temporary `ConnectionData`, runs `validateConnection`, then calls `clientFactory.createClient` — auth options resolved internally via `createAuthStrategy` inside `buildMongoClientOptions` ([modules/auth-strategies](../modules/auth-strategies.md)).
 3. If SSH enabled — `MongoClientFactory.createClient` calls `SSHTunnelService.createTunnel(config, host, port)`. Returns a `TunnelInfo` with a local port, which the tunnel listener got from the system (port 0); the Mongo URI is rewritten to point at `127.0.0.1:<localPort>`.
 4. The client connects, runs `ping: 1` against `admin`, then closes immediately via `clientFactory.closeClient` (which also closes the tunnel).
-5. Telemetry: `connection:tested` with `success`, `auth_method`, `has_ssh`, `has_ssl`, sent by the `providerProfiles` router.
 
 ## Sync
 
@@ -81,8 +80,7 @@ A database then lists its collections with `refreshCollections` when the user ex
 
 ## When the SSH tunnel fails
 
-The connection test fails, and `connection:tested` carries `success=false`. `errorCategory` picks
-its `error_category` from the words of the message, such as `network`, `auth` or `timeout`.
+The connection test fails, and the modal shows the message of the error.
 
 ## Related
 

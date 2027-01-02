@@ -15,7 +15,6 @@ import {
   UNREVIEWED_WRITE_TEXT,
   WRITES_UNAVAILABLE_TEXT
 } from '@sidecar/providers/sql/writes/sqlWriteRules';
-import { getTelemetry, TelemetryEvents } from '@sidecar/telemetry';
 
 /**
  * ClickHouse's query executor: its own digest, the write refusal, the read it hands to
@@ -306,22 +305,5 @@ describe("the executor's read log, refusals and tracking", () => {
     const { executor } = setup();
     const refused = executor.refuse(input({ statementClass: 'ddl', command: 'DROP TABLE' }));
     expect(refused?.result).toMatchObject({ executionTimeMs: 0, connectionTimeMs: 0 });
-  });
-
-  it('tracks a successful read as a success', async () => {
-    const tracked: Array<[string, Record<string, unknown> | undefined]> = [];
-    const spy = spyOn(getTelemetry(), 'track').mockImplementation((event, properties) => {
-      tracked.push([event, properties as Record<string, unknown>]);
-    });
-    try {
-      const { executor } = setup();
-      const outcome = await executor.execute(input(), contextOf());
-      executor.track?.(input(), outcome, 5);
-      expect(tracked).toHaveLength(1);
-      expect(tracked[0]![0]).toBe(TelemetryEvents.QUERY_EXECUTED);
-      expect(tracked[0]![1]).toMatchObject({ success: true, provider: 'clickhouse' });
-    } finally {
-      spy.mockRestore();
-    }
   });
 });

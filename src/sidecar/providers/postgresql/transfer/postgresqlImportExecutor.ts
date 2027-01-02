@@ -258,8 +258,6 @@ export function createPostgresqlImportExecutor(
             durationMs,
             error: { code, message: withheldErrorMessage(code) }
           };
-    },
-
-    track() {}
+    }
   };
 }

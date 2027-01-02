@@ -61,8 +61,7 @@ function setup(during?: (ctx: ProviderRunContext) => void) {
       origin: run.origin,
       target: { kind: 'saved', version: 1, profileId: run.profile.id, label: 'Read' }
     }),
-    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-    track: () => {}
+    logFinish: async (_input, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
   };
   coordinator.register(executor);
   const input = (operationId: string, parentSignal: AbortSignal, timeoutMs = 30_000) =>

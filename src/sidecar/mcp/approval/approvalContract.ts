@@ -207,7 +207,6 @@ export interface BrokerEntry {
 
 export interface ApprovalBrokerOptions {
   broadcast?: (event: MCPApprovalEvent) => void;
-  track?: (event: string, properties?: Record<string, unknown>) => void;
   /** Fallback recorder when a request brings none — the tests' injection point. */
   activity?: ApprovalActivityRecorder;
 }

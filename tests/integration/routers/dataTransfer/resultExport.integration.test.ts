@@ -11,11 +11,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { RESULT_CHANGED_TEXT } from '@sidecar/dataTransfer/export/resultExportSource';
-import { TelemetryEvents } from '@sidecar/telemetry';
 import { activityRows, targetOf } from '@tests/helpers/app/activityRows';
 import { activityOf } from '@tests/helpers/app/logRows';
 import { rejection } from '@tests/helpers/rejection';
-import { spyTelemetry } from '@tests/helpers/telemetrySpy';
 import { createTestApp, seedConnection, type TestApp } from '@tests/helpers/testApp';
 
 const ROWS = [{ _id: 1, status: 'paid' }];
@@ -85,31 +83,6 @@ describe('an export of loaded rows', () => {
       counts: { returned: '1' },
       transfer: { format: 'json' }
     });
-  });
-
-  it('a written export sends export:completed with the engine, as a SQL one does', async () => {
-    const telemetry = spyTelemetry();
-    try {
-      await ranAs('op-1');
-      await app.caller.export.exportQueryResultToJSON({
-        source: tabSource('op-1'),
-        data: ROWS as never,
-        grant: app.grant(join(dir, 'rows.json'), 'write')
-      });
-      expect(telemetry.tracked).toEqual([
-        [
-          TelemetryEvents.EXPORT_COMPLETED,
-          {
-            provider: 'mongodb',
-            format: 'json',
-            doc_count_bucket: '<100',
-            duration_bucket: expect.any(String)
-          }
-        ]
-      ]);
-    } finally {
-      telemetry.restore();
-    }
   });
 
   it('refuses rows of a result a later run replaced: no file, no history row, the grant kept', async () => {

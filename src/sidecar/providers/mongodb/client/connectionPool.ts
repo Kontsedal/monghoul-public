@@ -14,7 +14,6 @@ import { scheduleOperationRemoval } from '../../../operations/withOperation';
 import { withAbort } from '../../../platform/abort';
 import { logger, serializeError } from '../../../platform/logger';
 import type { SSHTunnelService, TunnelInfo } from '../../../platform/sshTunnelService';
-import { durationBucket, errorCategory, getTelemetry, TelemetryEvents } from '../../../telemetry';
 import { mongoConnectionSecrets } from '../../profile/connectionSecrets';
 import { applyStoredPassword } from '../../profile/sessionPasswords';
 import { ProfileNotFoundError, StaleProfileRevisionError } from '../../providerUnavailable';
@@ -261,7 +260,6 @@ export class ConnectionPool {
       shared: true
     });
 
-    const startedAt = Date.now();
     const attempt: ConnectAttempt = {
       promise: Promise.resolve(null as never),
       controller,
@@ -311,30 +309,12 @@ export class ConnectionPool {
         this.connections.set(connectionId, pooled);
         logger.info({ connectionId }, 'Created new pooled connection');
         model?.complete(operationId);
-        // Once per real connect.
-        getTelemetry().track(TelemetryEvents.CONNECTION_OPENED, {
-          provider: MONGODB_PROVIDER_ID,
-          success: true,
-          auth_method: connection.authMethod ?? 'none',
-          has_ssh: Boolean(connection.sshConfig?.enabled),
-          duration_bucket: durationBucket(Date.now() - startedAt)
-        });
         // The connect does not wait for its row to end: a slow log store slows no caller.
         void row?.succeed();
         return pooled;
       },
       (error) => {
         if (this.connecting.get(connectionId) === attempt) this.connecting.delete(connectionId);
-        if (!controller.signal.aborted) {
-          getTelemetry().track(TelemetryEvents.CONNECTION_OPENED, {
-            provider: MONGODB_PROVIDER_ID,
-            success: false,
-            auth_method: connection.authMethod ?? 'none',
-            has_ssh: Boolean(connection.sshConfig?.enabled),
-            error_category: errorCategory(error instanceof Error ? error.message : String(error)),
-            duration_bucket: durationBucket(Date.now() - startedAt)
-          });
-        }
         // `stop()` already settled an aborted attempt as `cancelled`.
         if (model && !controller.signal.aborted) {
           model.markAsFailed(operationId, error instanceof Error ? error.message : String(error));

@@ -19,7 +19,7 @@ storybook-static
 debug-storybook.log
 tsconfig.node.tsbuildinfo
 tsconfig.web.tsbuildinfo
-# Env files hold local secrets, such as the Mixpanel token and the signing keys, and are never
+# Env files hold local secrets, such as the signing keys, and are never
 # committed. `bun run env:dev` or `bun run env:prod` writes `.env` from `.env.dev` or `.env.prod`,
 # and `.env.example` lists the keys a build can use.
 .env

@@ -41,8 +41,7 @@ describe('a committed write whose publication fails twice', () => {
         origin: run.origin,
         target: { kind: 'saved', version: 1, profileId: 'p', label: 'W' }
       }),
-      logFinish: async (_i, outcome, { durationMs }) => ({ state: outcome.status, durationMs }),
-      track: () => {}
+      logFinish: async (_i, outcome, { durationMs }) => ({ state: outcome.status, durationMs })
     };
     coordinator.register(executor);
     let answer: unknown;

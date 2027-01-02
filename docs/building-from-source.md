@@ -35,8 +35,7 @@ need the release key) and signs a macOS app ad-hoc.
 
 What a build of your own has, and has not:
 
-- **No telemetry.** The official builds get a Mixpanel token at build time, and a build without one
-  sends nothing. No `.env` file is needed.
+- **No telemetry**, as in the official builds. No `.env` file is needed.
 - **The updater stays on.** When a newer official release is out, the app offers it, and the update
   replaces your build with the official one. It installs only a file signed by the release key in
   `src-tauri/tauri.conf.json`.

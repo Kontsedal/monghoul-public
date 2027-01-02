@@ -99,7 +99,6 @@ the engine in its file name. `src/sidecar/providers/README.md` names the folders
 | `monitoring/` | The Cluster Monitor and the slow queries | [monitoring](modules/monitoring.md) |
 | `operations/` | The list of running operations, and the operation log | [OperationsModel](entities/OperationsModel.md), [operation-logs](modules/operation-logs.md) |
 | `mcp/` | The MCP server | [mcp](modules/mcp.md) |
-| `telemetry/` | The usage events, with no personal data | [telemetry](modules/telemetry.md) |
 | `themes/` | The themes that a user made | [theme](modules/theme.md) |
 | `system/` | Host and support info, files, logs, release notes | [api-composition](modules/api-composition.md) |
 | `platform/` | What every domain uses: the store, secrets, the logger, the HTTP server, the event bus | [main-utils](modules/main-utils.md), [storage](modules/storage.md), [password-storage](modules/password-storage.md) |

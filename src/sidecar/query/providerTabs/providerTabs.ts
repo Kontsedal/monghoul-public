@@ -18,7 +18,6 @@ import { ProviderCapabilityError, WRITE_BUSY_TEXT } from '../../providers/provid
 import type { SqlProviderAdapter } from '../../providers/sql/run/sqlProviders';
 import { sqlRequestSchema } from '../../providers/sql/run/sqlRequestSchema';
 import { chartConfigSchema } from '../../schema/schemas';
-import { getTelemetry, TelemetryEvents } from '../../telemetry';
 import { procedure, router } from '../../trpc';
 import {
   editorSplitSizeSchema,
@@ -278,9 +277,6 @@ export function createProviderTabsRouter(deps: ProviderTabsDeps) {
       const { patch } = input;
       await writableTab(input.tabId, { profileGone: 'allow' });
       await deps.workspaceModel.saveProviderView(input.tabId, patch).catch(notFound);
-      if (patch.chart) {
-        getTelemetry().track(TelemetryEvents.CHART_CREATED, { chart_type: patch.chart.chartType });
-      }
     }),
 
     /**

@@ -183,7 +183,7 @@ jobs:
   # cache keeps the bill small.
   #
   # This job does not build the app. It runs the helpers that `src-tauri/src/tests.rs` covers:
-  # the SERVER_READY handshake, the pino formatter and level map, the device fingerprint and the
+  # the SERVER_READY handshake, the pino formatter and level map, the log sweep and the
   # secret-key paths. `release.yml` builds and checks the app.
   # ---------------------------------------------------------------------------
   rust:

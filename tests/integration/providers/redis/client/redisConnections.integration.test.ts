@@ -143,10 +143,10 @@ describe.skipIf(!up)('the Redis pool on the fixture', () => {
     const lease = await connections.lease(target(), { signal: stop.signal, operationId: op });
     // The kill goes through the browse connection, which opens in the background.
     await until(async () => (await clientNames()).includes('monghoul-browse'));
-    const held = lease.connection.send(['BLPOP', nowhere(), '0']);
+    const held = rejection(lease.connection.send(['BLPOP', nowhere(), '0']));
     stop.abort(new Error('stopped by the user'));
     expect(await lease.stopped()).toEqual({ cause: 'stop', confirmation: 'server-confirmed' });
-    await rejection(held);
+    await held;
     lease.release();
     await until(async () => !(await clientNames()).includes(`monghoul-run-${op}`));
   });
@@ -159,11 +159,11 @@ describe.skipIf(!up)('the Redis pool on the fixture', () => {
       signal: stop.signal,
       operationId: op
     });
-    const held = lease.connection.send(['BLPOP', nowhere(), '0']);
+    const held = rejection(lease.connection.send(['BLPOP', nowhere(), '0']));
     await until(async () => (await clientNames()).includes(`monghoul-run-${op}`));
     stop.abort(new Error('stopped by the user'));
     expect(await lease.stopped()).toEqual({ cause: 'stop', confirmation: 'client-disconnected' });
-    await rejection(held);
+    await held;
     lease.release();
     await until(async () => !(await clientNames()).includes(`monghoul-run-${op}`));
   });
@@ -205,14 +205,14 @@ describe.skipIf(!up)('the Redis pool on the fixture', () => {
       database: 0,
       commands: [['XREAD', 'BLOCK', '1500', 'STREAMS', nowhere(), '$']]
     });
-    const held = lease.connection.send(['BLPOP', nowhere(), '0']);
+    const held = rejection(lease.connection.send(['BLPOP', nowhere(), '0']));
     await until(async () => (await clientNames()).includes(`monghoul-run-${op}`));
     const startedAt = Date.now();
     stop.abort(new Error('stopped by the user'));
     expect(await lease.stopped()).toEqual({ cause: 'stop', confirmation: 'server-confirmed' });
     // Behind the XREAD the kill would wait its 1.5 s.
     expect(Date.now() - startedAt).toBeLessThan(1000);
-    await rejection(held);
+    await held;
     lease.release();
     expect((await blocked)[0]?.kind).toBe('null');
   });
@@ -224,13 +224,13 @@ describe.skipIf(!up)('the Redis pool on the fixture', () => {
     const run = new AbortController();
     const lease = await connections.lease(at, { signal: run.signal, operationId: op });
     await until(async () => (await clientNames()).includes('monghoul-browse'));
-    const held = lease.connection.send(['BLPOP', nowhere(), '0']);
+    const held = rejection(lease.connection.send(['BLPOP', nowhere(), '0']));
     await until(async () => (await clientNames()).includes(`monghoul-run-${op}`));
     // providerProfilesService.disconnect: stopWork aborts the run, then dispose closes the pool.
     run.abort(new Error('user'));
     void connections.close(at.connectionId);
     expect(await lease.stopped()).toEqual({ cause: 'closed', confirmation: 'client-disconnected' });
-    await rejection(held);
+    await held;
     lease.release();
     await until(async () => !(await clientNames()).includes(`monghoul-run-${op}`));
   });

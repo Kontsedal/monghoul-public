@@ -4,8 +4,7 @@
  * as a write does, so another Run of the tab is refused while it runs. The checks of a write come
  * first for the whole script, so a read-only profile, an engine that cannot write or a missing
  * review refuse the script before any statement runs. Each statement is a run of its own and logs
- * and tracks itself; the script's log row holds its text and its summary, and it sends no
- * telemetry of its own.
+ * itself; the script's log row holds its text and its summary.
  */
 import { createHash } from 'node:crypto';
 import type { SafeActivityTarget } from '@shared/activity';
@@ -149,10 +148,6 @@ export function createSqlScriptExecutor(
       request: { ...input.request, kind: 'sql' }
     }),
 
-    logFinish: (input, outcome, meta) =>
-      sqlLogFinish(deps.operationLogsModel, input, outcome, meta),
-
-    // Each statement sends its own event, so the script sends none.
-    track: () => {}
+    logFinish: (input, outcome, meta) => sqlLogFinish(deps.operationLogsModel, input, outcome, meta)
   };
 }
