@@ -127,7 +127,7 @@
     "@xyflow/react": "^13.1.0",
     "acorn": "^8.19.2",
     "acorn-loose": "^8.5.2",
-    "bson": "^7.4.0",
+    "bson": "^8.0.0",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "csv-parse": "^7.0.3",
