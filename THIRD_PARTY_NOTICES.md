@@ -687,7 +687,7 @@ Apache License
 - `@aws-sdk/nested-clients` 3.998.10 (sidecar)
 - `bson` 7.4.0 (renderer; sidecar)
 - `drizzle-orm` 0.45.4 (sidecar)
-- `kerberos` 7.1.0 (sidecar)
+- `kerberos` 8.0.0 (sidecar)
 
 These packages ship no licence file. This is the standard licence text.
 
