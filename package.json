@@ -143,7 +143,7 @@
     "lodash": "^4.18.1",
     "luxon": "^3.7.2",
     "monaco-editor": "^0.58.0",
-    "mongodb": "^7.10.1",
+    "mongodb": "^8.0.0",
     "nanoid": "6.0.2",
     "openid-client": "^6.9.1",
     "pg": "8.23.1",
